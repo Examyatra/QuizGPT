@@ -7785,7 +7785,7 @@ reviewJumpBtn.addEventListener('click', () => {
 });
 
 /* ---------- PWA: real service worker file (needs https / GitHub Pages) ---------- */
-const APP_VERSION = '1.12.2';   // keep identical to VERSION in sw.js (see README.md)
+const APP_VERSION = '1.12.4';   // keep identical to VERSION in sw.js (see README.md)
 try { window.APP_VERSION = APP_VERSION; const _v = document.getElementById('appVerNum'); if (_v) _v.textContent = APP_VERSION; } catch (e) {}
 if ('serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
@@ -9836,45 +9836,65 @@ header{box-shadow:none!important}
 </script>
 
 <script>
-/* Full screen helper (v1.12.1): no card, no popup. A browser only allows full screen after a real gesture (tap, click, key press) in THIS tab,
-   so: inside a tap it is requested directly; anywhere else it is armed silently and the user's very first tap / key press (to scroll, move, open, answer) turns full screen on.
+/* Full screen helper (v1.12.3): no card, no popup, and it keeps itself going.
+   A browser only allows full screen after a real gesture (tap, click, key press) in THIS tab. So while a quiz or the Samjhao viewer is open and the page is NOT in full screen,
+   the helper stays armed: the next tap / key press (even right after the student left full screen with Esc) puts the page back into full screen.
+   The Samjhao viewer is a sandboxed frame whose taps the page cannot see, so a tiny relay inside the frame reports its taps (see RELAY_JS in the viewer).
    iPhone Safari has no full screen for web pages, so nothing happens there. */
 (function () {
-  var D = document, R = D.documentElement, armed = false, EVS = ['pointerup', 'touchend', 'mouseup', 'click', 'keydown'];
+  var D = document, R = D.documentElement, armed = false, inflight = false, EVS = ['click', 'touchend', 'pointerup', 'keydown'];
   function reqFn() { return R.requestFullscreen || R.webkitRequestFullscreen || R.webkitRequestFullScreen || R.mozRequestFullScreen || R.msRequestFullscreen || null; }
   function cur() { return D.fullscreenElement || D.webkitFullscreenElement || D.webkitCurrentFullScreenElement || D.mozFullScreenElement || D.msFullscreenElement || null; }
   function can() { return !!reqFn(); }
   function on() { return !!cur(); }
+  function want() { try { return !!(D.body && (D.body.classList.contains('quiz-open') || D.getElementById('yaiHtmlViewer'))); } catch (e) { return false; } }   // a quiz or the viewer is on screen
   function disarm() { if (!armed) return; armed = false; EVS.forEach(function (ev) { D.removeEventListener(ev, onGesture, true); }); }
-  function onGesture(e) {
-    if (e && e.type === 'keydown' && e.key === 'Escape') return;
-    if (on()) { disarm(); return; }
-    go(function () {});   // if the browser still says no, stay armed: the next tap tries again
-  }
-  function arm() {   // wait silently for the first tap / key press
-    if (armed || !can() || on()) return;
+  function arm() {   // wait silently for the next tap / key press
+    if (armed || !can() || on() || !want()) return;
     armed = true;
     EVS.forEach(function (ev) { D.addEventListener(ev, onGesture, true); });
   }
+  function onGesture(e) {
+    if (!want()) { disarm(); return; }
+    if (on()) { disarm(); return; }
+    if (e) {
+      if (e.type === 'pointerup' && e.pointerType === 'mouse') return;   // the click that follows does it (avoids a double try)
+      if (e.type === 'keydown' && (e.key === 'Escape' || e.key === 'F11' || e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta' || e.key === 'CapsLock')) return;
+    }
+    go(function () {});   // if the browser still says no, stay armed: the next tap tries again
+  }
   function go(onFail) {   // call inside a tap / click
     var f = reqFn(); if (!f || on()) return false;
+    if (inflight) return true;
+    inflight = true; setTimeout(function () { inflight = false; }, 700);
     var p = null;
-    try { p = f.call(R, { navigationUI: 'hide' }); } catch (e) { try { p = f.call(R); } catch (e2) { if (onFail) onFail(); return false; } }
-    if (p && typeof p.then === 'function') p.then(disarm, function () { if (onFail) onFail(); });
-    else setTimeout(function () { if (on()) disarm(); else if (onFail) onFail(); }, 500);   // old prefixed forms return nothing: check a moment later
+    try { p = f.call(R, { navigationUI: 'hide' }); } catch (e) { try { p = f.call(R); } catch (e2) { inflight = false; if (onFail) onFail(); return false; } }
+    if (p && typeof p.then === 'function') p.then(function () { inflight = false; disarm(); }, function () { inflight = false; if (onFail) onFail(); });
+    else setTimeout(function () { inflight = false; if (on()) disarm(); else if (onFail) onFail(); }, 500);   // old prefixed forms return nothing: check a moment later
     return true;
   }
   function exit() {
     disarm();
     try { var x = D.exitFullscreen || D.webkitExitFullscreen || D.webkitCancelFullScreen || D.mozCancelFullScreen || D.msExitFullscreen; if (x && on()) { var p = x.call(D); if (p && p.catch) p.catch(function () {}); } } catch (e) {}
   }
-  function auto() {   // not sure there was a tap (quiz started after a wait, file arrived from the AI tab): try now, otherwise wait for the first tap
-    if (!can() || on()) return;
-    go(arm);
+  function auto() {   // quiz / viewer just opened: try now (works right after a tap), otherwise wait for the first tap
+    if (!can() || !want()) return;
+    if (on()) return;
+    go(arm); arm();
   }
-  function onChange() { if (on()) disarm(); }
-  ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(function (ev) { D.addEventListener(ev, onChange); });
-  window.QZFS = { can: can, on: on, go: go, exit: exit, ask: arm, auto: auto, hide: disarm };
+  function relay(src) {   // a tap happened inside the sandboxed Samjhao frame
+    if (!want() || on() || !can()) return;
+    go(function () { try { src.postMessage({ qzfsfail: 1 }, '*'); } catch (e) {} });   // the page could not: let the frame try itself
+  }
+  function sync() {   // keeps the state right after anything: left full screen -> armed again; quiz / viewer gone -> leave full screen
+    if (on()) { if (!want()) exit(); else disarm(); }
+    else if (want()) arm(); else disarm();
+  }
+  ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(function (ev) { D.addEventListener(ev, sync); });
+  D.addEventListener('visibilitychange', function () { if (!D.hidden) sync(); });
+  window.addEventListener('pageshow', sync);
+  window.addEventListener('focus', sync);
+  window.QZFS = { can: can, on: on, go: go, exit: exit, ask: arm, auto: auto, hide: disarm, relay: relay, sync: sync, want: want };
 })();
 </script>
 <script>
@@ -9883,10 +9903,22 @@ header{box-shadow:none!important}
 (function () {
   let box = null, fr = null;
   const fromAi = /qzhtml/.test(location.hash);   // opened by the AI page's Copy hand-off
+  function unwrapPy(t) {   // v1.12.4: the AI site's Analysis panel copies Python (html = r'''<!DOCTYPE html>...</html>'''): take the HTML out of it
+    t = String(t || '').replace(/^\uFEFF/, '');
+    if (t.length < 1500 || /^\s*(<!doctype html|<html)/i.test(t)) return t;
+    const m = /(^|[^A-Za-z0-9_])([rRuU]?)('''|""")\s*(<!doctype html|<html)/i.exec(t);
+    if (!m) return t;
+    const q = m[3], raw = /r/i.test(m[2]), rest = t.slice(m.index + m[0].length - m[4].length);
+    const e = new RegExp('<\\/html>\\s*' + (q === "'''" ? "'''" : '"""'), 'i').exec(rest);
+    if (!e) return t;
+    let h = rest.slice(0, e.index + 7);
+    if (!raw) h = h.replace(/\\(\\|'|"|n|r|t|x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|\n)/g, (x, c) => c === '\\' ? '\\' : c === 'n' ? '\n' : c === 'r' ? '\r' : c === 't' ? '\t' : (c === "'" || c === '"') ? c : c === '\n' ? '' : String.fromCharCode(parseInt(c.slice(1), 16)));
+    return h;
+  }
   function clipOpen() {   // fallback path: the AI site's Copy already put the whole file on the clipboard
     try {
       navigator.clipboard.readText().then(t => {
-        t = String(t || '').replace(/^\uFEFF/, '');
+        t = unwrapPy(t);
         if (/^\s*(<!doctype html|<html)/i.test(t)) openViewer(t); else showToast('Clipboard me HTML file nahi mili, AI site par dobara Copy dabao');
       }).catch(() => showToast('Clipboard allow karo, ya AI site par dobara Copy dabao'));
     } catch (e) { showToast('Clipboard is browser me nahi khul paya'); }
@@ -9902,10 +9934,18 @@ header{box-shadow:none!important}
   /* Adaptive layer: injected into the file when it opens (the saved copy stays untouched). Text scale follows the screen width (rem based, so the file's A- / A+ still win once pressed), wide tables scroll inside their own box, images / svg never overflow, long words wrap. */
   const FIT_CSS = 'html{-webkit-text-size-adjust:100%;text-size-adjust:100%}img,video,svg{max-width:100%}img,video{height:auto}pre{max-width:100%;overflow-x:auto}code{overflow-wrap:anywhere}body{overflow-wrap:break-word;overflow-x:hidden}table{max-width:100%}';
   const FIT_JS = '(function(){var R=document.documentElement,step=+window.__QZ_STEP||0,MIN=-4,MAX=8,ZOK=\'zoom\' in R.style,base=0;function z(w){return w<360?.92:w<480?1:w<768?1.05:w<1024?1.1:w<1440?1.15:w<1920?1.3:1.45}function f(){return z(window.innerWidth)*Math.pow(1.12,step)}function apply(){try{if(ZOK){R.style.zoom=f().toFixed(3)}else{if(!base)base=parseFloat(getComputedStyle(R).fontSize)||16;R.style.fontSize=(base*f()).toFixed(2)+\'px\'}}catch(e){}}function say(){try{window.parent.postMessage({qzstep:step},\'*\')}catch(e){}}function kind(el){var t=String(el.textContent||\'\').replace(/\\s+/g,\'\');if(t.length>3)return 0;if(/^A[-\\u2212\\u2013\\u2014\\uFE63\\uFF0D]$/.test(t))return -1;if(/^A[+\\uFF0B]$/.test(t))return 1;return 0}document.addEventListener(\'click\',function(e){try{var n=e.target,k=0,i=0;while(n&&n!==document&&i<4&&!k){k=kind(n);if(!k)n=n.parentNode;i++}if(!k)return;e.preventDefault();e.stopImmediatePropagation();step=Math.max(MIN,Math.min(MAX,step+k));apply();say()}catch(x){}},true);function wrap(){try{var t=document.querySelectorAll(\'table\');for(var i=0;i<t.length;i++){var n=t[i],p=n.parentNode;if(!p||p.className===\'qz-tw\')continue;var d=document.createElement(\'div\');d.className=\'qz-tw\';d.style.cssText=\'overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch\';p.insertBefore(d,n);d.appendChild(n)}}catch(e){}}function bar(){try{var a=document.getElementById(\'ps\')||document.querySelector(\'select\'),b=document.getElementById(\'qg\');if(!a||!b)return;var p=a.parentNode;while(p&&!p.contains(b))p=p.parentNode;if(p&&p!==document.body&&p!==R&&getComputedStyle(p).display.indexOf(\'flex\')>-1){p.style.flexWrap=\'wrap\';p.style.rowGap=\'6px\'}}catch(e){}}function go(){apply();wrap();bar()}if(document.readyState===\'loading\')document.addEventListener(\'DOMContentLoaded\',go);else go();window.addEventListener(\'load\',function(){go();setTimeout(function(){wrap();bar()},600)});window.addEventListener(\'resize\',apply);})();';
+  /* Full screen relay (v1.12.3): the file runs in a sandboxed frame, so the page cannot see taps inside it. This small script reports the first tap / key press to the page (which then asks for full screen),
+     and if the page could not, tries full screen from inside the frame. Escape / F11 / modifier keys are ignored. */
+  const RELAY_JS = '(function(){var T=0;function send(e){try{if(e&&e.type===\'keydown\'&&(e.key===\'Escape\'||e.key===\'F11\'||e.key===\'Shift\'||e.key===\'Control\'||e.key===\'Alt\'||e.key===\'Meta\'||e.key===\'CapsLock\'))return;if(e&&e.type===\'pointerup\'&&e.pointerType===\'mouse\')return;var n=Date.now();if(n-T<250)return;T=n;window.parent.postMessage({qzfs:1},\'*\')}catch(x){}}[\'click\',\'touchend\',\'pointerup\',\'keydown\'].forEach(function(ev){window.addEventListener(ev,send,true)});window.addEventListener(\'message\',function(e){try{if(e.data&&e.data.qzfsfail){var R=document.documentElement;if(!document.fullscreenElement&&!document.webkitFullscreenElement){var f=R.requestFullscreen||R.webkitRequestFullscreen;if(f){var p=f.call(R);if(p&&p.catch)p.catch(function(){})}}}}catch(x){}})})()';
   function fitHtml(html) {
-    if (/id=["']qz-fit["']/.test(html)) return html;
-    let st = 0; try { st = parseInt(lsGet('qz_sj_step') || '0', 10) || 0; } catch (e) {}
-    const add = '<style id="qz-fit">' + FIT_CSS + '</style><script>window.__QZ_STEP=' + st + ';' + FIT_JS + '<' + '/script>';
+    const hasFit = /id=["']qz-fit["']/.test(html), hasFs = /id=["']qz-fs["']/.test(html);
+    if (hasFit && hasFs) return html;
+    let add = '';
+    if (!hasFit) {
+      let st = 0; try { st = parseInt(lsGet('qz_sj_step') || '0', 10) || 0; } catch (e) {}
+      add += '<style id="qz-fit">' + FIT_CSS + '</style><script>window.__QZ_STEP=' + st + ';' + FIT_JS + '<' + '/script>';
+    }
+    if (!hasFs) add += '<script id="qz-fs">' + RELAY_JS + '<' + '/script>';
     if (/<\/head>/i.test(html)) return html.replace(/<\/head>/i, () => add + '</head>');
     if (/<body[^>]*>/i.test(html)) return html.replace(/<body[^>]*>/i, m => m + add);
     return add + html;
@@ -9915,14 +9955,14 @@ header{box-shadow:none!important}
     closeViewer(true);
     box = document.createElement('div'); box.id = 'yaiHtmlViewer';
     box.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;background:#0b0f1a';
-    fr = document.createElement('iframe'); fr.title = 'Samjhao'; fr.setAttribute('sandbox', 'allow-scripts');
+    fr = document.createElement('iframe'); fr.title = 'Samjhao'; fr.setAttribute('sandbox', 'allow-scripts'); fr.setAttribute('allow', 'fullscreen'); fr.setAttribute('allowfullscreen', '');
     fr.style.cssText = 'position:absolute;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);left:0;right:0;width:100%;height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border:0;background:#0b0f1a';
     fr.addEventListener('load', () => { try { fr.contentWindow.focus(); } catch (e) {} });   // arrow keys work at once
     fr.srcdoc = fitHtml(html);
     box.appendChild(fr); document.body.appendChild(box);
     document.documentElement.style.overflow = 'hidden';
     try { history.pushState({ yaiViewer: 1 }, ''); } catch (e) {}
-    try { if (window.QZFS) { if (tapped) QZFS.go(QZFS.ask); else QZFS.auto(); } } catch (e) {}   // v1.12.1: full screen: straight away after a tap (library Open), else try, else the first tap does it (no card)
+    try { if (window.QZFS) { if (tapped) QZFS.go(QZFS.ask); QZFS.auto(); } } catch (e) {}   // v1.12.3: full screen: straight away after a tap (library Open), else try, else the next tap does it (also after leaving full screen)
     if (!noSave) sjSave(html);
   }
   /* ---- Samjho library (menu > Samjho): every file that reaches the viewer is kept on this device (IndexedDB, own database) ---- */
@@ -9979,6 +10019,7 @@ header{box-shadow:none!important}
   }
   try { document.getElementById('sqTabSamjho').addEventListener('click', sjRender); sjRender(); } catch (e) {}
   window.addEventListener('message', e => {   // the file's own Quiz GPT button, pressed inside this viewer
+    try { if (fr && e.source === fr.contentWindow && e.data && e.data.qzfs === 1) { if (window.QZFS) QZFS.relay(e.source); return; } } catch (err) {}   // v1.12.3: a tap inside the viewer frame -> full screen
     try { if (fr && e.source === fr.contentWindow && e.data && typeof e.data.qzstep === 'number') { lsSet('qz_sj_step', String(e.data.qzstep)); return; } } catch (err) {}   // v1.11.1: A- / A+ step is remembered
     try { if (fr && e.source === fr.contentWindow && e.data && typeof e.data.qzhtml === 'string') { e.source.postMessage({ qzack: 1 }, '*'); showToast('Ye file Quiz GPT me hi khuli hai'); } } catch (err) {}
   });
@@ -10008,7 +10049,7 @@ header{box-shadow:none!important}
 // ==UserScript==
 // @name         Quiz Auto Bridge
 // @namespace    quiz-auto-bridge
-// @version      5.2
+// @version      5.3
 // @description  Quiz app ke prompt parts AI site me auto-paste + auto-send. Persistent watcher: signup/consent/popup hone par bhi input box aane tak khud rukta hai.
 // @match        __APP_ORIGIN__/*
 // @match        https://gemini.google.com/*
@@ -10029,7 +10070,7 @@ header{box-shadow:none!important}
 (function () {
   'use strict';
   const APP_ORIGIN = '__APP_ORIGIN__', APP_URL0 = '__APP_URL__';
-  const K_BUNDLE = 'qz_bundle', K_RESULT = 'qz_result', K_POS = 'qz_pos', K_MIN = 'qz_min', K_AT = 'qz_result_at', K_TAKEN = 'qz_result_taken', K_ALIVE = 'qz_app_alive', K_CLAIM = 'qz_claim', K_RUN = 'qz_run', K_HTML = 'qz_html', K_HTML_ID = 'qz_html_id', K_HTML_TAKEN = 'qz_html_taken', K_APPURL = 'qz_app_url', BRIDGE_V = '32', TAB = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  const K_BUNDLE = 'qz_bundle', K_RESULT = 'qz_result', K_POS = 'qz_pos', K_MIN = 'qz_min', K_AT = 'qz_result_at', K_TAKEN = 'qz_result_taken', K_ALIVE = 'qz_app_alive', K_CLAIM = 'qz_claim', K_RUN = 'qz_run', K_HTML = 'qz_html', K_HTML_ID = 'qz_html_id', K_HTML_TAKEN = 'qz_html_taken', K_APPURL = 'qz_app_url', BRIDGE_V = '33', TAB = Math.random().toString(36).slice(2) + Date.now().toString(36);
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const buzz = ms => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); } catch (e) {} };
 
@@ -11444,12 +11485,27 @@ header{box-shadow:none!important}
   /* ---- HTML capture (v4.5): when you press the AI site's own Copy button on a finished samjho.html, the full text is saved here and the app opens its HTML viewer. Nothing goes through the clipboard limit. ---- */
   function htmlCapture() {
     let last = '', lastAt = 0;
-    const looks = t => {
+    /* v5.3: the AI site's Analysis / code panel shows the file as Python (html = r'''<!DOCTYPE html>...</html>'''), so its Copy button copies the Python code, not the file.
+       unwrap() takes the HTML out of such a triple-quoted string (raw strings as they are, normal strings with their escapes decoded); plain HTML passes through unchanged. */
+    const unwrap = t => {
       t = String(t || '').replace(/^\uFEFF/, '');
+      if (t.length < 1500 || t.length > 20000000 || /^\s*(<!doctype html|<html)/i.test(t)) return t;
+      const m = /(^|[^A-Za-z0-9_])([rRuU]?)('''|""")\s*(<!doctype html|<html)/i.exec(t);
+      if (!m) return t;
+      const q = m[3], raw = /r/i.test(m[2]);
+      const rest = t.slice(m.index + m[0].length - m[4].length);
+      const e = new RegExp('<\\/html>\\s*' + (q === "'''" ? "'''" : '"""'), 'i').exec(rest);
+      if (!e) return t;
+      let h = rest.slice(0, e.index + 7);
+      if (!raw) h = h.replace(/\\(\\|'|"|n|r|t|x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|\n)/g, (x, c) => c === '\\' ? '\\' : c === 'n' ? '\n' : c === 'r' ? '\r' : c === 't' ? '\t' : (c === "'" || c === '"') ? c : c === '\n' ? '' : String.fromCharCode(parseInt(c.slice(1), 16)));
+      return h;
+    };
+    const looks = t => {
+      t = unwrap(t);
       if (t.length < 1500 || t.length > 20000000) return false;
       return /^\s*(<!doctype html|<html)/i.test(t) && /<\/html>\s*$/i.test(t) && (/id=["']ps["']/.test(t) || /id=["']qg["']/.test(t) || /qzhtml/.test(t) || /class=["'][^"']*\bqc\b/.test(t));
     };
-    const loosely = t => { t = String(t || '').replace(/^\uFEFF/, ''); return t.length > 800 && t.length < 20000000 && /^\s*(<!doctype html|<html)/i.test(t) && /<\/html>\s*$/i.test(t); };
+    const loosely = t => { t = unwrap(t); return t.length > 800 && t.length < 20000000 && /^\s*(<!doctype html|<html)/i.test(t) && /<\/html>\s*$/i.test(t); };
     const htmlish = t => { t = String(t || ''); return t.length > 1500 && /^\s*(<!doctype html|<html)/i.test(t); };
     const note = (m, btn, fn, ms) => {
       try {
@@ -11482,6 +11538,7 @@ header{box-shadow:none!important}
       openTab(); ladder(0);
     };
     const take = (t, loose) => {
+      t = unwrap(t);   // v5.3: Python-wrapped copy (Analysis panel) -> the HTML inside
       if (!(loose ? loosely(t) : looks(t))) { if (htmlish(t) && !/<\/html>\s*$/i.test(t)) note('\u2139\uFE0F HTML poori copy nahi hui (</html> tak nahi hai)'); else if (htmlish(t)) note('\u2139\uFE0F Ye HTML Samjhao file jaisi nahi lagi (page list / cards nahi mile)'); return; }
       const now = Date.now();
       if (t === last && now - lastAt < 4000) return;   // both hooks can fire for one Copy press
