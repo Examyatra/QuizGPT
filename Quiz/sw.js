@@ -2,7 +2,7 @@
  * VERSION must always equal APP_VERSION in index.html (run: python3 check_version.py).
  * Changing this file (the VERSION line) is what makes browsers install an update.
  */
-const VERSION = '1.11.8';
+const VERSION = '1.12.2';
 
 const SHELL_CACHE = 'quizgpt-shell-v' + VERSION;   // app files: replaced on every version
 const LIB_CACHE = 'quizgpt-libs-v1';               // CDN libraries + fonts: kept across versions
@@ -29,7 +29,7 @@ self.addEventListener('install', event => {
     // index.html is required; icons are best-effort
     await cache.addAll([new Request('./index.html', { cache: 'reload' }), new Request('./', { cache: 'reload' })]);
     await Promise.all(SHELL_FILES.slice(2).map(u => cache.add(new Request(u, { cache: 'reload' })).catch(() => {})));
-    // No skipWaiting here: the page asks the student before switching (see SKIP_WAITING below).
+    // No skipWaiting here: the page switches silently when the student is on the home screen (see SKIP_WAITING below).
   })());
 });
 
