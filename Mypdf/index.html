@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vpdf"><meta name="theme-color" content="#1a1a2e">
 <script>try{var _t=localStorage.getItem("pa_theme");if(_t&&_t!="auto")document.documentElement.dataset.theme=_t}catch(e){}</script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" type="image/png" href="icon-192.png">
-<meta name="app-version" content="1.5.24">
+<meta name="app-version" content="1.5.25">
 <title>Vpdf</title>
 <style>
 /* ===== CSS TOKENS ===== */
@@ -1739,6 +1739,19 @@ function paint(c,o,k,raw){
    copied (one fast blit) every frame; only the moving stroke is re-drawn. Before, every frame re-drew every stroke of the page, so a full page lagged.
    The cache lives for one stroke only and is dropped by the next normal redraw, so it can never show stale ink. */
 let LC=null;const lcDrop=()=>{if(LC){try{LC.c.width=LC.c.height=0}catch(e){}LC=null}};
+/* v1.5.25 — incremental commit: when the cache still matches the page exactly (same canvas, size, zoom, and it held every stroke except the one just finished),
+   paint only the finished stroke into it, copy it to the page canvas and keep it for the next stroke. Any doubt -> false -> the caller does the normal full draw(i). */
+let lcT=0;
+function lcFast(lc,i,o){try{
+  if(LOW||!lc||!o||!(o.t=="pen"||o.t=="hl"||o.t=="line"||o.t=="arrow"||o.t=="rect"||o.t=="oval"))return false;
+  const p=$(`.pg[data-i="${i}"]`);if(!p||!p.children[1])return false;const ink=p.children[1],L=anns[i]||[];
+  if(lc.ink!==ink||lc.i!==i||lc.w!==ink.width||lc.h!==ink.height||lc.z!==zoom||!lc.c.width||lc.n!==L.length-1||L[L.length-1]!==o)return false;
+  const k=ink.width/(sizes[i]||sizes[0]).w;if(!isFinite(k)||k<=0)return false;
+  paint(lc.c.getContext("2d"),o,k);lc.n=L.length;lc.d=null;
+  const c=ink.getContext("2d");c.clearRect(0,0,ink.width,ink.height);c.drawImage(lc.c,0,0);overlay(c,i,k);if(zwOn)zwDraw();
+  LC=lc;clearTimeout(lcT);lcT=setTimeout(function f(){if(LC&&Date.now()-lastInk<12000){lcT=setTimeout(f,6000);return}lcDrop()},15000);   /* the kept cache is one page-sized canvas: freed 15 s after you stop writing, and when the app goes to the background */
+  return true}catch(e){return false}}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)lcDrop()});
 function draw(i,live){
   const p=$(`.pg[data-i="${i}"]`);if(!p||!p.children[1])return;const ink=p.children[1],c=ink.getContext("2d"),k=ink.width/(sizes[i]||sizes[0]).w,L=anns[i]||[];
   L.forEach(o=>{if(o.t=="img"&&!IM[o.id])ldImg(o.id,()=>draw(i))});
@@ -1883,12 +1896,15 @@ function bind(ink,p,i){
       if(shapeOn&&!sn){const dx=e.clientX-hX,dy=e.clientY-hY;if(dx*dx+dy*dy>36){hX=e.clientX;hY=e.clientY;armHold()}}   /* moved: restart the hold timer; jitter < 6 px does not */
       pred=[];if(tool=="pen"&&e.pointerType=="pen"){try{if(typeof e.getPredictedEvents==="function"){const hp=cur.p[0].length>2;const tip=cur.p[cur.p.length-1],lim=26/zoom;for(const x of(e.getPredictedEvents()||[]).slice(0,2)){if(!isFinite(x.clientX)||!isFinite(x.clientY)||(x.clientX===0&&x.clientY===0))break;const q3=pt(x);if(Math.hypot(q3[0]-tip[0],q3[1]-tip[1])>lim)break;if(hp)q3.push(lastMul||1);pred.push(q3)}}}catch(_){pred=[]}}}else cur.p[1]=q;
     liveDraw()};
-  ink.onpointerup=ink.onpointercancel=e=>{if(!down)return;if(e&&cur&&e.pointerId!==pid)return;down=false;clearTimeout(hT);hT=0;pred=[];R=null;lcDrop();lastInk=Date.now();if(rq){cancelAnimationFrame(rq);rq=0}
+  ink.onpointerup=ink.onpointercancel=e=>{if(!down)return;if(e&&cur&&e.pointerId!==pid)return;down=false;clearTimeout(hT);hT=0;pred=[];R=null;
+    /* v1.5.25: the page cache (LC) is parked, not thrown away: a finished pen / highlighter stroke is painted INTO it (see lcFast) so the next stroke does not repaint every old stroke of the page twice (end of stroke + start of next) */
+    const lcPark=LC;LC=null;setTimeout(()=>{if(lcPark&&LC!==lcPark){try{lcPark.c.width=lcPark.c.height=0}catch(x){}}},0);
+    lastInk=Date.now();if(rq){cancelAnimationFrame(rq);rq=0}
     if(cur&&lastRaw&&!sn&&(cur.t=="pen"||cur.t=="hl")){const l=cur.p[cur.p.length-1];if(Math.hypot(l[0]-lastRaw[0],l[1]-lastRaw[1])>.35)cur.p.push(lastRaw)}   /* the last point of every stroke is always kept */
     if(CROP){CROP.drag=null;return}
     if(mt){const m=mt;mt=null;clearTimeout(lpT);if(m.lp){draw(i);showTbar();return}if(m.k=="m"&&!m.moved&&(m.was||tool!="sel")){openEdit();return}if(m.sn)change();if(m.k=="s"&&m.o.s){TXS=Math.round(m.o.s);lsSet(TXK.s,TXS)}draw(i);showTbar();return}
     if(tool=="lasso"){lassoUp(i);return}if(mv){const ch=mv.sn!==0;mv=null;draw(i);if(ch)change();return}
-    if(cur){if(sn){const L=cur.p;if((cur.t==="line"||cur.t==="hl")&&L.length===2&&Math.hypot(L[0][0]-L[1][0],L[0][1]-L[1][1])<4)cur=sn.orig;sn=null}else if(autoLn&&(cur.t==="pen"||cur.t==="hl")){const r=autoStraight(cur);if(r)cur=r}if(cur.t=="pen"&&cur.p.length>2&&!cur.sm)freezePen(cur);else if((cur.t=="pen"||cur.t=="hl")&&cur.p.length>3)cur.p=rdp(cur.p,.05,true);snap(i);(anns[i]=anns[i]||[]).push(cur);cur=null;draw(i)}change();};
+    if(cur){if(sn){const L=cur.p;if((cur.t==="line"||cur.t==="hl")&&L.length===2&&Math.hypot(L[0][0]-L[1][0],L[0][1]-L[1][1])<4)cur=sn.orig;sn=null}else if(autoLn&&(cur.t==="pen"||cur.t==="hl")){const r=autoStraight(cur);if(r)cur=r}if(cur.t=="pen"&&cur.p.length>2&&!cur.sm)freezePen(cur);else if((cur.t=="pen"||cur.t=="hl")&&cur.p.length>3)cur.p=rdp(cur.p,.05,true);snap(i);(anns[i]=anns[i]||[]).push(cur);const fin_=cur;cur=null;if(!lcFast(lcPark,i,fin_))draw(i)}change();};
 }
 /* v1.4.99 — FREEZE ON LIFT. The line you see while writing is penPts(raw points): 2 smoothing passes + (for finger / mouse) a speed-based width.
    Before, lifting the Pencil simplified the RAW points first and then ran those passes again on the shorter list, so the shape, the thickness and
@@ -2496,7 +2512,7 @@ const stamp=t=>{const d=new Date(t),p=n=>String(n).padStart(2,"0");return `${d.g
 const imgIds=A=>[...new Set(Object.values(A).flat().filter(o=>o.t=="img").map(o=>o.id))],cnt=A=>Object.values(A).reduce((a,l)=>a+l.length,0);
 async function syncOne(r){
   const b=(await bGet(r.id))||{id:r.id,name:r.name,last:{},imgs:[],parts:[{n:1,es:[],ids:[],bytes:0,dirty:0}]},A=r.anns||{},ch={};b.name=r.name;
-  for(const i of new Set([...Object.keys(A),...Object.keys(b.last)])){const x=JSON.stringify(A[i]||[]);if(x!==(b.last[i]||"[]")){ch[i]=A[i]||[];b.last[i]=x}}
+  {let nn=0;for(const i of new Set([...Object.keys(A),...Object.keys(b.last)])){const x=JSON.stringify(A[i]||[]);if(x!==(b.last[i]||"[]")){ch[i]=A[i]||[];b.last[i]=x}if(++nn%6==0)await yieldMain()}}
   const nk=Object.keys(ch).length,ms=JSON.stringify({n:r.name,np:r.np,o:r.ord,b:r.bm,t:r.tpl}),needGen=isGen(r.id)&&!b.gensent;
   if(needGen)b.gensent=1;   /* a created notebook is backed up once even with no ink yet (its PDF + page styles) */
   if(!nk&&!needGen){if(b.meta===undefined){b.meta=ms;await bPut(b);return}if(ms===b.meta)return;if(!cnt(A)&&!b.parts.some(x=>x.mid||x.es.length))return}
@@ -2505,11 +2521,21 @@ async function syncOne(r){
   let add=d.length;for(const id of nw){const x=await iGet(id);add+=x?x.byteLength:0}
   let p=b.parts[b.parts.length-1];
   if(p.bytes&&p.bytes+add>LIM){p.sealed=1;p.dirty=1;p=b.parts[b.parts.length]={n:p.n+1,es:[],ids:[],bytes:0,dirty:0}}
-  if(p.es.length){let rm=0;p.es=p.es.filter(e=>{try{const o=JSON.parse(e.d);let hit=0;for(const k of Object.keys(ch))if(o.pages&&k in o.pages){delete o.pages[k];hit=1}
-    if(!hit)return true;if(!Object.keys(o.pages).length){rm+=e.d.length;return false}const nd=JSON.stringify(o);rm+=e.d.length-nd.length;e.d=nd;return true}catch(x){return true}});p.bytes=Math.max(0,p.bytes-rm)}  /* newer snapshot replaces older ones of the same page → zip stays small */
-  p.es=p.es.filter(e=>{try{return Object.keys(JSON.parse(e.d).pages||{}).length>0}catch(x){return true}});   /* the newest entry already carries the latest page order / bookmarks → drop old structure-only entries */
+  /* v1.5.25: every stored entry remembers which pages it holds (e.k). Entries that hold none of the changed pages are no longer parsed + re-stringified on every sync
+     (with a 45 MB part that was several seconds - or much more on a phone - of main-thread work, each time). Old entries get e.k once. */
+  if(p.es.length){let rm=0;const out=[],chk=Object.keys(ch);
+    for(const e of p.es){let ks=e.k;
+      if(Array.isArray(ks)&&!chk.some(k=>ks.includes(k))){out.push(e);continue}
+      let o;try{o=JSON.parse(e.d)}catch(x){out.push(e);continue}
+      let hit=0;for(const k of chk)if(o.pages&&k in o.pages){delete o.pages[k];hit=1}
+      if(!hit){e.k=Object.keys(o.pages||{});out.push(e)}
+      else if(!Object.keys(o.pages).length){rm+=e.d.length}
+      else{const nd=JSON.stringify(o);rm+=e.d.length-nd.length;e.d=nd;e.k=Object.keys(o.pages);out.push(e)}
+      await yieldMain()}
+    p.es=out;p.bytes=Math.max(0,p.bytes-rm)}
+  p.es=p.es.filter(e=>{if(Array.isArray(e.k))return e.k.length>0;try{return Object.keys(JSON.parse(e.d).pages||{}).length>0}catch(x){return true}});   /* the newest entry already carries the latest page order / bookmarks → drop old structure-only entries */
   const used=new Set(b.parts.flatMap(q=>q.es.map(e=>e.f)));let fn=stamp(ts),u=1;while(used.has(fn+".json"))fn=stamp(ts)+"-"+(++u);   /* two saves in the same second must never share a file name */
-  p.es.push({f:fn+".json",d});p.ids.push(...nw);b.imgs.push(...nw);p.bytes+=add;p.dirty=1;await bPut(b);
+  p.es.push({f:fn+".json",d,k:Object.keys(ch)});p.ids.push(...nw);b.imgs.push(...nw);p.bytes+=add;p.dirty=1;await bPut(b);
 }
 async function autoSync(){await persist();flush(0)}
 addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeout(ina);flush(0,1)}else{clearTimeout(flT);flT=setTimeout(()=>flush(0),6000)}});   /* leaving the app: send what is pending right away (retried later if the phone suspends the app) */
@@ -2519,14 +2545,14 @@ const appSettings=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){con
 const sha=async t=>{try{const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return"d"+h.toString(16)}};
 const sumOf=es=>sha(es.map(e=>e.f+"\n"+e.d).join("\n\u0000"));
 async function zipOf(b,p){const z=new JSZip(),dr=(await dbGet(b.id))||{},sum=await sumOf(p.es);let ni=0;
-  for(const e of p.es)z.file("entries/"+e.f,e.d,{compression:"DEFLATE",compressionOptions:{level:6}});
+  for(const e of p.es)z.file("entries/"+e.f,e.d,{compression:"DEFLATE",compressionOptions:{level:3}});
   for(const id of p.ids){const x=await iGet(id);if(x){z.file("img/"+id+".jpg",x);ni++}}
   /* manifest: identifies the PDF (id + fingerprints), lists every file and carries a checksum → restore can detect damaged backups */
   z.file("info.json",JSON.stringify({app:"pdf-annotator",format:2,appVersion:APP_VERSION,schema:SCHEMA,doc:{id:b.id,name:b.name,fp:dr.fp||"",pfp:dr.pfp||""},part:p.n,sealed:!!p.sealed,created:Date.now(),entries:p.es.length,files:p.es.map(e=>e.f),images:ni,annotations:dr.n||0,checksum:sum}));
   z.file("app-settings.json",JSON.stringify(appSettings()));
-  const blob=await z.generateAsync({type:"blob",compression:"STORE"});
+  await yieldMain();const blob=await z.generateAsync({type:"blob",compression:"STORE"});await yieldMain();
   /* self-check BEFORE sending: re-open the zip and compare with what we meant to write */
-  const c=await JSZip.loadAsync(blob),back=[];
+  const c=await JSZip.loadAsync(blob),back=[];await yieldMain();
   for(const e of p.es){const y=c.file("entries/"+e.f);if(!y)throw new Error("Backup self-check failed (file missing) — not sent, will retry.");back.push({f:e.f,d:await y.async("string")})}
   if(!c.file("info.json")||await sumOf(back)!==sum)throw new Error("Backup self-check failed (checksum) — not sent, will retry.");
   return new File([blob],`${bn(b.name)}-${sid(b.id)}-part${p.n}.zip`,{type:"application/zip"})}
@@ -2546,19 +2572,26 @@ let flT=0;
 /* v1.4.74 — the heavy background backup (reads + compares every notebook, builds the zip) used to start even while you were tapping mic / text / settings,
    because only pen strokes counted as "busy". Now any tap, key or typing counts. */
 ["pointerdown","keydown","input","focusin"].forEach(ev=>addEventListener(ev,()=>{lastInk=Date.now()},{capture:true,passive:true}));
-function flush(manual,force,full){if(!manual&&!force&&Date.now()-lastInk<8000){clearTimeout(flT);flT=setTimeout(()=>flush(0),8000);return Promise.resolve()}   /* background backup waits until you stop writing */
+/* v1.5.25 — the background backup is cooperative: the old check ran only when flush() was CALLED. A job that had waited in the lock queue (behind an upload) then ran
+   at once, in the middle of writing, and re-read / re-stringified / zipped every notebook on the main thread (stall report: 170 s freeze, job:1, 5 s after a pen-down).
+   Now every step re-checks that you are not writing (hold()), gives the browser a breather (yieldMain) and, if you started writing, stops and retries 8 s later. */
+const yieldMain=()=>new Promise(r=>setTimeout(r,0));
+function flush(manual,force,full){if(!manual&&!force&&(Date.now()-lastInk<8000||inkIsDown())){clearTimeout(flT);flT=setTimeout(()=>flush(0),8000);return Promise.resolve()}   /* background backup waits until you stop writing */
   return lock(async()=>{
+  const hold=()=>{if(manual||document.hidden)return false;let b=false;try{b=inkIsDown()||Date.now()-lastInk<4000||!!PEN_DOWN}catch(e){}if(b){clearTimeout(flT);flT=setTimeout(()=>flush(0),8000)}return b};
+  if(hold())return;
   try{
     if(pdf&&docId)await persist();
     if(full){for(const r of (await dbAll())||[])await bPut({id:r.id,name:r.name,last:{},imgs:[],parts:[{n:1,es:[],ids:[],bytes:0,dirty:0}]})}   /* full backup: rebuild every notebook's backup from scratch and send it all */
     let fe=null;   /* v1.5.09: first non-network error — every other notebook / part is still processed, then it is reported + retried */
-    for(const r of (await dbAll())||[]){try{await syncOne(r)}catch(e){fe=fe||e;try{errLog("syncOne",(e&&e.message)||e)}catch(x){}}await new Promise(y=>setTimeout(y,0))}
+    for(const r of (await dbAll())||[]){if(hold())return;try{await syncOne(r)}catch(e){fe=fe||e;try{errLog("syncOne",(e&&e.message)||e)}catch(x){}}await yieldMain()}
     const tg=TG(),out=[];let n=0;
     if(!tg){if(!manual)return;
       if(confirm("Telegram backup isn't set up yet.\n\nOK = set up Telegram now (recommended)\nCancel = just save a backup file on this device")){$("#tg").click();smView("tg");return}}
     if(tg&&!manual&&navigator.onLine===false)return;   /* offline: retried automatically later */
-    for(const b of (await bAll())||[])for(const p of b.parts){if(!p.dirty)continue;if(manual)st(`⏳ Sending ${b.name} (part ${p.n}) to Telegram…`);
+    for(const b of (await bAll())||[])for(const p of b.parts){if(!p.dirty)continue;if(hold())return;if(manual)st(`⏳ Sending ${b.name} (part ${p.n}) to Telegram…`);
       let f;try{f=await zipOf(b,p)}catch(e){fe=fe||e;try{errLog("zipOf",(e&&e.message)||e)}catch(x){}continue}
+      if(hold())return;
       if(tg){try{const old=p.mid,ck=!!old&&!p.sealed&&Date.now()-(p.ck||p.sent||0)>CKMS,nm=await tgSend(tg,f,capOf(b,p,f),ck?0:p.mid);
         if(ck){p.hist=[old,...(p.hist||[])];p.ck=Date.now();for(const m of p.hist.splice(2))tgDel(tg,m)}else if(!p.ck)p.ck=Date.now();   /* old copies are deleted only after the new one is stored and verified */
         p.mid=nm;done(p);await bPut(b);n++}catch(e){if(!e||!e.api)throw e;fe=fe||e;try{errLog("tgSend",(e&&e.message)||e)}catch(x){}}}else out.push([b,p,f])}   /* Telegram API refusal for ONE part (e.g. too big) never stops the other parts; network errors still stop at once (they would all fail) */
@@ -3256,7 +3289,7 @@ if("launchQueue"in window)launchQueue.setConsumer(async p=>{if(p.files&&p.files[
 
 
 /* ===== VERSION + SAFE STORAGE ===== */
-const APP_VERSION="1.5.24",SCHEMA=2;  /* change APP_VERSION together with APP_VERSION in sw.js; bump SCHEMA only when the data format changes */
+const APP_VERSION="1.5.25",SCHEMA=2;  /* change APP_VERSION together with APP_VERSION in sw.js; bump SCHEMA only when the data format changes */
 let curFp="",curPfp="",SWV="",updating=false;
 const sid=id=>{let h=5381;for(const c of String(id))h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36).slice(0,6)};
 async function fpOf(f){try{const b=await new Blob([String(f.size),f.slice(0,262144),f.size>524288?f.slice(f.size-262144):new Blob()]).arrayBuffer();
@@ -3456,8 +3489,11 @@ const STL=(()=>{const K="pa_stalls",DAY=864e5;let exp=performance.now(),resume=0
     let ink=0;try{ink=Object.values(anns).reduce((a,l)=>a+l.length,0)}catch(e){}
     let scr="",set=0,fs=0,kbd=0,pnl="";try{scr=pdf?"pdf":"home";set=sm.hidden?0:1;fs=(document.fullscreenElement||document.webkitFullscreenElement)?1:0;kbd=document.body.classList.contains("kbd")?1:0;pnl=panelOpen||""}catch(e){}
     return{pg:vis.size,cv,mpx:+(px/1e6).toFixed(1),z:+(+zoom).toFixed(2),tool:String(tool),job:LOCKN,act,ago:at?Math.round((Date.now()-at)/1000):-1,ink,scr,set,fs,kbd,pnl,
-      mem:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null,dm:navigator.deviceMemory||null}};
-  const rec=d=>{try{const n=Date.now(),s0=n-d,nt=((natAt&&natAt>=s0-1500&&natAt<=n)||(natEnd&&natEnd>=s0&&natEnd<=n+50))?1:0,a=get();a.push({t:n,ms:Math.round(d),nat:nt,...ctx()});localStorage.setItem(K,JSON.stringify(a.slice(-200)))}catch(e){}};
+      mem:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null,dm:navigator.deviceMemory||null,rq:RQN,pd:PEN_DOWN?1:0,lc:LC?1:0}};
+  /* v1.5.25: what was running during the stall (see PHL at the end of the script): "name:ms" = longest steps that overlapped it; * = async step (its time includes waiting) */
+  const phs=d=>{try{if(typeof PHL==="undefined")return"";const e=performance.now(),s0=e-d-100;
+    return PHL.filter(o=>o.s<=e&&o.e>=s0).sort((p,q)=>(q.e-q.s)-(p.e-p.s)).slice(0,5).map(o=>o.n+(o.a?"*":"")+":"+Math.round(o.e-o.s)).join(",")}catch(x){return""}};
+  const rec=d=>{try{const n=Date.now(),s0=n-d,nt=((natAt&&natAt>=s0-1500&&natAt<=n)||(natEnd&&natEnd>=s0&&natEnd<=n+50))?1:0,a=get();a.push({t:n,ms:Math.round(d),nat:nt,...ctx(),ph:phs(d)});localStorage.setItem(K,JSON.stringify(a.slice(-200)))}catch(e){}};
   /* native pauses: a file picker or an alert / confirm / prompt stops the page clock — it is not a freeze of the app */
   try{["confirm","alert","prompt"].forEach(k=>{const f=window[k];if(typeof f==="function")window[k]=function(){try{return f.apply(window,arguments)}finally{natEnd=Date.now()}}});
     const pk=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){try{if(this.type==="file")natAt=Date.now()}catch(e){}return pk.apply(this,arguments)};
@@ -3466,7 +3502,7 @@ const STL=(()=>{const K="pa_stalls",DAY=864e5;let exp=performance.now(),resume=0
   document.addEventListener("visibilitychange",()=>{exp=performance.now();resume=exp});
   setInterval(()=>{const n=performance.now(),d=n-exp-500;exp=n;if(document.hidden||n-resume<2500||d<1200)return;rec(d)},500);
   const isNat=x=>x.nat===1||(x.nat===undefined&&x.ms>=10000);
-  const line=x=>new Date(x.t).toLocaleString("en-GB",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})+" · "+(x.ms/1000).toFixed(1)+"s"+(isNat(x)?" · PAUSE (file picker / alert – not a real freeze)":"")+" · job:"+x.job+" · last:"+x.act+" ("+x.ago+"s ago) · pages:"+x.pg+" canvases:"+x.cv+" ("+x.mpx+"Mpx) · zoom:"+x.z+" · tool:"+x.tool+" · ink:"+x.ink+(x.scr?" · screen:"+x.scr+(x.set?"+settings":"")+(x.fs?" · fullscreen":"")+(x.kbd?" · kbd":"")+(x.pnl?" · panel:"+x.pnl:""):"")+(x.mem!=null?" · heap:"+x.mem+"MB":"")+(x.dm?" · dev-mem:"+x.dm+"GB":"");
+  const line=x=>new Date(x.t).toLocaleString("en-GB",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})+" · "+(x.ms/1000).toFixed(1)+"s"+(isNat(x)?" · PAUSE (file picker / alert – not a real freeze)":"")+" · job:"+x.job+" · last:"+x.act+" ("+x.ago+"s ago) · pages:"+x.pg+" canvases:"+x.cv+" ("+x.mpx+"Mpx) · zoom:"+x.z+" · tool:"+x.tool+" · ink:"+x.ink+(x.scr?" · screen:"+x.scr+(x.set?"+settings":"")+(x.fs?" · fullscreen":"")+(x.kbd?" · kbd":"")+(x.pnl?" · panel:"+x.pnl:""):"")+(x.mem!=null?" · heap:"+x.mem+"MB":"")+(x.dm?" · dev-mem:"+x.dm+"GB":"")+(x.ph?" · ph:"+x.ph:"")+(x.rq?" · rq:"+x.rq:"")+(x.pd?" · pen-down":"")+(x.lc?" · lc":"");
   const list=h=>get().filter(x=>x.t>Date.now()-h*36e5).sort((p,q)=>q.t-p.t);
   const report=h=>{h=h||168;const a=list(h),lbl=h<=48?"last 48 h":"last 7 days";
     if(!a.length)return"Vpdf v"+APP_VERSION+" · stall report ("+lbl+")\nNo freeze recorded.";
@@ -4165,4 +4201,14 @@ function bkRetry(msg){try{
 (function(){try{const g=document.getElementById("nbs"),h=document.getElementById("hsub");if(!g||!h)return;
   const upd=()=>{const n=g.children.length;h.textContent=n?(n+(n==1?" notebook":" notebooks")):""};
   new MutationObserver(upd).observe(g,{childList:true});upd()}catch(e){}})();
+
+/* v1.5.25 — phase log: remembers the last 60 "slow or important" steps (start / end time) so the stall report can say WHICH step was running during a freeze.
+   Observes only (each wrapper calls the original and returns its result); every wrapper is isolated in try/catch. */
+var PHL=[];
+(function(){const lg=(n,s,e,a)=>{PHL.push({n,s,e,a});if(PHL.length>60)PHL.shift()};
+  const wS=(n,min)=>{try{const f=window[n];if(typeof f!=="function")return;window[n]=function(){const t=performance.now();try{return f.apply(this,arguments)}finally{const e=performance.now();if(e-t>=min)lg(n,t,e,0)}}}catch(x){}};
+  const wA=n=>{try{const f=window[n];if(typeof f!=="function")return;window[n]=function(){const t=performance.now(),fin=()=>lg(n,t,performance.now(),1);let r;try{r=f.apply(this,arguments)}catch(e){fin();throw e}
+    if(r&&typeof r.then==="function")return r.then(v=>{fin();return v},e=>{fin();throw e});fin();return r}}catch(x){}};
+  ["draw","snap","pgDoctor","freezePen","recog","autoStraight","erase","lcFast","darken","dkConvert","dkSharpen"].forEach(n=>wS(n,40));
+  ["flush","persist","syncOne","zipOf","draw1","tgSend","showLib","openFile"].forEach(wA)})();
 </script></body></html>
