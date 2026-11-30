@@ -7939,7 +7939,7 @@ reviewJumpBtn.addEventListener('click', () => {
 });
 
 /* ---------- PWA: reliable service-worker update detection and safe activation ---------- */
-const APP_VERSION = '1.13.23';   // keep identical to VERSION in sw.js (see README.md)
+const APP_VERSION = '1.13.25';   // keep identical to VERSION in sw.js (see README.md)
 try { window.APP_VERSION = APP_VERSION; const _v = document.getElementById('appVerNum'); if (_v) _v.textContent = APP_VERSION; } catch (e) {}
 if ('serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
@@ -10094,7 +10094,7 @@ header{box-shadow:none!important}
 /* HTML viewer (v1.9.0): shows a samjho.html copied on an AI site, full screen, exactly as the AI made it
    (its own A- / A+, page list and Previous / Next stay). Runs in a sandboxed iframe: the file cannot touch app data. */
 (function () {
-  let box = null, fr = null;
+  let box = null, fr = null, viewerRecoveryTimer = 0;
   const fromAi = /qzhtml/.test(location.hash);   // opened by the AI page's Copy hand-off
   function unwrapPy(t) {   // v1.12.4: the AI site's Analysis panel copies Python (html = r'''<!DOCTYPE html>...</html>'''): take the HTML out of it
     t = String(t || '').replace(/^\uFEFF/, '');
@@ -10118,6 +10118,7 @@ header{box-shadow:none!important}
   }
   function closeViewer(fromPop) {
     if (!box) return;
+    if (viewerRecoveryTimer) { clearTimeout(viewerRecoveryTimer); viewerRecoveryTimer = 0; }
     try { if (window.QZFS && QZFS.on() && !document.body.classList.contains('quiz-open')) QZFS.exit(); } catch (e) {}   // v1.12.0: leave full screen with the viewer (not while a quiz is playing)
     try { fr.srcdoc = ''; } catch (e) {}
     box.remove(); box = null; fr = null;
@@ -10162,24 +10163,71 @@ header{box-shadow:none!important}
   const NIGHT_JS = '(function(){try{function L(c){var m=/rgba?\\((\\d+)[, ]+(\\d+)[, ]+(\\d+)(?:[,\\/ ]+([\\d.]+))?/.exec(c);if(!m)return null;var a=m[4]===undefined?1:+m[4];if(a<.5)return null;function f(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}return .2126*f(+m[1])+.7152*f(+m[2])+.0722*f(+m[3])}function run(){var R=document.documentElement,b=document.body,l=null;if(b)l=L(getComputedStyle(b).backgroundColor);if(l===null)l=L(getComputedStyle(R).backgroundColor);if(l!==null&&l>.45)R.style.filter=\'brightness(\'+\'.8\'+\')\'}if(document.readyState===\'complete\')run();else window.addEventListener(\'load\',run)}catch(e){}})()';
   /* v1.13.8 page dropdown guard: some AI files map the page list wrongly (option value = page number used as a card index, so every choice lands on the first card). After the file's own change handler ran, this checks that the chosen card is really the one showing / in view and fixes it if not. Also gives a blank option its card title. Added only when the file is shown. */
   const NAV_JS = '(' + function () {
-    var busy = false;
     function cards() { return Array.prototype.slice.call(document.querySelectorAll('.qc')); }
-    function visible(c) { try { var s = getComputedStyle(c), r = c.getBoundingClientRect(); return !c.hidden && s.display !== 'none' && s.visibility !== 'hidden' && (r.width > 0 || r.height > 0); } catch (e) { return false; } }
-    function hiddenMode(cs) { return cs.some(function (c) { return c.hidden || getComputedStyle(c).display === 'none'; }); }
+    function visible(c) {
+      try {
+        if (!c || c.hidden) return false;
+        var s = getComputedStyle(c), r = c.getBoundingClientRect();
+        return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+      } catch (e) { return false; }
+    }
+    function hiddenMode(cs) {
+      return cs.some(function (c) {
+        try { var s = getComputedStyle(c); return c.hidden || s.display === 'none' || s.visibility === 'hidden'; }
+        catch (e) { return !!c.hidden; }
+      });
+    }
     function current(cs) {
-      var i = cs.findIndex(function (c) { return visible(c) && (c.classList.contains('active') || c.classList.contains('current') || c.classList.contains('show') || c.getAttribute('aria-hidden') === 'false'); });
-      if (i >= 0) return i;
-      i = cs.findIndex(visible); if (i >= 0 && hiddenMode(cs)) return i;
+      var hm = hiddenMode(cs);
+      if (hm) {
+        var i = cs.findIndex(function (c) {
+          return visible(c) && (c.classList.contains('active') || c.classList.contains('current') ||
+            c.classList.contains('show') || c.getAttribute('aria-hidden') === 'false');
+        });
+        if (i >= 0) return i;
+        i = cs.findIndex(visible);
+        return i >= 0 ? i : 0;
+      }
+      // In scroll-mode summaries, derive the current page from the viewport rather
+      // than a possibly stale .active class left behind by the AI-generated file.
+      var anchor = Math.min(100, Math.max(24, Math.round((window.innerHeight || 600) * 0.12)));
       var best = -1, dist = Infinity;
-      cs.forEach(function (c, k) { var r = c.getBoundingClientRect(); if (visible(c) && r.bottom > 0 && r.top < innerHeight) { var d = Math.abs(r.top - 72); if (d < dist) { dist = d; best = k; } } });
+      cs.forEach(function (c, k) {
+        if (!visible(c)) return;
+        var r = c.getBoundingClientRect();
+        if (r.top <= anchor && r.bottom > anchor) { best = k; dist = -1; return; }
+        if (dist >= 0) {
+          var d = Math.abs(r.top - anchor);
+          if (d < dist) { dist = d; best = k; }
+        }
+      });
+      if (best >= 0) return best;
+      // If the current card is between viewport boundaries, use the closest visible card.
+      cs.forEach(function (c, k) {
+        if (!visible(c)) return;
+        var d = Math.abs(c.getBoundingClientRect().top);
+        if (d < dist) { dist = d; best = k; }
+      });
       return best >= 0 ? best : 0;
     }
-    function scrollToCard(c) { try { c.style.scrollMarginTop = '72px'; c.scrollIntoView({ block: 'start', behavior: 'auto' }); } catch (e) { try { c.scrollIntoView(true); } catch (x) {} } }
+    function scrollToCard(c) {
+      try { c.style.scrollMarginTop = '8px'; c.scrollIntoView({ block: 'start', behavior: 'auto' }); }
+      catch (e) { try { c.scrollIntoView(true); } catch (x) {} }
+    }
     function show(i) {
-      var cs = cards(); if (!cs.length) return false; i = Math.max(0, Math.min(cs.length - 1, i));
+      var cs = cards();
+      if (!cs.length) return false;
+      i = Math.max(0, Math.min(cs.length - 1, i));
       if (hiddenMode(cs)) {
-        ['active', 'on', 'show', 'current', 'open', 'visible'].forEach(function (cl) { if (cs.some(function (c) { return c.classList.contains(cl); })) cs.forEach(function (c, k) { c.classList.toggle(cl, k === i); }); });
-        cs.forEach(function (c, k) { c.hidden = k !== i; c.style.display = k === i ? 'block' : 'none'; c.setAttribute('aria-hidden', k === i ? 'false' : 'true'); });
+        ['active', 'on', 'show', 'current', 'open', 'visible'].forEach(function (cl) {
+          if (cs.some(function (c) { return c.classList.contains(cl); }))
+            cs.forEach(function (c, k) { c.classList.toggle(cl, k === i); });
+        });
+        cs.forEach(function (c, k) {
+          c.hidden = k !== i;
+          c.style.display = k === i ? '' : 'none';
+          c.setAttribute('aria-hidden', k === i ? 'false' : 'true');
+        });
         try { window.scrollTo(0, 0); } catch (e) {}
       } else scrollToCard(cs[i]);
       return true;
@@ -10188,60 +10236,141 @@ header{box-shadow:none!important}
     function pageSelect() { return document.getElementById('ps') || document.querySelector('select[data-page-select],select[name="page"],select[id*="page" i]'); }
     function selectIndex(s, cs) {
       if (!s || !s.options) return -1;
-      var opts = Array.prototype.slice.call(s.options), o = opts[s.selectedIndex]; if (!o || isAll(o)) return -1;
+      var opts = Array.prototype.slice.call(s.options), o = opts[s.selectedIndex];
+      if (!o || isAll(o)) return -1;
       var numbered = opts.filter(function (x) { return !isAll(x); }), oi = numbered.indexOf(o);
       if (cs.length === numbered.length) return oi;
       var val = String(o.value || ''), m = /\d+/.exec((o.text || '') + ' ' + val), n = m ? +m[0] : NaN;
       if (isFinite(n)) {
-        var byData = cs.findIndex(function (c) { return +(c.getAttribute('data-page') || c.getAttribute('data-index') || NaN) === n; }); if (byData >= 0) return byData;
+        var byData = cs.findIndex(function (c) { return +(c.getAttribute('data-page') || c.getAttribute('data-index') || NaN) === n; });
+        if (byData >= 0) return byData;
         if (n >= 1 && n <= cs.length) return n - 1;
         if (n >= 0 && n < cs.length) return n;
       }
       return oi >= 0 && oi < cs.length ? oi : -1;
     }
     function fixSelect(s) {
-      var cs = cards(), i = selectIndex(s, cs); if (!cs.length || i < 0) return;
-      var now = current(cs); if (now !== i || (hiddenMode(cs) && !visible(cs[i]))) show(i);
+      var cs = cards(), i = selectIndex(s, cs);
+      if (!cs.length || i < 0) return;
+      var now = current(cs);
+      if (now !== i || (hiddenMode(cs) && !visible(cs[i]))) show(i);
     }
     function labelOptions() {
-      try { var s = pageSelect(), cs = cards(); if (!s) return; Array.prototype.slice.call(s.options).forEach(function (o, i) { if (!String(o.text || '').trim() && cs[i]) o.text = cs[i].getAttribute('data-t') || ('Page ' + (i + 1)); }); } catch (e) {}
+      try {
+        var s = pageSelect(), cs = cards();
+        if (!s) return;
+        Array.prototype.slice.call(s.options).forEach(function (o, i) {
+          if (!String(o.text || '').trim() && cs[i]) o.text = cs[i].getAttribute('data-t') || ('Page ' + (i + 1));
+        });
+      } catch (e) {}
     }
     function navDirection(el) {
       var n = el, depth = 0;
       while (n && n !== document && depth++ < 6) {
-        var d = n.dataset || {}, raw = [d.nav, d.direction, d.action, n.getAttribute && n.getAttribute('aria-label'), n.getAttribute && n.getAttribute('title'), n.innerText || n.textContent || ''].join(' ').toLowerCase().replace(/\s+/g, ' ').trim();
-        if (/\b(previous|prev|back|go back|আগে)\b|(^|\s)(←|‹|❮|⟨)(\s|$)/.test(raw) || /^(prev|previous|back)$/.test(String(d.nav || d.direction || d.action || '').toLowerCase())) return -1;
-        if (/\b(next|forward|continue)\b|(^|\s)(→|›|❯|⟩)(\s|$)/.test(raw) || /^(next|forward)$/.test(String(d.nav || d.direction || d.action || '').toLowerCase())) return 1;
+        var d = n.dataset || {};
+        var raw = [d.nav, d.direction, d.action, n.getAttribute && n.getAttribute('aria-label'),
+          n.getAttribute && n.getAttribute('title'), n.innerText || n.textContent || '']
+          .join(' ').toLowerCase().replace(/\s+/g, ' ').trim();
+        if (/\b(previous|prev|back|go back|আগে)\b|(^|\s)(←|‹|❮|⟨)(\s|$)/.test(raw)) return -1;
+        if (/\b(next|forward|continue)\b|(^|\s)(→|›|❯|⟩)(\s|$)/.test(raw)) return 1;
         n = n.parentNode;
       }
       return 0;
     }
     function fallbackNav(dir, before) {
-      if (busy) return; var cs = cards(); if (!cs.length) return;
-      var now = current(cs); if (before !== undefined && now !== before) return;
-      busy = true; show(now + dir); setTimeout(function () { busy = false; }, 80);
+      var cs = cards();
+      if (!cs.length) return;
+      var now = current(cs);
+      if (before !== undefined && now !== before) return;
+      show(now + dir);
+    }
+    function scrollable(n) {
+      try {
+        if (!n || n === document.body || n === document.documentElement) return false;
+        var s = getComputedStyle(n), r = n.getBoundingClientRect();
+        if (s.display === 'none' || s.visibility === 'hidden' || r.width <= 0 || r.height <= 0) return false;
+        var oy = s.overflowY;
+        return (oy === 'auto' || oy === 'scroll' || oy === 'overlay') &&
+          n.scrollHeight > n.clientHeight + 2;
+      } catch (e) { return false; }
+    }
+    function primaryScrollTarget() {
+      var cs = cards(), active = cs.length ? cs[current(cs)] : null, n = active, chosen = null;
+      // Walk outwards from the active page. The outermost scrollable ancestor is the
+      // reading viewport; this avoids accidentally scrolling a code block/table widget.
+      while (n && n !== document.body && n !== document.documentElement) {
+        if (scrollable(n)) chosen = n;
+        n = n.parentElement;
+      }
+      if (chosen) return chosen;
+      var se = document.scrollingElement || document.documentElement || document.body;
+      if (se && se.scrollHeight > se.clientHeight + 2) return se;
+      // Last-resort fallback: scroll the window rather than an unrelated nested widget.
+      return null;
+    }
+    function moveVertical(dir, repeat) {
+      var target = primaryScrollTarget();
+      var viewport = target ? target.clientHeight : (window.innerHeight || 600);
+      var delta = Math.max(100, Math.round(viewport * 0.62)) * dir;
+      try {
+        if (target) {
+          if (target.scrollBy) target.scrollBy({ top: delta, behavior: repeat ? 'auto' : 'smooth' });
+          else target.scrollTop += delta;
+        } else if (window.scrollBy) window.scrollBy({ top: delta, behavior: repeat ? 'auto' : 'smooth' });
+      } catch (e) {
+        try { if (target) target.scrollTop += delta; else window.scrollBy(0, delta); } catch (x) {}
+      }
+    }
+    function editableTarget(t) {
+      if (!t) return false;
+      var tag = (t.tagName || '').toUpperCase();
+      return /^(INPUT|TEXTAREA|SELECT|OPTION)$/.test(tag) || !!t.isContentEditable ||
+        !!(t.closest && t.closest('[contenteditable="true"],[role="textbox"]'));
+    }
+    function onKey(e) {
+      if (!e || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (editableTarget(e.target)) return;
+      var key = e.key;
+      if (key !== 'ArrowUp' && key !== 'ArrowDown' && key !== 'ArrowRight' && key !== 'ArrowLeft') return;
+      if (!cards().length) return;
+      // Capture at window level so embedded summary handlers cannot double-handle arrows.
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      if (key === 'ArrowUp') moveVertical(-1, !!e.repeat);
+      else if (key === 'ArrowDown') moveVertical(1, !!e.repeat);
+      else fallbackNav(key === 'ArrowRight' ? 1 : -1);
     }
     document.addEventListener('change', function (e) {
       var t = e.target;
-      if (t && (t === pageSelect() || (t.matches && t.matches('select[data-page-select],select[name="page"],select[id*="page" i]')))) { setTimeout(function () { fixSelect(t); }, 180); setTimeout(function () { fixSelect(t); }, 650); }
-      if (t && t.matches && t.matches('input[type="number"][id*="page" i],input[type="number"][name*="page" i],[data-page-input]')) { var n = parseInt(t.value, 10), cs = cards(); if (isFinite(n)) setTimeout(function () { show(n >= 1 ? n - 1 : n); }, 100); }
+      if (t && (t === pageSelect() || (t.matches && t.matches('select[data-page-select],select[name="page"],select[id*="page" i]')))) {
+        setTimeout(function () { fixSelect(t); }, 180);
+        setTimeout(function () { fixSelect(t); }, 650);
+      }
+      if (t && t.matches && t.matches('input[type="number"][id*="page" i],input[type="number"][name*="page" i],[data-page-input]')) {
+        var n = parseInt(t.value, 10), cs = cards();
+        if (isFinite(n)) show(n >= 1 ? n - 1 : n);
+      }
     }, true);
     document.addEventListener('click', function (e) {
-      var dir = navDirection(e.target); if (!dir || !cards().length) return;
-      var before = current(cards()); setTimeout(function () { fallbackNav(dir, before); }, 220);
+      var dir = navDirection(e.target);
+      if (!dir || !cards().length) return;
+      var before = current(cards());
+      setTimeout(function () { fallbackNav(dir, before); }, 220);
     }, false);
-    document.addEventListener('keydown', function (e) {
-      if (e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') || (e.target && e.target.isContentEditable)) return;
-      var d = e.key === 'ArrowRight' || e.key === 'PageDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'PageUp' ? -1 : 0;
-      if (d && cards().length) { e.preventDefault(); fallbackNav(d); }
-    }, true);
-    function init() { labelOptions(); var s = pageSelect(); if (s) setTimeout(function () { fixSelect(s); }, 250); }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+    window.addEventListener('keydown', onKey, true);
+    function init() {
+      labelOptions();
+      var s = pageSelect();
+      if (s) { setTimeout(function () { fixSelect(s); }, 250); }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
     window.addEventListener('load', function () { init(); setTimeout(init, 700); });
     try { new MutationObserver(function () { labelOptions(); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
   }.toString() + ')();';
   function fitHtml(html) {
-    const hasFit = /id=["']qz-fit["']/i.test(html), hasFs = /id=["']qz-fs["']/i.test(html), hasNav = /id=["']qz-nav["']/i.test(html), hasNight = /id=["']qz-night["']/i.test(html);
+    const hasFit = /id=["']qz-fit["']/i.test(html), hasFs = /id=["']qz-fs["']/i.test(html), hasNav = /id=["']qz-nav-v2["']/i.test(html), hasNight = /id=["']qz-night["']/i.test(html);
     const darkApp = (() => { try { return document.documentElement.getAttribute('data-theme') !== 'light'; } catch (e) { return false; } })();   // v1.13.1: night guard only in the dark theme
     const wantNight = !hasNight && darkApp;
     if (hasFit && hasFs && hasNav && !wantNight) return html;
@@ -10252,7 +10381,7 @@ header{box-shadow:none!important}
       add += '<style id="qz-fit">' + FIT_CSS + '</style><script>window.__QZ_STEP=' + st + ';' + FIT_JS + '<' + '/script>';
     }
     if (!hasFs) add += '<script id="qz-fs">' + RELAY_JS + '<' + '/script>';
-    if (!hasNav) add += '<script id="qz-nav">' + NAV_JS + '<' + '/script>';
+    if (!hasNav) add += '<script id="qz-nav-v2">' + NAV_JS + '<' + '/script>';
     if (/<\/head>/i.test(html)) return html.replace(/<\/head>/i, () => add + '</head>');
     if (/<body[^>]*>/i.test(html)) return html.replace(/<body[^>]*>/i, m => m + add);
     return add + html;
@@ -10285,10 +10414,46 @@ header{box-shadow:none!important}
     box = document.createElement('div'); box.id = 'yaiHtmlViewer';
     box.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;background:#0b0f1a';
     fr = document.createElement('iframe'); fr.title = 'Summary'; fr.setAttribute('sandbox', 'allow-scripts'); fr.setAttribute('allow', 'fullscreen'); fr.setAttribute('allowfullscreen', '');
-    fr.style.cssText = 'position:absolute;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);left:0;right:0;width:100%;height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border:0;background:#0b0f1a';
-    fr.addEventListener('load', () => { try { fr.contentWindow.focus(); } catch (e) {} });   // arrow keys work at once
-    fr.srcdoc = fitHtml(html);
+    fr.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b0f1a';
+    const viewerFrame = fr, viewerBox = box, viewerDocument = fitHtml(html);
+    let recoveryAttempted = false, recoveryOverlay = null;
+    function checkViewerRender() {
+      if (fr !== viewerFrame || box !== viewerBox || !viewerBox.isConnected) return;
+      try {
+        const doc = viewerFrame.contentDocument;
+        if (!doc || !doc.body || doc.body.childNodes.length) return;
+        if (!recoveryAttempted) {
+          recoveryAttempted = true;
+          // One controlled srcdoc reload recovers occasional empty iframe paints without a loop.
+          viewerFrame.srcdoc = viewerDocument;
+          return;
+        }
+        if (!recoveryOverlay) {
+          recoveryOverlay = document.createElement('div');
+          recoveryOverlay.style.cssText = 'position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;background:#0b0f1a;color:#fff;font:14px system-ui;text-align:center';
+          const msg = document.createElement('div'); msg.textContent = 'Summary content did not render. You can safely retry opening it.';
+          const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = 'Reload summary';
+          retry.style.cssText = 'padding:11px 18px;border:0;border-radius:10px;background:#2563eb;color:#fff;font:600 14px system-ui';
+          retry.addEventListener('click', function () {
+            try { recoveryOverlay.remove(); recoveryOverlay = null; recoveryAttempted = false; viewerFrame.srcdoc = viewerDocument; } catch (e) {}
+          });
+          recoveryOverlay.appendChild(msg); recoveryOverlay.appendChild(retry); viewerBox.appendChild(recoveryOverlay);
+        }
+      } catch (e) {}
+    }
+    viewerFrame.addEventListener('load', function () {
+      try {
+        const d = viewerFrame.contentDocument;
+        if (d && d.body && !d.body.hasAttribute('tabindex')) d.body.setAttribute('tabindex', '-1');
+        viewerFrame.contentWindow.focus();
+        if (d && d.body) d.body.focus({ preventScroll: true });
+      } catch (e) {}
+      if (viewerRecoveryTimer) clearTimeout(viewerRecoveryTimer);
+      viewerRecoveryTimer = setTimeout(checkViewerRender, 1400);
+    });
     box.appendChild(fr); document.body.appendChild(box);
+    // Attach first, then assign srcdoc; retry once and expose a manual recovery control if it remains empty.
+    fr.srcdoc = viewerDocument;
     document.documentElement.style.overflow = 'hidden';
     try { history.pushState({ yaiViewer: 1 }, ''); } catch (e) {}
     try { if (window.QZFS) { QZFS.auto(); } } catch (e) {}   // v1.12.3: full screen: straight away after a tap (library Open), else try, else the next tap does it (also after leaving full screen)
