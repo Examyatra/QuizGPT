@@ -10548,7 +10548,7 @@ header{box-shadow:none!important}
 // ==UserScript==
 // @name         Quiz Auto Bridge
 // @namespace    quiz-auto-bridge
-// @version      5.16
+// @version      5.17
 // @description  Quiz app ke prompt parts AI site me auto-paste + auto-send. Persistent watcher: signup/consent/popup hone par bhi input box aane tak khud rukta hai.
 // @match        __APP_ORIGIN__/*
 // @match        https://gemini.google.com/*
@@ -10569,7 +10569,7 @@ header{box-shadow:none!important}
 (function () {
   'use strict';
   const APP_ORIGIN = '__APP_ORIGIN__', APP_URL0 = '__APP_URL__';
-  const K_BUNDLE = 'qz_bundle', K_RESULT = 'qz_result', K_POS = 'qz_pos', K_MIN = 'qz_min', K_AT = 'qz_result_at', K_TAKEN = 'qz_result_taken', K_ALIVE = 'qz_app_alive', K_CLAIM = 'qz_claim', K_RUN = 'qz_run', K_HTML = 'qz_html', K_HTML_ID = 'qz_html_id', K_HTML_TAKEN = 'qz_html_taken', K_HTML_INDEX = 'qz_html_index', K_APPURL = 'qz_app_url', BRIDGE_V = '46', TAB = (() => { try { let x = sessionStorage.getItem('qz_bridge_tab_id'); if (!x) { x = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('qz_bridge_tab_id', x); } return x; } catch (e) { return Math.random().toString(36).slice(2) + Date.now().toString(36); } })();
+  const K_BUNDLE = 'qz_bundle', K_RESULT = 'qz_result', K_POS = 'qz_pos', K_MIN = 'qz_min', K_AT = 'qz_result_at', K_TAKEN = 'qz_result_taken', K_ALIVE = 'qz_app_alive', K_CLAIM = 'qz_claim', K_RUN = 'qz_run', K_HTML = 'qz_html', K_HTML_ID = 'qz_html_id', K_HTML_TAKEN = 'qz_html_taken', K_HTML_INDEX = 'qz_html_index', K_APPURL = 'qz_app_url', BRIDGE_V = '47', TAB = (() => { try { let x = sessionStorage.getItem('qz_bridge_tab_id'); if (!x) { x = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('qz_bridge_tab_id', x); } return x; } catch (e) { return Math.random().toString(36).slice(2) + Date.now().toString(36); } })();
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const buzz = ms => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); } catch (e) {} };
 
@@ -12122,13 +12122,27 @@ header{box-shadow:none!important}
   }
   function readReplies(rcBase) {   // every assistant message that came after the batch message was sent
     let html = '', text = '';
-    assistantEls().slice(rcBase).forEach(e => {
+    const all = assistantEls();
+    let mine = all.slice(rcBase);
+    if (!mine.length && all.length) mine = [all[all.length - 1]];   // v5.17: Gemini unloads old turns from the page, so the count can shrink: then the LAST reply is ours
+    const grab = list => { let h = '', t = ''; list.forEach(e => {
       let roots = []; try { roots = outermost([...e.querySelectorAll('.markdown, .standard-markdown, .progressive-markdown')]); } catch (x) {}
       if (!roots.length) roots = [e];
-      roots.forEach(r => { html += Array.from(r.childNodes).map(cleanNode).join(''); text += '\n' + String(r.innerText || r.textContent || ''); });
-    });
-    return { html, text: text.trim() };
+      roots.forEach(r => { h += Array.from(r.childNodes).map(cleanNode).join(''); t += '\n' + String(r.innerText || r.textContent || ''); });
+    }); return { h, t }; };
+    let g = grab(mine); html = g.h; text = g.t;
+    if (!html.replace(/<[^>]*>/g, '').trim() && all.length) {   // v5.17: nothing readable -> try the last reply on its own
+      g = grab([all[all.length - 1]]); html = g.h; text = g.t;
+    }
+    if (!html.replace(/<[^>]*>/g, '').trim()) {   // v5.17: DOM walk gave nothing -> plain text of the reply (marker lines ##P147## split it into pages later)
+      const raw = mine.concat(all.slice(-1)).map(e => String(e.innerText || e.textContent || '')).join('\n').replace(/^\s*Gemini said\s*/i, '').trim();
+      if (raw) { html = raw.split(/\n{2,}/).map(par => '<p>' + escH(par).replace(/\n/g, '<br>') + '</p>').join(''); text = raw; }
+    }
+    text = String(text).replace(/^\s*Gemini said\s*/i, '').trim();
+    try { lastReadInfo = 'replies ' + all.length + ', pehle ' + rcBase + ', html ' + html.length + ', text ' + text.length; } catch (e) {}
+    return { html, text };
   }
+  let lastReadInfo = '';
   const PG_RE = /(?:^|[^A-Za-z])(Page|Section)\s*(\d+[\w.]*)/i;
   const DROP_P = /(send next to continue|batch\s*\d+\s*\/\s*\d+\s*done|all\s+(\d+\s+)?(pages|batches)[^.]{0,40}(explained|done)|stopped after\s+(page|section)|repair done|^\s*##\s*P\s*.{1,12}?\s*##\s*$|^\s*(\u2139\uFE0F?\s*)?plain mode)/i;
   const LINE_P = /^[\u2501\u2504\u2500\u2550\-\u2013\u2014_=~\s]{5,}$/;
@@ -12371,7 +12385,7 @@ header{box-shadow:none!important}
       ui.setStep(0, m[0] + (doc ? ' \u2014 ' + flat().length + ' reply bach gaye' : ''), m[1], { attention: true });
       ui.setButtons(partialBtn()); ui.showClose(); return;
     }
-    if (!doc) { ui.setStep(0, '\u26A0\uFE0F Notes padh nahi paya', 'AI ka jawab mila par uska page-wise format nahi mila. AI chat khud dekho.', { attention: true }); ui.setButtons([]); ui.showClose(); return; }
+    if (!doc) { ui.setStep(0, '\u26A0\uFE0F Notes padh nahi paya', 'AI ka jawab mila par uska page-wise format nahi mila. AI chat khud dekho. [' + lastReadInfo + ']', { attention: true }); ui.setButtons([]); ui.showClose(); return; }
     const nCards = finishCards(flat(), bundle.labels).length;
     ui.setProgress(total, total);
     ui.setStep(4, '\u2705 Notes taiyaar (' + nCards + ' pages)', 'Quiz GPT naye tab me khul rahi hai. Na khule to neeche wala button dabao.', { attention: true });
