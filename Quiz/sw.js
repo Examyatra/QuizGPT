@@ -2,7 +2,7 @@
  * VERSION must always equal APP_VERSION in index.html (run: python3 check_version.py).
  * Changing this file (the VERSION line) is what makes browsers install an update.
  */
-const VERSION = '1.13.73';
+const VERSION = '1.13.79';
 
 const SHELL_CACHE = 'quizgpt-shell-v' + VERSION;   // app files: replaced on every version
 const LIB_CACHE = 'quizgpt-libs-v1';               // CDN libraries + fonts: kept across versions
@@ -58,11 +58,16 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
       const cache = await caches.open(SHELL_CACHE);
       try {
+        const live = fetch(req);
+        // v1.13.74: wait 2.5 s (was 4 s) on a slow phone connection; a late answer is still saved for the next open
+        // v1.13.78: only the app's own page is saved as the app copy (another page in this folder must never overwrite it)
+        const scopePath = new URL('./', self.registration.scope).pathname, isApp = url.pathname === scopePath || url.pathname === scopePath + 'index.html';
+        live.then(r => { if (isApp && r && r.ok) cache.put('./index.html', r.clone()).catch(() => {}); }).catch(() => {});
         const net = await Promise.race([
-          fetch(req),
-          new Promise((_, rej) => setTimeout(() => rej(new Error('slow')), 4000))
+          live.then(r => r.clone()),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('slow')), 2500))
         ]);
-        if (net && net.ok) { cache.put('./index.html', net.clone()).catch(() => {}); return net; }
+        if (net && net.ok) return net;
         throw new Error('bad');
       } catch (e) {
         return (await cache.match('./index.html', { ignoreSearch: true })) || (await cache.match('./', { ignoreSearch: true })) || Response.error();
