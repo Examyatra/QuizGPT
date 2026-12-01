@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Exam Yatri website v2.0 (2026-11-13) -->
-<!-- Quiz GPT APP_VERSION 1.13.61 (2026-12-01) - version rules: see README.md; keep in sync with sw.js VERSION -->
-<!-- Quiz GPT build: exam-fixed-208 (v1.13.61: bridge script v5.20: page marker method hardened for every situation: marker variants (spaces, escapes, full-width #, inside bold / code / heading / list / same line as the heading, whole reply in a code block), missing first marker (Page N heading starts the page), chat text before the first page, chat / status / ruler lines after the last page, empty last page, cut reply, repeated markers, out-of-order pages, continued pages joined, repair rewrite = longer wins, no markers = headings, nothing splittable = whole reply as one Notes page | previous: exam-fixed-207 (v1.13.60: bridge script v5.19: generated notes file colours balanced (between too matte grey-blue and too bright): clearer blue page headings, green sub-headings, violet small headings, amber bold terms, blue-tinted cards / tables, text and contrast kept soft for night reading | previous: exam-fixed-206 (v1.13.59: bridge script v5.18: ROOT CAUSE of 'Notes padh nahi paya' on Gemini = Trusted Types blocked DOMParser (error swallowed -> 0 pages); page splitting is now pure string code (no DOM parsing) and uses the ##P146## ... ##P147## marker lines first (content between two markers = that page), headings only as fallback | previous: exam-fixed-205 (v1.13.58: bridge script v5.17 (bridge 47): reply reading is now robust on ChatGPT / Gemini / Claude: if the reply count shrinks (Gemini unloads old turns) the LAST reply is used, if the DOM walk gives nothing the reply's plain text is split by the ##P147## marker lines, 'Gemini said' label removed, and the 'Notes padh nahi paya' message now shows [replies, pehle, html, text] for diagnosis | previous: exam-fixed-204 (v1.13.57: bridge script v5.16: fixes 'naya jawab page par nahi mila' on Gemini (replies 1, pehle 1): before the first Send the generic fallback selectors could count page furniture as a reply, so the real reply never raised the count; they are now blocked until 20 s after Send | previous: exam-fixed-203 (v1.13.56: bridge script v5.15: the 'reply box not found' hint now counts the page hooks of all three sites (ChatGPT / Gemini / Claude), so one photo shows where detection stops | previous: exam-fixed-202 (v1.13.55: bridge script v5.14: ChatGPT's new page layout is recognised (reply box [data-chatgpt-assistant-response], finished-turn marker data-talvt-turn-state=complete); old selectors kept as fallback | previous: exam-fixed-201 (v1.13.54: bridge script v5.13: stable per-tab identity; one-tab bundle ownership; hard-refresh stops automation without auto-resume; pagehide cancels current document run | previous: exam-fixed-200 (v1.13.53: bridge script v5.11: universal cross-site assistant detection (semantic selectors + scored DOM fallback); page marker lines ##P147## (like ##Q1## for quizzes) above every page + final status line are a second way to know a reply is finished (all sites); markers are removed from the notes | previous: exam-fixed-199 (v1.13.51: Plain notes prompt now asks for a TEXT-ONLY answer (no images / image results / image links), because the notes page cannot carry images | previous: exam-fixed-198 (v1.13.50: bridge script v5.9: a ChatGPT reply counts as FINISHED when its action row (copy / like / read aloud) is shown and the text stopped changing, even if a 'generating' marker of the site is stuck; if the script still waits for a minute the panel now says why | previous: exam-fixed-197 (v1.13.49: Notes auto-mode: batches are balanced by content size (characters, max 3 pages each, pages stay in order) and every batch message carries ONLY its own pages (batch 2 = its own text, batch 3 = its own text); manual copy-paste keeps the one full message | previous: exam-fixed-196 (v1.13.48: Notes auto-mode: max 3 pages per batch, bridge script v5.8 sends every next batch itself, keeps the rendered ChatGPT answer (headings / bold / lists / tables / code / formulas) and opens it in Quiz GPT as a coloured page-by-page notes file; missing pages are re-requested | previous: exam-fixed-195 (v1.13.47: Plain prompt made very light (no card / layout / style rules) so the AI's natural answer stays natural; only language + page plan + one soft organising hint + text + strict line | previous: exam-fixed-194 (v1.13.46: Notes format chooser removed, only Plain notes (always); Plain layout: emoji subheadings, lines, bold key terms and answers | previous: exam-fixed-193 (v1.13.45: Plain notes: max 5 pages per message, split evenly by page count only (15 = 5+5+5, 16 = 4+4+4+4, 17 = 5+4+4+4), no character-based splitting | previous: exam-fixed-192 (v1.13.44: Colourful notes option removed, only HTML (recommended) and Plain notes remain; a saved Colourful choice falls back to HTML | previous: exam-fixed-191 (v1.13.43: all three Samjhao prompts: no 'my notes / my book' wording; last line = 'STRICT INSTRUCTION: Simplify and explain the above text. Be complete: do not skip or miss any part; simplify and explain every part and everything.' | previous: exam-fixed-190 (v1.13.42: Plain notes prompt is chat-only (no Canvas / file / artifact / HTML words); HTML words only in HTML and Colourful | previous: exam-fixed-189 (v1.13.41: Colourful and Plain notes prompts made lean like the HTML one: ROLE / ACCURACY / FINAL CHECK / REMINDER and teaching rules removed, last line is only 'STRICT INSTRUCTION: Simplify the above extracted text of my notes so that I understand.'; next-batch prompt trimmed | previous: exam-fixed-188 (v1.13.40: Samjhao file prompt: last line is only 'STRICT INSTRUCTION: Simplify the above extracted text of my notes so that I understand.' | previous: exam-fixed-187 (v1.13.39: Samjhao file prompt: short Hindi + English style example added to the language line | previous: exam-fixed-186 (v1.13.38: Samjhao file prompt rebuilt minimal: HTML page spec (look, cards, controls, output format) + book text + ONE strict instruction at the bottom (simplify and explain in simple language); all teaching rules at the top removed | previous: exam-fixed-185 (v1.13.37: Samjhao file prompt: teacher explains what MY BOOK says in simple language; what / why / link are the goal not a template; one-line reminder after the book text | previous: exam-fixed-184 (v1.13.36: Samjhao file prompt: the notes decide WHICH points are taught, the AI's own knowledge does the explaining; a line is never just restated / translated | previous: exam-fixed-183 (v1.13.35: Samjhao file prompt: stay inside my book (AI must not drift to its own version of the subject; own knowledge only a little, only to clarify) | previous: exam-fixed-182 (v1.13.34: Samjhao file prompt second audit: 'simplify' can no longer be read as 'shorten', background knowledge allowed, teach the subject directly | previous: exam-fixed-181 (v1.13.33: Samjhao file prompt audit: leftover structure rules removed (doubt → answer box, forced sub-headings, 'explain every point', unused old point-wise constants) | previous: exam-fixed-180 (v1.13.32: Samjhao file prompt: the 'connected, book order, not a list' sentence removed too; teaching instruction is only: my notes = syllabus, first-time reader, simplify and explain, AI decides how | previous: exam-fixed-179 (v1.13.31: point-by-point rule removed) | previous: exam-fixed-178 (v1.13.30: Samjhao file prompt: keyboard arrows named in the Previous / Next control line) | previous: exam-fixed-177 (v1.13.29: Samjhao file prompt audit: one goal (explain the book systematically); file-only F_SCOPE + F_EXPLAIN replace the shared scope / explain / depth rules, stale reference fixed, duplicate lines removed) | previous: exam-fixed-176 (v1.13.28: Samjhao file prompt: teacher explains what the notes say (no judging / 'not settled' remarks), one concept per point, no needless flowcharts; ACCURACY no longer asks to flag doubtful content) | previous: exam-fixed-175 (v1.13.27: Samjhao viewer: Left arrow pressed A- because the Previous-button search read parent toolbar text; arrows now match a button only by its own label, then fall back to the page dropdown) | previous: exam-fixed-174 (v1.13.26: Samjhao viewer blank-page fix: the page guard no longer forces its own card show / hide after Next or the dropdown (it left inline display:none on cards and blanked pages); arrow keys press the file's own Previous / Next) | previous: exam-fixed-173 (v1.13.23: service-worker updates are checked on load, resume and focus; waiting updates apply promptly when idle on Home; shorter safe update polling) | previous: exam-fixed-167 (v1.13.17: HTML viewer repair: normalize minor document/fence errors, smarter font controls, resilient page navigation and missing nav injection fix) | previous: exam-fixed-166 (v1.13.16: Samjhao teaching redesigned for a zero-knowledge first-time reader: build concepts naturally from simple to complex, use relevant background knowledge/examples to clarify, preserve the extracted text’s sequence and complete coverage, remove rigid WHAT/WHY/HOW and duplicated rules) | previous: exam-fixed-162 (v1.13.12: repaired saved-menu navigation script placement; restored summary workflow script execution; cross-browser smoke hardening) | previous: exam-fixed-161 (v1.13.11: full screen hardening: only a tap / click puts the quiz or the viewer in full screen (key presses never do), a tap that began before the page opened is ignored, the Esc that leaves full screen cannot close the viewer) | previous: exam-fixed-159 (v1.13.6: Samjhao prompts (file, colourful, plain, next-batch) no longer ask for a Big picture card or a Top 5 card: only the pages of the extracted text, first page to last page, no extra cards) | previous: exam-fixed-158 (v1.13.5: summary page redesign (AI site picker shows the selected site clearly; format chips HTML (recommended) / Colourful notes / Plain notes; pages-per-file line removed; buttons Create summary / Create questions) and one English name for the same function everywhere (Create summary, Create questions, Summaries tab, Simple / Complex, Start quiz, Copy prompt & open site, Receive quiz, Scan QR, Copy script ...); names only, no function changed) | previous: exam-fixed-157 (v1.13.4: Samjhao file prompt: the output must be ONE real HTML file / rendered preview (ChatGPT file card, Claude artifact, Gemini Canvas preview) that opens as a live website with the Quiz GPT button, never code; code block only as a last resort) | previous: exam-fixed-156 (v1.13.3: auto-script v5.6 (bridge 36): in the Samjhao flow the panel no longer disappears after the prompt is sent, it shrinks to small dots (+ opens it) and keeps watching; every Copy press is processed and reported; reload / background-tab / popup-block loopholes fixed) | previous: exam-fixed-155 (v1.13.2: FM / music pauses when you leave the quiz player in any way (other browser tab, Samjho viewer, other Quiz GPT tab or window) and plays again when you come back) | previous: exam-fixed-154 (v1.13.1: night comfort is ONE balanced setting everywhere, no button / levels: tint 14%, softer text, color-scheme, dim guard for bright Samjhao files) | previous: exam-fixed-153 (v1.13.0: night comfort levels Soft / Strong / Off (menu moon button), color-scheme for native widgets, dim guard for bright Samjhao files, softer white in the summary page and quiz answer chips) | previous: exam-fixed-152 (v1.12.11: auto-script v5.5 (bridge 35): a finished quiz always returns to the OLD Quiz GPT tab (the AI tab closes itself); a NEW Quiz GPT tab is used only if the old one was really closed. Samjhao hand-off unchanged: always a NEW tab) | previous: exam-fixed-151 (v1.12.10: small version line at the bottom of the page: Page / SW / Script connected + version) | previous: exam-fixed-150 (v1.12.9: auto-script v5.4: starts reliably (retries ~60 s, reacts when the bundle arrives, survives site redirects), big prompts are checked and sent in 2+ messages when the site cuts them, cut-off last question is re-requested, limit / human-check / login message stops the wait at once | previous: exam-fixed-149 (v1.12.8: freeze guards for quiz / Samjhao workflows: share / receive network calls get a 20 s limit, AI tab opener cannot stop the prompt copy, batch planner cannot loop on a bad size, page markers with Windows line ends | previous: exam-fixed-148 (v1.12.7: stability audit: dictionary-language lsGet no longer calls itself, raw localStorage writes in click handlers made safe, auto-update never reloads while a quiz is being made / OCR runs | previous: exam-fixed-147 (v1.12.6: night eye comfort across the app: softer off-white text, palette glows about 45% weaker, warm low-blue tint over everything incl. the Samjhao viewer (dark theme only), Samjhao file prompt asks for soft dark background + off-white text + muted colours | previous: exam-fixed-146 (v1.12.5: Samjhao file prompt v2: colour hierarchy (main heading / sub-heading / key terms / body each a different colour), emoji on headings and bullets, student-teacher doubt → answer boxes, prompt audited and about 20% shorter, controls unchanged | previous: exam-fixed-141 (v1.12.0: the Samjhao hand-off from an AI site (Copy) now ALWAYS opens Quiz GPT in a NEW tab (the AI tab stays open, auto-script v5.2); every new tab / playing quiz / library Open asks every browser for FULL SCREEN (one tap card where a tap is required) | previous: exam-fixed-140 (v1.11.8: Samjhao now gives the page ONCE (no file + code twice): first choice the site's Canvas / Artifact preview panel (opens as a preview, has its own Copy button which the auto-script catches), else the downloadable file | previous: exam-fixed-139 (v1.11.7: the code block of the Samjhao reply must keep the marks the Quiz GPT script uses (id ps, id qg, class qc, qg-file meta), so the AI site's Copy code button opens the file in Quiz GPT | previous: exam-fixed-138 (v1.11.6: Samjhao file prompts: besides the download file the AI always gives the same full HTML once in one code block (the AI site then shows its own Copy code / Run / Preview buttons beside it); file must be a self-contained page that opens as a finished page | previous: exam-fixed-137 (v1.11.5: final prompt audit: dangling 'rule G' replaced by a real rule, leftover 'source' wording removed from the chat card lines, generic examples, tidier sentences; HTML layout / controls unchanged | previous: exam-fixed-136 (v1.11.4: Samjhao prompts built around a real teacher-student frame: the AI is my teacher, I am a first-time student; fixed teaching method (big idea, simple to deep one idea at a time, WHAT / WHY / HOW + connection + example, then key facts, memory trick, common mistake, exam points) | previous: exam-fixed-135 (v1.11.3: Samjhao prompts now tell the AI to use its own subject knowledge freely, like a real teacher, to explain why / how, fill missing links and give examples | previous: exam-fixed-134 (v1.11.2: Samjhao prompts rewritten around a TEACHER VOICE rule: the AI explains as the expert and never writes 'source / text / book says / दिया गया है'; fixes OCR errors silently or marks a tiny ⚠️ (not verified); file prompt about 20% shorter | previous: exam-fixed-133 (v1.11.1: viewer text size: the app itself now runs the file's A- / A+ buttons (they worked only when the AI's own code did), the size step is remembered, whole page scales by device (phone / tablet / laptop), top bar wraps on narrow screens, no sideways scroll | previous: exam-fixed-132 (v1.11.0: Samjho file gets its own name Book_pPages_YYMMDD-HHMM (like saved texts / quizzes): the prompt tells the AI the exact file name and to write it inside the file (title + meta qg-file); the viewer and the Samjho tab keep that name | previous: exam-fixed-131 (v1.10.7: HTML viewer adapts to the screen: text scale by device width, wide tables scroll in their own box, images / svg / code never overflow | previous: exam-fixed-130 (v1.10.6: viewer ✕ button removed (refresh / back returns to the app); menu has a new Samjho tab that keeps every Samjho file opened in the viewer, with Open / Rename / Delete | previous: exam-fixed-129 (v1.10.5: HTML viewer fills the whole screen (iframe had no height, so it showed as a small strip with blank space below); closing it no longer uses history.back | previous: exam-fixed-128 (v1.10.4: Copy / Quiz GPT button hand-off hardening: the Copy check also accepts the file's own Quiz GPT button marker, fallback open address is the app page (not the domain root), a visible note says why when Copy found no Samjhao file; script bridge 31 | previous: exam-fixed-127 (v1.10.3: Samjhao file prompt: presentation-style colourful cards (accent colour per block kind, rounded cards, coloured headings / table headers / flowchart boxes) | previous: exam-fixed-126 (v1.10.2: Samjhao file prompt: STYLE rule = no story paragraphs, everything as headings / bullets / tables / flowcharts / diagrams / cards like a good AI chat answer, no page limit | previous: exam-fixed-125 (v1.10.1: Samjhao HTML-file prompt cut to plain instructions: teaching rules + what the 4 controls do; card sections, HTML markup, CSS rules and the pasted navigation script removed, the AI designs the file itself) | previous: exam-fixed-124 (v1.10.0: the Samjhao HTML file has its own Quiz GPT button in the top bar; pressing it posts the whole file to the AI page where the script takes it (clipboard copy as backup) | previous: exam-fixed-123 (v1.9.4: Copy on the AI site always lands on Quiz GPT: 4th Copy-detection method (click watcher + clipboard / panel code scan), redirect ladder (close tab, open tab, window.open, same-tab go), clipboard fallback button in the app) | previous: exam-fixed-122 (v1.9.3: Copy detection works even when the userscript runs in an isolated world (page-context clipboard hook); hint messages when the copied HTML is cut or not a Samjhao file) | previous: exam-fixed-121 (v1.9.2: after Copy on the AI site the script sends the HTML to the open Quiz GPT tab and closes the AI tab itself, so you land on the viewer by yourself) | previous: exam-fixed-120 (v1.9.1: HTML copied on an AI site goes to the Quiz GPT tab that is already open (no extra tab); Samjhao file prompt: Top 5 no longer left out of the file, text sizes in rem/em so A- / A+ works) | previous: exam-fixed-119 (v1.9.0: HTML viewer: press the AI site's own Copy button on samjho.html and the auto-script (v4.5) opens it full screen in the app) | previous: exam-fixed-118 (v1.8.5: Samjhao teaching prompt streamlined: beginner-first WHAT/WHY/HOW, explicit concept connections and source-fact preservation retained; OCR guidance consolidated; next-batch prompt aligned with the new rules) | previous: exam-fixed-117 (v1.8.4: HTML file design instructions no longer dictate the middle-content visual templates; AI chooses the layout while required navigation controls stay fixed) | previous: exam-fixed-116 (v1.8.3: HTML file design instructions cut to a few lines (positions + colours named, the AI designs the CSS itself; only the 3 rules the script needs stay exact)) | previous: exam-fixed-115 (v1.8.2: Samjhao prompt made about 60% shorter so ChatGPT no longer says the message is too long: the HTML page style is described in text instead of pasted as code (only the small navigation script stays exact), OCR / language rules and layout rules condensed, same functionality) | previous: exam-fixed-114 (v1.8.1: auto-script v23: the AI site always works in a NEW chat: if the tab is an old conversation (ChatGPT /c/, Gemini /app/<id>, Claude /chat/) the script first goes to the new-chat page, then pastes) | previous: exam-fixed-113 (v1.8.0: the Summary workflow is now SAMJHAO (teacher mode): the AI explains every page in its own words and its own order, with the why / how, in about 1-2 minutes per page (one-line idea, understand-it blocks, compact facts, one memory trick, exam point), instead of restyling the book text; renamed buttons / labels; same HTML file, batches and fallback) | previous: exam-fixed-112 (v1.7.0: Summary now has an HTML FILE format (new default): the AI makes ONE real samjho.html with every page, dark colourful cards, text size buttons at the top left, page-select list at the top right, Previous / Next at the bottom; if no file can be made it answers in plain chat, 4-5 pages per message) | previous: exam-fixed-111 (v1.6.0: Summary rich artifact is now a full responsive HTML page: top bar with a Full screen button (real full screen, with an in-preview fallback), text sizes that adapt to phone / tablet / laptop, PDF-like reading column, print styles, table-size and nothing-cut rules) | previous: exam-fixed-110 (v1.5.2: OCR gap completion for Simple quiz, Complex quiz and Summary: when the text itself shows that OCR missed a piece (short list, skipped number, empty table cell, missing flowchart step, cut sentence) the AI completes only that piece from standard textbook knowledge, about 5-10% (max 15%) of the text, marked with a puzzle emoji in the summary; quiz uses it in about 1 question in 10 with a CON note) | previous: exam-fixed-109 (v1.5.1: OCR layout repair for Simple quiz, Complex quiz and Summary: the AI rebuilds mixed columns, tables, flowcharts, diagrams and line order from its own subject knowledge before making questions or the summary) | previous: exam-fixed-108 (v1.5.0: Summary formats extended: cycle, timeline, key-numbers strip, formula box, comparison table, memory hook box, plus the earlier flowchart / map / table; AI chooses the format that fits each part) | previous: exam-fixed-107 (v1.4.0: Summary pages per artifact / message is now fully automatic (max 4, planner makes 2-4 by text amount, balanced, same design in every artifact); the manual 3/4/5 chooser is removed) | previous: exam-fixed-106 (v1.3.3: Summary workflow audit: size-aware batches (dense pages = smaller messages), single-message status line defined, 'Stopped' line rule, text before first page marker kept, bigger-text warning at 90k characters) | previous: exam-fixed-105 (v1.3.2: Summary rule G: mixed-language source text (English + Sanskrit / Hindi): all languages explained, same idea in two languages explained once, different content explained both, output only in the chosen language) | previous: exam-fixed-104 (v1.3.1: Summary completeness: concept scan with count, every concept explained (naming only = missing), final line-by-line sweep, END line shows concepts covered, no word target, fact with no fitting section goes to a 'Other points' section) | previous: exam-fixed-103 (v1.3.0: Summary 'Rich' mode rebuilt: AI writes each page as a coloured HTML study card (one compact style block, class names, no repeated inline styles) with flowcharts, map diagrams and tables (P9), automatic plain-chat fallback if the AI site cannot show an HTML preview, length-safety rule, next-batch prompt fixed (it still described only the old Markdown layout), default 4 pages per message) | previous: exam-fixed-102 (v1.2.1: Summary prompt rule E rewritten: OCR spelling / broken-word problems are fixed by the AI with its own subject knowledge and the idea is explained properly; doubtful numbers get a short check-book note) | previous: exam-fixed-101 (v1.2.0: Summary 'Colour style' option: Real colour = AI writes each page as a coloured HTML card (blue heading, fixed-colour sections, EXAM POINT box) in Canvas / Artifact preview (default); Chat only = emoji colours) | previous: exam-fixed-100 (v1.1.9: Summary language English = whole summary strictly in English (no Hindi / Devanagari / Hinglish), rule repeated in the first prompt reminder and every next-batch prompt) | previous: exam-fixed-99 (v1.1.8: Summary now uses a COLOUR CARD layout like a coloured study card (P8.1-P8.8): blue heading with topic emoji, fixed-colour sections (🟢 Definition, 🟠 sub-topics, 🔵 How it works, 🔴 Important Concept, 🟣 Example), thin dividers, one ⭐ EXAM POINT box per page; bullet emoji and bullet stars removed) | previous: exam-fixed-98 (v1.1.7: Summary colour balanced between v1.1.5 (too much) and v1.1.6 (too little): coloured headings + orange sub-headings + a fixed set of meaning emoji (📌 🔢 ⚠️ 💡, plus 🔬 💊 when the subject fits) on about 1 bullet in 4 + bold important words + explicit not-less / not-more balance check) | previous: exam-fixed-97 (v1.1.6: Summary colour simplified to a textbook look (P8.1-P8.7): coloured heading square + colour line, orange sub-heading line for every type / sub-topic, plain body, important words in bold; colour dots, quote boxes, chips, call-outs and colour key removed) | previous: exam-fixed-96 (v1.1.5: Summary colour made BALANCED (P8.1-P8.9): colour only on structure (heading square, orange sub-headings, opening box) and on special points (dots on at most ~1/3 of bullets, max 3 chips, 1 bold-italic, 1 call-out per page); ribbon and blue dots removed; every next batch keeps the same colour balance) | previous: exam-fixed-95 (v1.1.4: Summary COLOUR SYSTEM v2 (P8.1-P8.8): coloured heading + ribbon, blockquote opening box, orange sub-headings that group dense pages, colour-dot bullets, backtick chips for numbers, bold / bold-italic highlights, call-out boxes, coloured table headers, one colour-key line in the Big picture box) | previous: exam-fixed-94 (v1.1.3: Summary prompt got a COLOUR CODE (P8): coloured main-heading square, orange sub-headings, colour-dot bullets by kind, bold / bold-italic highlights, coloured table headers) | previous: exam-fixed-93 (v1.1.2: in-app Install button removed; menu button is now a hamburger (3 lines) in the far corner after EN/HI; home page always opens at the very top after refresh / restore) | previous: exam-fixed-92 (v1.1.1: Question language box = dropdown with only English (default) and Hindi (OCR language list untouched); ONE quiz = ONE language: every 'English + Hindi' / multi-language output path removed (prompts, Exam Yatri rules, language check, True/False labels, language suggestions); a typed combination is cut to its first language; part size 25 for both English and Hindi) | previous: exam-fixed-91 (v1.1.0: prompt audit of Simple / Complex copy-paste prompts: single-part prompts now carry the [S..] markers + SEG line, leftover JSON wording replaced by the real tag lines, no-thinking-model and artifact guard, clean EV phrase rule, Complex scenario rule only where the subject allows it, language-aware part size by the language the AI WRITES in (one language per quiz): 25 English / 20 Hindi / 15 any other language, or 15 when the question language is set to two languages in one question; the language of the extracted notes does not matter) | previous: exam-fixed-90 (v1.0.0: PWA files (sw.js, manifest, icons), version system, update bar, version shown in footer Info; Summary prompt: removed New terms / Remember / Quick check, bullets explained more fully) | previous: exam-fixed-89 (stability audit: (1) safe storage helpers lsGet/lsSet/lsDel so a blocked or full localStorage can no longer crash the app at start (quiz-data saves keep their own error handling); (2) Exam Yatri limit is now 5 pages/images (EY_MAX_UNITS) and also applies to text without page markers (about 4000 characters = 1 page); (3) copy-paste flow: parts are always <= 25 questions, also for very short notes (no longer capped by the number of segments); (4) copy-paste / Self flow: max 300 questions per quiz, the number is set to 300 with a toast) | previous: exam-fixed-88 (any question count works again (no rounding to 25, no dropdown: the exam-fixed-87 changes are NOT in this build); max 25 questions per part, parts = ceil(total / 25), questions split as evenly as possible (60 = 20+20+20, 110 = 22 x 5); the notes are cut into consecutive pieces IN PROPORTION to each part's question count, so no part's area is under-covered) | previous: exam-fixed-86 (copy-paste flow with ChatGPT / Gemini / Claude, Simple and Complex: 25 questions per part; the notes are cut into the SAME number of consecutive pieces (100 questions = 4 parts = 4 quarters of the notes, 125 = 5 parts ...); part k gets ONLY piece k with its own segments, and the AI judges the importance inside its piece and gives important areas more questions (every area of the piece still gets at least 1 when the quota allows); equal pieces get equal question counts; Exam Yatri API flow untouched) | previous: exam-fixed-85 (copy-paste flow: up to 50 questions per AI reply (30 if bilingual) instead of 25, so a normal quiz is ONE prompt and the AI judges the weightage of the WHOLE notes itself; style line asks for previous-year-inspired exam-type questions) | previous: exam-fixed-84 (AI-first weightage: the app no longer judges importance (SEG_AI_FIRST = true; set false for the old keyword weighting): segments get a neutral starting quota by amount of text only (every area still guaranteed), HIGH/MEDIUM/LOW tags removed from the prompt, and the prompt makes the AI first judge each segment from previous-year papers / syllabus weightage / trend and then re-divide the part's questions (up to 60% may move; every segment keeps at least 1; totals fixed) | previous: exam-fixed-83 (Question distribution rebuilt for Simple / Complex with ChatGPT / Gemini / Claude: (1) importance is now continuous (distance from the notes' own average, generic + Hindi exam cues, per-100-words) instead of a forced 30/40/30 rank split; (2) quota = importance x amount of content, capped by what the text can give; (3) fewer questions than segments: NO random gaps any more - every page gets at least one question when the quota allows, otherwise pages are evenly spaced; unasked areas are attached to a neighbour so COMPLEX questions weave them in; (4) the segment plan now also runs for long notes (> 70000 chars, each part gets only its own segments) and for Self mode; (5) page-wise plan shown under the prompt buttons + console yqPlanReport() | previous: exam-fixed-82 (Simple-mode page order: when a SIMPLE prompt is copied / sent the app remembers it (localStorage yai_pmode, 24 h); the quiz that comes back from that prompt is arranged in book-page order (page 1 questions first, then page 2 ...; several pages = first page; no page = end; same page keeps the AI order) and saved with meta.mode='revision' + meta.order='page', so reopening / practice-again / share keep the same order; Complex and the whole Exam Yatri API flow are untouched: starting Exam Yatri only clears the marker) | previous: exam-fixed-81 (Prompt re-tune around the student journey: Summary = beginner-first (big-picture box, new-terms line, star on exam-likely bullets, quick-check question, top-5 box at the end, book examples kept); Simple = memorize-the-notes (every area covered, 1-2 questions per concept when the quota allows, important concepts first when it does not, notes' own examples / mnemonics / list items are tested, explanation re-teaches the line); Complex = real-exam practice (2-3 concepts per question, but the concept sets together touch every major section) | previous: exam-fixed-80 (Prompt audit of Complex / Simple / Summary: language rules now name the real tags (Q, A-D, CON) so bilingual CON no longer clashes with "concept"; type-plan numbers follow the real question numbers in parts 2+; no impossible "every paragraph" mandate; single EV line and PG always required; one CON length rule; difficulty mix by exam level; Simple mode ignores vignette/difficulty hints of the exam style; CLAT/CAT/GRE styles made self-contained and single-answer; no =END in follow-up parts; Summary: plain status line (no nested quotes), divider only between blocks, completeness over length, closing reminder after the text) | previous: exam-fixed-79 (Summary: after the FIRST message is sent the auto-script panel removes itself (no waiting for the reply, no auto next-batch); the student types "next" in the AI chat for each next batch; only the first prompt is handed to the script; Quiz/Create-questions flow untouched) | previous: exam-fixed-78 (Summary: language chips Hindi+English (default) / English / Hinglish; summary is now written in small BATCHES (3/4/5 pages per message, default 5): the auto-script (bridge v21) sends the next batch by itself after every reply; prompt rebuilt: batch plan, no Canvas/tools, unclear-OCR rule, no-drift rule, completeness over word count) | previous: exam-fixed-77 (readable guard: contrast audit on every screen/popup/theme so no text hides behind a colour; every popup now opens with its own different palette) | previous: exam-fixed-76 (audit + fixes: (1) "Max 100 questions" popup no longer shows by itself or in the Summary flow - programmatic checks only fix the number silently, the popup opens only on a real user edit / quiz Start; Exam Yatri 8-page toast hidden in Summary flow; (2) Summary card: broken \uD83C\uDFAF text in the "Make quiz from this text instead" button replaced by a real emoji; (3) Home "Last extracted text" now opens a chooser (Questions banao / Summarize karo / Cancel) instead of starting the quiz flow directly; (4) Extract buttons renamed "Questions banao" and "Summarize karo" (PDF and Images mode); (5) Summary prompt: new PRESENTATION rules (page heading with emoji, divider between pages, empty lines, short bold-keyword bullets, tables/numbered lists, separate Remember line) - content style and coverage rules unchanged; (6) starting a fresh PDF always resets the flow back to Quiz) | previous: exam-fixed-75 (Summary flow: Extract button split in two ("Extract text & create questions" = old flow, "Extract text & summarize it" = new); summary step 4 with Gemini/ChatGPT/Claude picker + Generate summary; bridge script v20 pastes the page-wise-summary prompt + text, sends it and then hides its own panel; saved texts menu got a 4th button "Summarize it") | previous: exam-fixed-74 (laptop-only volume +/- stack beside the speaker; per-question timer (resets to 0 on each new question, revisits continue their own time); result screen: total time + average time per question + time on each question in review) | previous: exam-fixed-73 (every quiz record now carries meta {file, range, createdAt, mode, exam, count, device, src}; shared/transferred quizzes keep the ORIGINAL date + PDF name + details on every device; old quizzes get meta backfilled) | previous: exam-fixed-72 (Durable saves: every quiz/text/practice-log is mirrored localStorage -> IndexedDB and auto-restored; received quiz is saved + verified before it starts (warning + backup file if the browser cannot store); resend never overwrites local progress; saved list shows timer, correct count, source device, attempt history) | previous: exam-fixed-71 (Receive popup: clean SVG icons for QR / Link / Code; link box accepts the full pasted link in any shape (https://…, encoded, with extra text, any domain), Paste button, Enter; 5-digit code also works in the Link box) | previous: exam-fixed-70 (audit: extra CSS guard so the keyboard ring can never show on phone/tablet) | previous: exam-fixed-69 (Laptop-only keyboard control: shortcuts + double-press-to-send + option highlight ring now run only on laptop/desktop; phones and tablets (Android/iPhone/iPad) never get them | previous: exam-fixed-68 (AI Mode prompt: asks for 2-3 relevant web images / labelled diagrams placed inside the matching sections (format unchanged) | previous: exam-fixed-67 (clean UI: removed the "Tap anywhere to start the music" text and the "Popup block hai" toast; blocked audio just starts on the student's next tap, silently | previous: exam-fixed-66 (FM: default = online FM when internet is on (last used station, else Vividh Bharati), offline Lo-fi when there is none; tab hidden -> FM only PAUSES (no teardown), tab back -> instant resume (<20 s away: same connection; longer: same audio element reconnects to live; 3+ min: released, direct reconnect of the exact stream, no station search); internet back -> failed FM retries | previous: exam-fixed-65 (full audit pass: no code changes beyond 62-64 (5 new palettes, short link pill + Copy, single reusable Google AI Mode tab, new explanation prompt); all scripts syntax-checked, no duplicate ids, tag counts balanced | previous: exam-fixed-64 (Google lookup: every [Google] tap reuses ONE named tab (window.open name, no noopener) instead of opening a new tab each time; popup-blocked toast; opener cleared; closed tab -> browser makes a new one | previous: exam-fixed-63 (QR share screen: short tidy link pill under the QR (host/…tail, never the full URL) with a Copy button beside it; tap the pill also copies; clipboard fallback; duplicate link icon button removed | previous: exam-fixed-62 (5 new palettes for site + quiz player: AMOLED black+gold, Synthwave neon, Pastel lilac night, Mocha sand, Arctic silver (11 -> 16 palettes; new glow layouts: diagonal + centered halo) | previous: exam-fixed-61 (Google lookup: [Google] chip button opens Google AI Mode directly (udm=50); new student prompt: Devanagari Hindi with English technical terms kept as-is (no bracket translations), fixed Ek line me + Matlab sections, 1-2 topic-fitting extra headings, 70-120 words total) | previous: exam-fixed-60 (retry audit: after the gateway itself failed (it already tried many AIs for up to 90 s) eyAsk retries only ONCE (was 5x), part-1 unreadable-reply re-ask 2x (was 3x), background auto-retries 3 (was 6)) | previous: exam-fixed-59 (8-unit limit now also checks the PDF page RANGE before extraction (same rule as images: more than 8 -> Exam Yatri off, Gemini on). Earlier: exam-fixed-58 (Exam Yatri limit: more than 8 extracted pages or more than 8 uploaded images -> Exam Yatri is greyed out and blocked (tap + Start), Gemini is auto-selected, a note explains why; Exam Yatri comes back automatically when the input shrinks to 8 or less, unless the student chose another site herself). Earlier: exam-fixed-57 (ALWAYS-SHOW-PAGE: one resolver for every mode (ChatGPT / Claude / Gemini / Exam Yatri API): evidence page -> segment page -> AI PG confirmed in notes -> content search of the notes -> AI PG -> notes page range; tolerant PG parsing ("PG 12", "**PG:** p.12", en-dash ranges); player shows Page N after the question mark in every mode). Earlier: exam-fixed-56 (Page number: Exam Yatri path no longer blanks the AI PG when evidence is not matched (last-resort keeps AI digits); player shows "Page N" after the question in every mode, also from srcPages). Earlier: exam-fixed-55 (Bridge script v19: no =END anywhere - part is complete when all =Q numbers are present; repair prompt no longer asks for =END; dead needsEnd code removed; version bumped so old scripts show "script purani hai"). Earlier: exam-fixed-54 (Exam Yatri API now has real Simple (line-by-line recall) and Complex (2-3 concepts mixed) prompts like the copy-paste flow; evidence max 10 words everywhere. Earlier: Audit: Start button locked while a quiz is being started (a double tap sent a 2nd full request and the Cancel button lost the live one); no automatic resend after the gateway itself already tried several AIs and failed (it paid twice); gateway 429 now says how long to wait; gateway stops upstream calls when the student cancels or leaves) | previous: exam-fixed-52 (API-call/token saver: 100-question quiz now needs 7 Exam Yatri calls instead of 10 (EY_PART_Q 15); part 1 no longer races 2 AIs (EY_RACE_FIRST=false); client resends failed calls once, never after a 504; 'already made' list trimmed to 20 stems (EY_EXCL_KEEP); top-up call skipped when a 40+ quiz is short by 2 or less (EY_TOPUP_GAP); /models list cached 6 h instead of fetched on every page load; main.ts v4: slow-model hedge window 12-40 s (was 5-15 s) and key-level time hedge off by default) | previous: exam-fixed-51 (Selection highlight rebuilt: the red overlay layer is now the ONLY highlight (no CSS ::highlight dependency, no browser-support gate); clipped to the scrolling quiz body, repositioned every frame (scroll / layout / palette change), auto-clears if the question is re-rendered) | previous: exam-fixed-50 (Quiz lookup: single word -> [Dictionary] + [Google]; 2+ words -> only [Google]; "Meaning" button renamed "Dictionary"; selection highlight is now palette-proof: red overlay + ::selection, so it shows on every background palette) | previous: exam-fixed-49 (Online OCR: max 20 pages / 20 images per run (PDF range and image upload both); Offline OCR: no limit at all; proxy (main.ts v3) rotates smoothly over any number of API keys) | previous: exam-fixed-48 (Online OCR now also for scanned PDF pages (text-layer pages still use the PDF text), max 30 pages / 30 images per run, cleaner UI, proxy tuned for 7 keys) | previous: exam-fixed-47 (Online OCR for images: OCR.space via Val Town proxy, auto ON for eng/hin/eng+hin, forced offline for Sanskrit and PDF, per-image fallback to Tesseract, lazy scheduler, cloud concurrency 3) | previous: exam-fixed-46 (FM: official AIR / Vividh Bharati streams from github.com/codito/akashvani added as DIRECT streams (National + Uttar Pradesh) - a station with a "direct" link plays that link first (no station-list search needed), the old search path stays only as a fallback; Online FM tab now has sections (AIR National / AIR Uttar Pradesh / Private FM); reconnect after a dropped HLS stream now retries the real stream URL instead of the blob: URL hls.js creates; probe timeout 12 s for direct HLS links) | previous: exam-fixed-45 (FM: fixed the 🔄 refresh button never appearing — it's now added/removed live by paintStatus (which runs on every stream state change) instead of only by paintMoodPop (which doesn't run when a stream quietly goes live). Loosened over-strict filters that were silently dropping Vividh Bharati/AIR/Bollywood stations: the station pool no longer requires the radio-browser "hindi" language tag (also merges in "bollywood"-tagged stations) and no longer excludes names containing "news" (AIR/Vividh Bharati legitimately carries news); same for the Radio Garden fallback search. Vividh Bharati's search query loosened from "vividh bharati hindi" to "vividh bharati". Renamed "Akashvani Lucknow/Varanasi" to "AIR Lucknow"/"AIR Varanasi" and fixed their search query/regex to match how these stations are actually named on radio-browser, Radio Garden and official NewsOnAir/Prasar Bharati listings (confirmed via PIB press releases + onlineradiofm.in/thenonstopradio.com: they're indexed as "AIR Lucknow" / "AIR Varanasi", not "Akashvani Lucknow/Varanasi") — the old query was searching for a name these directories don't use, which is why they never matched. Also: a playing station no longer auto-switches channel/variant on its own — a dropped stream only retries itself, never hunts for a different one; only a manual tap or the 🔄 refresh button changes station. FM list cleaned to Lucknow/Varanasi-only stations: removed Ishq FM, Hit 95, Radio One, Radio Nasha (not broadcast there)) | previous: exam-fixed-44 (Vividh Bharati fix: HLS (.m3u8) streams are now played with hls.js, official Vividh Bharati link added, looser name match) | previous: exam-fixed-43 (radio: 2 independent station sources at once - radio-browser + Radio Garden - plus built-in https links; each capped so none can block; | previous: exam-fixed-42 (radio: station list no longer waits for mirror discovery, 12 s per mirror, 120-station list saved on phone, built-in https Hindi streams, failure reason shown) | previous: exam-fixed-41 (FM radio engine = exact copy of exam-fixed-33 (known working); only the station list + tap-to-play tab kept from 39/40) | previous: exam-fixed-40 (FM radio hardened: chosen station first, same-name Hindi streams next, then 3 neighbours; fallback remembered 5 min; dead links skipped only when phone is online; no playlist URLs; seeds tried before list download) | previous: exam-fixed-39 (FM radio: news removed, 14 Hindi music stations with frequencies, nothing auto-fetches until you tap a station, failed station -> same-name Hindi streams -> next stations, working streams + bad streams remembered) | previous: exam-fixed-38 (FM radio for slow internet: station list downloads 1 mirror at a time + smaller, 2 stations tried at once with 8 s each, light streams first, failure reason shown) | previous: exam-fixed-37 (FM radio rebuilt clean: 10 Hindi FM + news chips, last-working station restarts instantly, tab-switch resumes the same station, 5 parallel probes / 5 s; removed mirror discovery + dead retry paths) | previous: exam-fixed-36-10 (FM radio = exact exam-fixed-33 method, optimized: no waiting for mirror discovery, 3 mirrors asked at once, station list saved on phone for instant start; + last-working station remembered, soft Hindi preference, 5 parallel probes / 6 s timeout) | previous: exam-fixed-36-8 (lookup rebuilt: Meaning = parallel dictionaries only (no Wikipedia/Wikidata), Google button opens a new tab, up to 5 words) | previous: exam-fixed-36-7 (lookup: drag handles to widen/shorten selected phrase; sources: retry + REST fallback + failure reason shown) | previous: exam-fixed-36-4 (home screen contrast/visual polish; lookup: no summary label, one sources footer; Wikipedia summary = 3-10 lines of whole sentences; languages limited to Auto/English/Hindi/Sanskrit; builds on exam-fixed-36-3) -->
+<!-- Quiz GPT APP_VERSION 1.13.63 (2026-12-01) - version rules: see README.md; keep in sync with sw.js VERSION -->
+<!-- Quiz GPT build: exam-fixed-209 (v1.13.63: explain prompt slimmed (long rules removed, images welcome where they help, one strict line at the end); notes viewer colours: warm charcoal background, balanced clearer text, coral / sage / lavender headings, gold bold terms; bridge script v5.22: pictures in the AI answer are no longer thrown away: they stay between the text with caption + source, are shrunk (~900px JPEG) and saved inside the notes file (works offline, survives expiring links); notes page shows them lazily, tap = big view, broken link = Source kholo / Dobara try box; viewer frame may open source links | previous: exam-fixed-208 (v1.13.62: bridge script v5.21: flowcharts, mermaid diagrams, arrow chains, step sequences and tables are now drawn properly in the viewer (own parser + SVG/CSS, no library, works offline); the AI-site script keeps drawn diagrams and text boxes instead of dropping / gluing them; two short prompt lines tell the AI how to write flowcharts and tables; v1.13.61: bridge script v5.20: page marker method hardened for every situation: marker variants (spaces, escapes, full-width #, inside bold / code / heading / list / same line as the heading, whole reply in a code block), missing first marker (Page N heading starts the page), chat text before the first page, chat / status / ruler lines after the last page, empty last page, cut reply, repeated markers, out-of-order pages, continued pages joined, repair rewrite = longer wins, no markers = headings, nothing splittable = whole reply as one Notes page | previous: exam-fixed-207 (v1.13.60: bridge script v5.19: generated notes file colours balanced (between too matte grey-blue and too bright): clearer blue page headings, green sub-headings, violet small headings, amber bold terms, blue-tinted cards / tables, text and contrast kept soft for night reading | previous: exam-fixed-206 (v1.13.59: bridge script v5.18: ROOT CAUSE of 'Notes padh nahi paya' on Gemini = Trusted Types blocked DOMParser (error swallowed -> 0 pages); page splitting is now pure string code (no DOM parsing) and uses the ##P146## ... ##P147## marker lines first (content between two markers = that page), headings only as fallback | previous: exam-fixed-205 (v1.13.58: bridge script v5.17 (bridge 47): reply reading is now robust on ChatGPT / Gemini / Claude: if the reply count shrinks (Gemini unloads old turns) the LAST reply is used, if the DOM walk gives nothing the reply's plain text is split by the ##P147## marker lines, 'Gemini said' label removed, and the 'Notes padh nahi paya' message now shows [replies, pehle, html, text] for diagnosis | previous: exam-fixed-204 (v1.13.57: bridge script v5.16: fixes 'naya jawab page par nahi mila' on Gemini (replies 1, pehle 1): before the first Send the generic fallback selectors could count page furniture as a reply, so the real reply never raised the count; they are now blocked until 20 s after Send | previous: exam-fixed-203 (v1.13.56: bridge script v5.15: the 'reply box not found' hint now counts the page hooks of all three sites (ChatGPT / Gemini / Claude), so one photo shows where detection stops | previous: exam-fixed-202 (v1.13.55: bridge script v5.14: ChatGPT's new page layout is recognised (reply box [data-chatgpt-assistant-response], finished-turn marker data-talvt-turn-state=complete); old selectors kept as fallback | previous: exam-fixed-201 (v1.13.54: bridge script v5.13: stable per-tab identity; one-tab bundle ownership; hard-refresh stops automation without auto-resume; pagehide cancels current document run | previous: exam-fixed-200 (v1.13.53: bridge script v5.11: universal cross-site assistant detection (semantic selectors + scored DOM fallback); page marker lines ##P147## (like ##Q1## for quizzes) above every page + final status line are a second way to know a reply is finished (all sites); markers are removed from the notes | previous: exam-fixed-199 (v1.13.51: Plain notes prompt now asks for a TEXT-ONLY answer (no images / image results / image links), because the notes page cannot carry images | previous: exam-fixed-198 (v1.13.50: bridge script v5.9: a ChatGPT reply counts as FINISHED when its action row (copy / like / read aloud) is shown and the text stopped changing, even if a 'generating' marker of the site is stuck; if the script still waits for a minute the panel now says why | previous: exam-fixed-197 (v1.13.49: Notes auto-mode: batches are balanced by content size (characters, max 3 pages each, pages stay in order) and every batch message carries ONLY its own pages (batch 2 = its own text, batch 3 = its own text); manual copy-paste keeps the one full message | previous: exam-fixed-196 (v1.13.48: Notes auto-mode: max 3 pages per batch, bridge script v5.8 sends every next batch itself, keeps the rendered ChatGPT answer (headings / bold / lists / tables / code / formulas) and opens it in Quiz GPT as a coloured page-by-page notes file; missing pages are re-requested | previous: exam-fixed-195 (v1.13.47: Plain prompt made very light (no card / layout / style rules) so the AI's natural answer stays natural; only language + page plan + one soft organising hint + text + strict line | previous: exam-fixed-194 (v1.13.46: Notes format chooser removed, only Plain notes (always); Plain layout: emoji subheadings, lines, bold key terms and answers | previous: exam-fixed-193 (v1.13.45: Plain notes: max 5 pages per message, split evenly by page count only (15 = 5+5+5, 16 = 4+4+4+4, 17 = 5+4+4+4), no character-based splitting | previous: exam-fixed-192 (v1.13.44: Colourful notes option removed, only HTML (recommended) and Plain notes remain; a saved Colourful choice falls back to HTML | previous: exam-fixed-191 (v1.13.43: all three Samjhao prompts: no 'my notes / my book' wording; last line = 'STRICT INSTRUCTION: Simplify and explain the above text. Be complete: do not skip or miss any part; simplify and explain every part and everything.' | previous: exam-fixed-190 (v1.13.42: Plain notes prompt is chat-only (no Canvas / file / artifact / HTML words); HTML words only in HTML and Colourful | previous: exam-fixed-189 (v1.13.41: Colourful and Plain notes prompts made lean like the HTML one: ROLE / ACCURACY / FINAL CHECK / REMINDER and teaching rules removed, last line is only 'STRICT INSTRUCTION: Simplify the above extracted text of my notes so that I understand.'; next-batch prompt trimmed | previous: exam-fixed-188 (v1.13.40: Samjhao file prompt: last line is only 'STRICT INSTRUCTION: Simplify the above extracted text of my notes so that I understand.' | previous: exam-fixed-187 (v1.13.39: Samjhao file prompt: short Hindi + English style example added to the language line | previous: exam-fixed-186 (v1.13.38: Samjhao file prompt rebuilt minimal: HTML page spec (look, cards, controls, output format) + book text + ONE strict instruction at the bottom (simplify and explain in simple language); all teaching rules at the top removed | previous: exam-fixed-185 (v1.13.37: Samjhao file prompt: teacher explains what MY BOOK says in simple language; what / why / link are the goal not a template; one-line reminder after the book text | previous: exam-fixed-184 (v1.13.36: Samjhao file prompt: the notes decide WHICH points are taught, the AI's own knowledge does the explaining; a line is never just restated / translated | previous: exam-fixed-183 (v1.13.35: Samjhao file prompt: stay inside my book (AI must not drift to its own version of the subject; own knowledge only a little, only to clarify) | previous: exam-fixed-182 (v1.13.34: Samjhao file prompt second audit: 'simplify' can no longer be read as 'shorten', background knowledge allowed, teach the subject directly | previous: exam-fixed-181 (v1.13.33: Samjhao file prompt audit: leftover structure rules removed (doubt → answer box, forced sub-headings, 'explain every point', unused old point-wise constants) | previous: exam-fixed-180 (v1.13.32: Samjhao file prompt: the 'connected, book order, not a list' sentence removed too; teaching instruction is only: my notes = syllabus, first-time reader, simplify and explain, AI decides how | previous: exam-fixed-179 (v1.13.31: point-by-point rule removed) | previous: exam-fixed-178 (v1.13.30: Samjhao file prompt: keyboard arrows named in the Previous / Next control line) | previous: exam-fixed-177 (v1.13.29: Samjhao file prompt audit: one goal (explain the book systematically); file-only F_SCOPE + F_EXPLAIN replace the shared scope / explain / depth rules, stale reference fixed, duplicate lines removed) | previous: exam-fixed-176 (v1.13.28: Samjhao file prompt: teacher explains what the notes say (no judging / 'not settled' remarks), one concept per point, no needless flowcharts; ACCURACY no longer asks to flag doubtful content) | previous: exam-fixed-175 (v1.13.27: Samjhao viewer: Left arrow pressed A- because the Previous-button search read parent toolbar text; arrows now match a button only by its own label, then fall back to the page dropdown) | previous: exam-fixed-174 (v1.13.26: Samjhao viewer blank-page fix: the page guard no longer forces its own card show / hide after Next or the dropdown (it left inline display:none on cards and blanked pages); arrow keys press the file's own Previous / Next) | previous: exam-fixed-173 (v1.13.23: service-worker updates are checked on load, resume and focus; waiting updates apply promptly when idle on Home; shorter safe update polling) | previous: exam-fixed-167 (v1.13.17: HTML viewer repair: normalize minor document/fence errors, smarter font controls, resilient page navigation and missing nav injection fix) | previous: exam-fixed-166 (v1.13.16: Samjhao teaching redesigned for a zero-knowledge first-time reader: build concepts naturally from simple to complex, use relevant background knowledge/examples to clarify, preserve the extracted text’s sequence and complete coverage, remove rigid WHAT/WHY/HOW and duplicated rules) | previous: exam-fixed-162 (v1.13.12: repaired saved-menu navigation script placement; restored summary workflow script execution; cross-browser smoke hardening) | previous: exam-fixed-161 (v1.13.11: full screen hardening: only a tap / click puts the quiz or the viewer in full screen (key presses never do), a tap that began before the page opened is ignored, the Esc that leaves full screen cannot close the viewer) | previous: exam-fixed-159 (v1.13.6: Samjhao prompts (file, colourful, plain, next-batch) no longer ask for a Big picture card or a Top 5 card: only the pages of the extracted text, first page to last page, no extra cards) | previous: exam-fixed-158 (v1.13.5: summary page redesign (AI site picker shows the selected site clearly; format chips HTML (recommended) / Colourful notes / Plain notes; pages-per-file line removed; buttons Create summary / Create questions) and one English name for the same function everywhere (Create summary, Create questions, Summaries tab, Simple / Complex, Start quiz, Copy prompt & open site, Receive quiz, Scan QR, Copy script ...); names only, no function changed) | previous: exam-fixed-157 (v1.13.4: Samjhao file prompt: the output must be ONE real HTML file / rendered preview (ChatGPT file card, Claude artifact, Gemini Canvas preview) that opens as a live website with the Quiz GPT button, never code; code block only as a last resort) | previous: exam-fixed-156 (v1.13.3: auto-script v5.6 (bridge 36): in the Samjhao flow the panel no longer disappears after the prompt is sent, it shrinks to small dots (+ opens it) and keeps watching; every Copy press is processed and reported; reload / background-tab / popup-block loopholes fixed) | previous: exam-fixed-155 (v1.13.2: FM / music pauses when you leave the quiz player in any way (other browser tab, Samjho viewer, other Quiz GPT tab or window) and plays again when you come back) | previous: exam-fixed-154 (v1.13.1: night comfort is ONE balanced setting everywhere, no button / levels: tint 14%, softer text, color-scheme, dim guard for bright Samjhao files) | previous: exam-fixed-153 (v1.13.0: night comfort levels Soft / Strong / Off (menu moon button), color-scheme for native widgets, dim guard for bright Samjhao files, softer white in the summary page and quiz answer chips) | previous: exam-fixed-152 (v1.12.11: auto-script v5.5 (bridge 35): a finished quiz always returns to the OLD Quiz GPT tab (the AI tab closes itself); a NEW Quiz GPT tab is used only if the old one was really closed. Samjhao hand-off unchanged: always a NEW tab) | previous: exam-fixed-151 (v1.12.10: small version line at the bottom of the page: Page / SW / Script connected + version) | previous: exam-fixed-150 (v1.12.9: auto-script v5.4: starts reliably (retries ~60 s, reacts when the bundle arrives, survives site redirects), big prompts are checked and sent in 2+ messages when the site cuts them, cut-off last question is re-requested, limit / human-check / login message stops the wait at once | previous: exam-fixed-149 (v1.12.8: freeze guards for quiz / Samjhao workflows: share / receive network calls get a 20 s limit, AI tab opener cannot stop the prompt copy, batch planner cannot loop on a bad size, page markers with Windows line ends | previous: exam-fixed-148 (v1.12.7: stability audit: dictionary-language lsGet no longer calls itself, raw localStorage writes in click handlers made safe, auto-update never reloads while a quiz is being made / OCR runs | previous: exam-fixed-147 (v1.12.6: night eye comfort across the app: softer off-white text, palette glows about 45% weaker, warm low-blue tint over everything incl. the Samjhao viewer (dark theme only), Samjhao file prompt asks for soft dark background + off-white text + muted colours | previous: exam-fixed-146 (v1.12.5: Samjhao file prompt v2: colour hierarchy (main heading / sub-heading / key terms / body each a different colour), emoji on headings and bullets, student-teacher doubt → answer boxes, prompt audited and about 20% shorter, controls unchanged | previous: exam-fixed-141 (v1.12.0: the Samjhao hand-off from an AI site (Copy) now ALWAYS opens Quiz GPT in a NEW tab (the AI tab stays open, auto-script v5.2); every new tab / playing quiz / library Open asks every browser for FULL SCREEN (one tap card where a tap is required) | previous: exam-fixed-140 (v1.11.8: Samjhao now gives the page ONCE (no file + code twice): first choice the site's Canvas / Artifact preview panel (opens as a preview, has its own Copy button which the auto-script catches), else the downloadable file | previous: exam-fixed-139 (v1.11.7: the code block of the Samjhao reply must keep the marks the Quiz GPT script uses (id ps, id qg, class qc, qg-file meta), so the AI site's Copy code button opens the file in Quiz GPT | previous: exam-fixed-138 (v1.11.6: Samjhao file prompts: besides the download file the AI always gives the same full HTML once in one code block (the AI site then shows its own Copy code / Run / Preview buttons beside it); file must be a self-contained page that opens as a finished page | previous: exam-fixed-137 (v1.11.5: final prompt audit: dangling 'rule G' replaced by a real rule, leftover 'source' wording removed from the chat card lines, generic examples, tidier sentences; HTML layout / controls unchanged | previous: exam-fixed-136 (v1.11.4: Samjhao prompts built around a real teacher-student frame: the AI is my teacher, I am a first-time student; fixed teaching method (big idea, simple to deep one idea at a time, WHAT / WHY / HOW + connection + example, then key facts, memory trick, common mistake, exam points) | previous: exam-fixed-135 (v1.11.3: Samjhao prompts now tell the AI to use its own subject knowledge freely, like a real teacher, to explain why / how, fill missing links and give examples | previous: exam-fixed-134 (v1.11.2: Samjhao prompts rewritten around a TEACHER VOICE rule: the AI explains as the expert and never writes 'source / text / book says / दिया गया है'; fixes OCR errors silently or marks a tiny ⚠️ (not verified); file prompt about 20% shorter | previous: exam-fixed-133 (v1.11.1: viewer text size: the app itself now runs the file's A- / A+ buttons (they worked only when the AI's own code did), the size step is remembered, whole page scales by device (phone / tablet / laptop), top bar wraps on narrow screens, no sideways scroll | previous: exam-fixed-132 (v1.11.0: Samjho file gets its own name Book_pPages_YYMMDD-HHMM (like saved texts / quizzes): the prompt tells the AI the exact file name and to write it inside the file (title + meta qg-file); the viewer and the Samjho tab keep that name | previous: exam-fixed-131 (v1.10.7: HTML viewer adapts to the screen: text scale by device width, wide tables scroll in their own box, images / svg / code never overflow | previous: exam-fixed-130 (v1.10.6: viewer ✕ button removed (refresh / back returns to the app); menu has a new Samjho tab that keeps every Samjho file opened in the viewer, with Open / Rename / Delete | previous: exam-fixed-129 (v1.10.5: HTML viewer fills the whole screen (iframe had no height, so it showed as a small strip with blank space below); closing it no longer uses history.back | previous: exam-fixed-128 (v1.10.4: Copy / Quiz GPT button hand-off hardening: the Copy check also accepts the file's own Quiz GPT button marker, fallback open address is the app page (not the domain root), a visible note says why when Copy found no Samjhao file; script bridge 31 | previous: exam-fixed-127 (v1.10.3: Samjhao file prompt: presentation-style colourful cards (accent colour per block kind, rounded cards, coloured headings / table headers / flowchart boxes) | previous: exam-fixed-126 (v1.10.2: Samjhao file prompt: STYLE rule = no story paragraphs, everything as headings / bullets / tables / flowcharts / diagrams / cards like a good AI chat answer, no page limit | previous: exam-fixed-125 (v1.10.1: Samjhao HTML-file prompt cut to plain instructions: teaching rules + what the 4 controls do; card sections, HTML markup, CSS rules and the pasted navigation script removed, the AI designs the file itself) | previous: exam-fixed-124 (v1.10.0: the Samjhao HTML file has its own Quiz GPT button in the top bar; pressing it posts the whole file to the AI page where the script takes it (clipboard copy as backup) | previous: exam-fixed-123 (v1.9.4: Copy on the AI site always lands on Quiz GPT: 4th Copy-detection method (click watcher + clipboard / panel code scan), redirect ladder (close tab, open tab, window.open, same-tab go), clipboard fallback button in the app) | previous: exam-fixed-122 (v1.9.3: Copy detection works even when the userscript runs in an isolated world (page-context clipboard hook); hint messages when the copied HTML is cut or not a Samjhao file) | previous: exam-fixed-121 (v1.9.2: after Copy on the AI site the script sends the HTML to the open Quiz GPT tab and closes the AI tab itself, so you land on the viewer by yourself) | previous: exam-fixed-120 (v1.9.1: HTML copied on an AI site goes to the Quiz GPT tab that is already open (no extra tab); Samjhao file prompt: Top 5 no longer left out of the file, text sizes in rem/em so A- / A+ works) | previous: exam-fixed-119 (v1.9.0: HTML viewer: press the AI site's own Copy button on samjho.html and the auto-script (v4.5) opens it full screen in the app) | previous: exam-fixed-118 (v1.8.5: Samjhao teaching prompt streamlined: beginner-first WHAT/WHY/HOW, explicit concept connections and source-fact preservation retained; OCR guidance consolidated; next-batch prompt aligned with the new rules) | previous: exam-fixed-117 (v1.8.4: HTML file design instructions no longer dictate the middle-content visual templates; AI chooses the layout while required navigation controls stay fixed) | previous: exam-fixed-116 (v1.8.3: HTML file design instructions cut to a few lines (positions + colours named, the AI designs the CSS itself; only the 3 rules the script needs stay exact)) | previous: exam-fixed-115 (v1.8.2: Samjhao prompt made about 60% shorter so ChatGPT no longer says the message is too long: the HTML page style is described in text instead of pasted as code (only the small navigation script stays exact), OCR / language rules and layout rules condensed, same functionality) | previous: exam-fixed-114 (v1.8.1: auto-script v23: the AI site always works in a NEW chat: if the tab is an old conversation (ChatGPT /c/, Gemini /app/<id>, Claude /chat/) the script first goes to the new-chat page, then pastes) | previous: exam-fixed-113 (v1.8.0: the Summary workflow is now SAMJHAO (teacher mode): the AI explains every page in its own words and its own order, with the why / how, in about 1-2 minutes per page (one-line idea, understand-it blocks, compact facts, one memory trick, exam point), instead of restyling the book text; renamed buttons / labels; same HTML file, batches and fallback) | previous: exam-fixed-112 (v1.7.0: Summary now has an HTML FILE format (new default): the AI makes ONE real samjho.html with every page, dark colourful cards, text size buttons at the top left, page-select list at the top right, Previous / Next at the bottom; if no file can be made it answers in plain chat, 4-5 pages per message) | previous: exam-fixed-111 (v1.6.0: Summary rich artifact is now a full responsive HTML page: top bar with a Full screen button (real full screen, with an in-preview fallback), text sizes that adapt to phone / tablet / laptop, PDF-like reading column, print styles, table-size and nothing-cut rules) | previous: exam-fixed-110 (v1.5.2: OCR gap completion for Simple quiz, Complex quiz and Summary: when the text itself shows that OCR missed a piece (short list, skipped number, empty table cell, missing flowchart step, cut sentence) the AI completes only that piece from standard textbook knowledge, about 5-10% (max 15%) of the text, marked with a puzzle emoji in the summary; quiz uses it in about 1 question in 10 with a CON note) | previous: exam-fixed-109 (v1.5.1: OCR layout repair for Simple quiz, Complex quiz and Summary: the AI rebuilds mixed columns, tables, flowcharts, diagrams and line order from its own subject knowledge before making questions or the summary) | previous: exam-fixed-108 (v1.5.0: Summary formats extended: cycle, timeline, key-numbers strip, formula box, comparison table, memory hook box, plus the earlier flowchart / map / table; AI chooses the format that fits each part) | previous: exam-fixed-107 (v1.4.0: Summary pages per artifact / message is now fully automatic (max 4, planner makes 2-4 by text amount, balanced, same design in every artifact); the manual 3/4/5 chooser is removed) | previous: exam-fixed-106 (v1.3.3: Summary workflow audit: size-aware batches (dense pages = smaller messages), single-message status line defined, 'Stopped' line rule, text before first page marker kept, bigger-text warning at 90k characters) | previous: exam-fixed-105 (v1.3.2: Summary rule G: mixed-language source text (English + Sanskrit / Hindi): all languages explained, same idea in two languages explained once, different content explained both, output only in the chosen language) | previous: exam-fixed-104 (v1.3.1: Summary completeness: concept scan with count, every concept explained (naming only = missing), final line-by-line sweep, END line shows concepts covered, no word target, fact with no fitting section goes to a 'Other points' section) | previous: exam-fixed-103 (v1.3.0: Summary 'Rich' mode rebuilt: AI writes each page as a coloured HTML study card (one compact style block, class names, no repeated inline styles) with flowcharts, map diagrams and tables (P9), automatic plain-chat fallback if the AI site cannot show an HTML preview, length-safety rule, next-batch prompt fixed (it still described only the old Markdown layout), default 4 pages per message) | previous: exam-fixed-102 (v1.2.1: Summary prompt rule E rewritten: OCR spelling / broken-word problems are fixed by the AI with its own subject knowledge and the idea is explained properly; doubtful numbers get a short check-book note) | previous: exam-fixed-101 (v1.2.0: Summary 'Colour style' option: Real colour = AI writes each page as a coloured HTML card (blue heading, fixed-colour sections, EXAM POINT box) in Canvas / Artifact preview (default); Chat only = emoji colours) | previous: exam-fixed-100 (v1.1.9: Summary language English = whole summary strictly in English (no Hindi / Devanagari / Hinglish), rule repeated in the first prompt reminder and every next-batch prompt) | previous: exam-fixed-99 (v1.1.8: Summary now uses a COLOUR CARD layout like a coloured study card (P8.1-P8.8): blue heading with topic emoji, fixed-colour sections (🟢 Definition, 🟠 sub-topics, 🔵 How it works, 🔴 Important Concept, 🟣 Example), thin dividers, one ⭐ EXAM POINT box per page; bullet emoji and bullet stars removed) | previous: exam-fixed-98 (v1.1.7: Summary colour balanced between v1.1.5 (too much) and v1.1.6 (too little): coloured headings + orange sub-headings + a fixed set of meaning emoji (📌 🔢 ⚠️ 💡, plus 🔬 💊 when the subject fits) on about 1 bullet in 4 + bold important words + explicit not-less / not-more balance check) | previous: exam-fixed-97 (v1.1.6: Summary colour simplified to a textbook look (P8.1-P8.7): coloured heading square + colour line, orange sub-heading line for every type / sub-topic, plain body, important words in bold; colour dots, quote boxes, chips, call-outs and colour key removed) | previous: exam-fixed-96 (v1.1.5: Summary colour made BALANCED (P8.1-P8.9): colour only on structure (heading square, orange sub-headings, opening box) and on special points (dots on at most ~1/3 of bullets, max 3 chips, 1 bold-italic, 1 call-out per page); ribbon and blue dots removed; every next batch keeps the same colour balance) | previous: exam-fixed-95 (v1.1.4: Summary COLOUR SYSTEM v2 (P8.1-P8.8): coloured heading + ribbon, blockquote opening box, orange sub-headings that group dense pages, colour-dot bullets, backtick chips for numbers, bold / bold-italic highlights, call-out boxes, coloured table headers, one colour-key line in the Big picture box) | previous: exam-fixed-94 (v1.1.3: Summary prompt got a COLOUR CODE (P8): coloured main-heading square, orange sub-headings, colour-dot bullets by kind, bold / bold-italic highlights, coloured table headers) | previous: exam-fixed-93 (v1.1.2: in-app Install button removed; menu button is now a hamburger (3 lines) in the far corner after EN/HI; home page always opens at the very top after refresh / restore) | previous: exam-fixed-92 (v1.1.1: Question language box = dropdown with only English (default) and Hindi (OCR language list untouched); ONE quiz = ONE language: every 'English + Hindi' / multi-language output path removed (prompts, Exam Yatri rules, language check, True/False labels, language suggestions); a typed combination is cut to its first language; part size 25 for both English and Hindi) | previous: exam-fixed-91 (v1.1.0: prompt audit of Simple / Complex copy-paste prompts: single-part prompts now carry the [S..] markers + SEG line, leftover JSON wording replaced by the real tag lines, no-thinking-model and artifact guard, clean EV phrase rule, Complex scenario rule only where the subject allows it, language-aware part size by the language the AI WRITES in (one language per quiz): 25 English / 20 Hindi / 15 any other language, or 15 when the question language is set to two languages in one question; the language of the extracted notes does not matter) | previous: exam-fixed-90 (v1.0.0: PWA files (sw.js, manifest, icons), version system, update bar, version shown in footer Info; Summary prompt: removed New terms / Remember / Quick check, bullets explained more fully) | previous: exam-fixed-89 (stability audit: (1) safe storage helpers lsGet/lsSet/lsDel so a blocked or full localStorage can no longer crash the app at start (quiz-data saves keep their own error handling); (2) Exam Yatri limit is now 5 pages/images (EY_MAX_UNITS) and also applies to text without page markers (about 4000 characters = 1 page); (3) copy-paste flow: parts are always <= 25 questions, also for very short notes (no longer capped by the number of segments); (4) copy-paste / Self flow: max 300 questions per quiz, the number is set to 300 with a toast) | previous: exam-fixed-88 (any question count works again (no rounding to 25, no dropdown: the exam-fixed-87 changes are NOT in this build); max 25 questions per part, parts = ceil(total / 25), questions split as evenly as possible (60 = 20+20+20, 110 = 22 x 5); the notes are cut into consecutive pieces IN PROPORTION to each part's question count, so no part's area is under-covered) | previous: exam-fixed-86 (copy-paste flow with ChatGPT / Gemini / Claude, Simple and Complex: 25 questions per part; the notes are cut into the SAME number of consecutive pieces (100 questions = 4 parts = 4 quarters of the notes, 125 = 5 parts ...); part k gets ONLY piece k with its own segments, and the AI judges the importance inside its piece and gives important areas more questions (every area of the piece still gets at least 1 when the quota allows); equal pieces get equal question counts; Exam Yatri API flow untouched) | previous: exam-fixed-85 (copy-paste flow: up to 50 questions per AI reply (30 if bilingual) instead of 25, so a normal quiz is ONE prompt and the AI judges the weightage of the WHOLE notes itself; style line asks for previous-year-inspired exam-type questions) | previous: exam-fixed-84 (AI-first weightage: the app no longer judges importance (SEG_AI_FIRST = true; set false for the old keyword weighting): segments get a neutral starting quota by amount of text only (every area still guaranteed), HIGH/MEDIUM/LOW tags removed from the prompt, and the prompt makes the AI first judge each segment from previous-year papers / syllabus weightage / trend and then re-divide the part's questions (up to 60% may move; every segment keeps at least 1; totals fixed) | previous: exam-fixed-83 (Question distribution rebuilt for Simple / Complex with ChatGPT / Gemini / Claude: (1) importance is now continuous (distance from the notes' own average, generic + Hindi exam cues, per-100-words) instead of a forced 30/40/30 rank split; (2) quota = importance x amount of content, capped by what the text can give; (3) fewer questions than segments: NO random gaps any more - every page gets at least one question when the quota allows, otherwise pages are evenly spaced; unasked areas are attached to a neighbour so COMPLEX questions weave them in; (4) the segment plan now also runs for long notes (> 70000 chars, each part gets only its own segments) and for Self mode; (5) page-wise plan shown under the prompt buttons + console yqPlanReport() | previous: exam-fixed-82 (Simple-mode page order: when a SIMPLE prompt is copied / sent the app remembers it (localStorage yai_pmode, 24 h); the quiz that comes back from that prompt is arranged in book-page order (page 1 questions first, then page 2 ...; several pages = first page; no page = end; same page keeps the AI order) and saved with meta.mode='revision' + meta.order='page', so reopening / practice-again / share keep the same order; Complex and the whole Exam Yatri API flow are untouched: starting Exam Yatri only clears the marker) | previous: exam-fixed-81 (Prompt re-tune around the student journey: Summary = beginner-first (big-picture box, new-terms line, star on exam-likely bullets, quick-check question, top-5 box at the end, book examples kept); Simple = memorize-the-notes (every area covered, 1-2 questions per concept when the quota allows, important concepts first when it does not, notes' own examples / mnemonics / list items are tested, explanation re-teaches the line); Complex = real-exam practice (2-3 concepts per question, but the concept sets together touch every major section) | previous: exam-fixed-80 (Prompt audit of Complex / Simple / Summary: language rules now name the real tags (Q, A-D, CON) so bilingual CON no longer clashes with "concept"; type-plan numbers follow the real question numbers in parts 2+; no impossible "every paragraph" mandate; single EV line and PG always required; one CON length rule; difficulty mix by exam level; Simple mode ignores vignette/difficulty hints of the exam style; CLAT/CAT/GRE styles made self-contained and single-answer; no =END in follow-up parts; Summary: plain status line (no nested quotes), divider only between blocks, completeness over length, closing reminder after the text) | previous: exam-fixed-79 (Summary: after the FIRST message is sent the auto-script panel removes itself (no waiting for the reply, no auto next-batch); the student types "next" in the AI chat for each next batch; only the first prompt is handed to the script; Quiz/Create-questions flow untouched) | previous: exam-fixed-78 (Summary: language chips Hindi+English (default) / English / Hinglish; summary is now written in small BATCHES (3/4/5 pages per message, default 5): the auto-script (bridge v21) sends the next batch by itself after every reply; prompt rebuilt: batch plan, no Canvas/tools, unclear-OCR rule, no-drift rule, completeness over word count) | previous: exam-fixed-77 (readable guard: contrast audit on every screen/popup/theme so no text hides behind a colour; every popup now opens with its own different palette) | previous: exam-fixed-76 (audit + fixes: (1) "Max 100 questions" popup no longer shows by itself or in the Summary flow - programmatic checks only fix the number silently, the popup opens only on a real user edit / quiz Start; Exam Yatri 8-page toast hidden in Summary flow; (2) Summary card: broken \uD83C\uDFAF text in the "Make quiz from this text instead" button replaced by a real emoji; (3) Home "Last extracted text" now opens a chooser (Questions banao / Summarize karo / Cancel) instead of starting the quiz flow directly; (4) Extract buttons renamed "Questions banao" and "Summarize karo" (PDF and Images mode); (5) Summary prompt: new PRESENTATION rules (page heading with emoji, divider between pages, empty lines, short bold-keyword bullets, tables/numbered lists, separate Remember line) - content style and coverage rules unchanged; (6) starting a fresh PDF always resets the flow back to Quiz) | previous: exam-fixed-75 (Summary flow: Extract button split in two ("Extract text & create questions" = old flow, "Extract text & summarize it" = new); summary step 4 with Gemini/ChatGPT/Claude picker + Generate summary; bridge script v20 pastes the page-wise-summary prompt + text, sends it and then hides its own panel; saved texts menu got a 4th button "Summarize it") | previous: exam-fixed-74 (laptop-only volume +/- stack beside the speaker; per-question timer (resets to 0 on each new question, revisits continue their own time); result screen: total time + average time per question + time on each question in review) | previous: exam-fixed-73 (every quiz record now carries meta {file, range, createdAt, mode, exam, count, device, src}; shared/transferred quizzes keep the ORIGINAL date + PDF name + details on every device; old quizzes get meta backfilled) | previous: exam-fixed-72 (Durable saves: every quiz/text/practice-log is mirrored localStorage -> IndexedDB and auto-restored; received quiz is saved + verified before it starts (warning + backup file if the browser cannot store); resend never overwrites local progress; saved list shows timer, correct count, source device, attempt history) | previous: exam-fixed-71 (Receive popup: clean SVG icons for QR / Link / Code; link box accepts the full pasted link in any shape (https://…, encoded, with extra text, any domain), Paste button, Enter; 5-digit code also works in the Link box) | previous: exam-fixed-70 (audit: extra CSS guard so the keyboard ring can never show on phone/tablet) | previous: exam-fixed-69 (Laptop-only keyboard control: shortcuts + double-press-to-send + option highlight ring now run only on laptop/desktop; phones and tablets (Android/iPhone/iPad) never get them | previous: exam-fixed-68 (AI Mode prompt: asks for 2-3 relevant web images / labelled diagrams placed inside the matching sections (format unchanged) | previous: exam-fixed-67 (clean UI: removed the "Tap anywhere to start the music" text and the "Popup block hai" toast; blocked audio just starts on the student's next tap, silently | previous: exam-fixed-66 (FM: default = online FM when internet is on (last used station, else Vividh Bharati), offline Lo-fi when there is none; tab hidden -> FM only PAUSES (no teardown), tab back -> instant resume (<20 s away: same connection; longer: same audio element reconnects to live; 3+ min: released, direct reconnect of the exact stream, no station search); internet back -> failed FM retries | previous: exam-fixed-65 (full audit pass: no code changes beyond 62-64 (5 new palettes, short link pill + Copy, single reusable Google AI Mode tab, new explanation prompt); all scripts syntax-checked, no duplicate ids, tag counts balanced | previous: exam-fixed-64 (Google lookup: every [Google] tap reuses ONE named tab (window.open name, no noopener) instead of opening a new tab each time; popup-blocked toast; opener cleared; closed tab -> browser makes a new one | previous: exam-fixed-63 (QR share screen: short tidy link pill under the QR (host/…tail, never the full URL) with a Copy button beside it; tap the pill also copies; clipboard fallback; duplicate link icon button removed | previous: exam-fixed-62 (5 new palettes for site + quiz player: AMOLED black+gold, Synthwave neon, Pastel lilac night, Mocha sand, Arctic silver (11 -> 16 palettes; new glow layouts: diagonal + centered halo) | previous: exam-fixed-61 (Google lookup: [Google] chip button opens Google AI Mode directly (udm=50); new student prompt: Devanagari Hindi with English technical terms kept as-is (no bracket translations), fixed Ek line me + Matlab sections, 1-2 topic-fitting extra headings, 70-120 words total) | previous: exam-fixed-60 (retry audit: after the gateway itself failed (it already tried many AIs for up to 90 s) eyAsk retries only ONCE (was 5x), part-1 unreadable-reply re-ask 2x (was 3x), background auto-retries 3 (was 6)) | previous: exam-fixed-59 (8-unit limit now also checks the PDF page RANGE before extraction (same rule as images: more than 8 -> Exam Yatri off, Gemini on). Earlier: exam-fixed-58 (Exam Yatri limit: more than 8 extracted pages or more than 8 uploaded images -> Exam Yatri is greyed out and blocked (tap + Start), Gemini is auto-selected, a note explains why; Exam Yatri comes back automatically when the input shrinks to 8 or less, unless the student chose another site herself). Earlier: exam-fixed-57 (ALWAYS-SHOW-PAGE: one resolver for every mode (ChatGPT / Claude / Gemini / Exam Yatri API): evidence page -> segment page -> AI PG confirmed in notes -> content search of the notes -> AI PG -> notes page range; tolerant PG parsing ("PG 12", "**PG:** p.12", en-dash ranges); player shows Page N after the question mark in every mode). Earlier: exam-fixed-56 (Page number: Exam Yatri path no longer blanks the AI PG when evidence is not matched (last-resort keeps AI digits); player shows "Page N" after the question in every mode, also from srcPages). Earlier: exam-fixed-55 (Bridge script v19: no =END anywhere - part is complete when all =Q numbers are present; repair prompt no longer asks for =END; dead needsEnd code removed; version bumped so old scripts show "script purani hai"). Earlier: exam-fixed-54 (Exam Yatri API now has real Simple (line-by-line recall) and Complex (2-3 concepts mixed) prompts like the copy-paste flow; evidence max 10 words everywhere. Earlier: Audit: Start button locked while a quiz is being started (a double tap sent a 2nd full request and the Cancel button lost the live one); no automatic resend after the gateway itself already tried several AIs and failed (it paid twice); gateway 429 now says how long to wait; gateway stops upstream calls when the student cancels or leaves) | previous: exam-fixed-52 (API-call/token saver: 100-question quiz now needs 7 Exam Yatri calls instead of 10 (EY_PART_Q 15); part 1 no longer races 2 AIs (EY_RACE_FIRST=false); client resends failed calls once, never after a 504; 'already made' list trimmed to 20 stems (EY_EXCL_KEEP); top-up call skipped when a 40+ quiz is short by 2 or less (EY_TOPUP_GAP); /models list cached 6 h instead of fetched on every page load; main.ts v4: slow-model hedge window 12-40 s (was 5-15 s) and key-level time hedge off by default) | previous: exam-fixed-51 (Selection highlight rebuilt: the red overlay layer is now the ONLY highlight (no CSS ::highlight dependency, no browser-support gate); clipped to the scrolling quiz body, repositioned every frame (scroll / layout / palette change), auto-clears if the question is re-rendered) | previous: exam-fixed-50 (Quiz lookup: single word -> [Dictionary] + [Google]; 2+ words -> only [Google]; "Meaning" button renamed "Dictionary"; selection highlight is now palette-proof: red overlay + ::selection, so it shows on every background palette) | previous: exam-fixed-49 (Online OCR: max 20 pages / 20 images per run (PDF range and image upload both); Offline OCR: no limit at all; proxy (main.ts v3) rotates smoothly over any number of API keys) | previous: exam-fixed-48 (Online OCR now also for scanned PDF pages (text-layer pages still use the PDF text), max 30 pages / 30 images per run, cleaner UI, proxy tuned for 7 keys) | previous: exam-fixed-47 (Online OCR for images: OCR.space via Val Town proxy, auto ON for eng/hin/eng+hin, forced offline for Sanskrit and PDF, per-image fallback to Tesseract, lazy scheduler, cloud concurrency 3) | previous: exam-fixed-46 (FM: official AIR / Vividh Bharati streams from github.com/codito/akashvani added as DIRECT streams (National + Uttar Pradesh) - a station with a "direct" link plays that link first (no station-list search needed), the old search path stays only as a fallback; Online FM tab now has sections (AIR National / AIR Uttar Pradesh / Private FM); reconnect after a dropped HLS stream now retries the real stream URL instead of the blob: URL hls.js creates; probe timeout 12 s for direct HLS links) | previous: exam-fixed-45 (FM: fixed the 🔄 refresh button never appearing — it's now added/removed live by paintStatus (which runs on every stream state change) instead of only by paintMoodPop (which doesn't run when a stream quietly goes live). Loosened over-strict filters that were silently dropping Vividh Bharati/AIR/Bollywood stations: the station pool no longer requires the radio-browser "hindi" language tag (also merges in "bollywood"-tagged stations) and no longer excludes names containing "news" (AIR/Vividh Bharati legitimately carries news); same for the Radio Garden fallback search. Vividh Bharati's search query loosened from "vividh bharati hindi" to "vividh bharati". Renamed "Akashvani Lucknow/Varanasi" to "AIR Lucknow"/"AIR Varanasi" and fixed their search query/regex to match how these stations are actually named on radio-browser, Radio Garden and official NewsOnAir/Prasar Bharati listings (confirmed via PIB press releases + onlineradiofm.in/thenonstopradio.com: they're indexed as "AIR Lucknow" / "AIR Varanasi", not "Akashvani Lucknow/Varanasi") — the old query was searching for a name these directories don't use, which is why they never matched. Also: a playing station no longer auto-switches channel/variant on its own — a dropped stream only retries itself, never hunts for a different one; only a manual tap or the 🔄 refresh button changes station. FM list cleaned to Lucknow/Varanasi-only stations: removed Ishq FM, Hit 95, Radio One, Radio Nasha (not broadcast there)) | previous: exam-fixed-44 (Vividh Bharati fix: HLS (.m3u8) streams are now played with hls.js, official Vividh Bharati link added, looser name match) | previous: exam-fixed-43 (radio: 2 independent station sources at once - radio-browser + Radio Garden - plus built-in https links; each capped so none can block; | previous: exam-fixed-42 (radio: station list no longer waits for mirror discovery, 12 s per mirror, 120-station list saved on phone, built-in https Hindi streams, failure reason shown) | previous: exam-fixed-41 (FM radio engine = exact copy of exam-fixed-33 (known working); only the station list + tap-to-play tab kept from 39/40) | previous: exam-fixed-40 (FM radio hardened: chosen station first, same-name Hindi streams next, then 3 neighbours; fallback remembered 5 min; dead links skipped only when phone is online; no playlist URLs; seeds tried before list download) | previous: exam-fixed-39 (FM radio: news removed, 14 Hindi music stations with frequencies, nothing auto-fetches until you tap a station, failed station -> same-name Hindi streams -> next stations, working streams + bad streams remembered) | previous: exam-fixed-38 (FM radio for slow internet: station list downloads 1 mirror at a time + smaller, 2 stations tried at once with 8 s each, light streams first, failure reason shown) | previous: exam-fixed-37 (FM radio rebuilt clean: 10 Hindi FM + news chips, last-working station restarts instantly, tab-switch resumes the same station, 5 parallel probes / 5 s; removed mirror discovery + dead retry paths) | previous: exam-fixed-36-10 (FM radio = exact exam-fixed-33 method, optimized: no waiting for mirror discovery, 3 mirrors asked at once, station list saved on phone for instant start; + last-working station remembered, soft Hindi preference, 5 parallel probes / 6 s timeout) | previous: exam-fixed-36-8 (lookup rebuilt: Meaning = parallel dictionaries only (no Wikipedia/Wikidata), Google button opens a new tab, up to 5 words) | previous: exam-fixed-36-7 (lookup: drag handles to widen/shorten selected phrase; sources: retry + REST fallback + failure reason shown) | previous: exam-fixed-36-4 (home screen contrast/visual polish; lookup: no summary label, one sources footer; Wikipedia summary = 3-10 lines of whole sentences; languages limited to Auto/English/Hindi/Sanskrit; builds on exam-fixed-36-3) -->
 <html lang="en">
 <head>
 
@@ -7930,7 +7930,7 @@ reviewJumpBtn.addEventListener('click', () => {
 });
 
 /* ---------- PWA: reliable service-worker update detection and safe activation ---------- */
-const APP_VERSION = '1.13.61';   // keep identical to VERSION in sw.js (see README.md)
+const APP_VERSION = '1.13.63';   // keep identical to VERSION in sw.js (see README.md)
 try { window.APP_VERSION = APP_VERSION; const _v = document.getElementById('appVerNum'); if (_v) _v.textContent = APP_VERSION; } catch (e) {}
 if ('serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
@@ -10374,17 +10374,636 @@ header{box-shadow:none!important}
     window.addEventListener('load', function () { init(); setTimeout(init, 700); });
     try { new MutationObserver(function () { labelOptions(); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
   }.toString() + ')();';
+  /* v1.13.62 RICH layer: flowcharts, mermaid, arrow chains, sequences and tables are redrawn inside every viewer file (AI-made HTML and the notes page). No network, no library: own parser + SVG / CSS drawing. */
+  const RICH_CSS = `[data-qzth=d]{--ql:#3d5670;--qh:#22405c;--qk:#f0c36b;--qzb:rgba(255,255,255,.04);--qn:#1c3550;--qs:#5b9bd4;--qt:#e8eff7;--qa:#8cbfe8;--qg:#1d4a3a;--qgs:#43a877;--qdn:#4a3a17;--qds:#e0b04a;--qen:#3f2a58;--qes:#a98be0;--qcap:#9fb4c8}
+[data-qzth=l]{--ql:#b7c3d1;--qh:#dbe8f5;--qk:#7a4b00;--qzb:rgba(0,0,0,.035);--qn:#e8f1fb;--qs:#3f86c8;--qt:#14202e;--qa:#3f6f9f;--qg:#dff3e8;--qgs:#2f9468;--qdn:#fff2d6;--qds:#c98a10;--qen:#efe7fb;--qes:#7d5cc4;--qcap:#4b6178}
+.qz-tw{overflow-x:auto;margin:.8em 0;-webkit-overflow-scrolling:touch;max-width:100%}
+.qz-t{border-collapse:collapse;width:100%;font-size:.95em}
+.qz-t th,.qz-t td{border:1px solid var(--ql);padding:7px 10px;vertical-align:top;text-align:left}
+.qz-t th{background:var(--qh);color:var(--qk);font-weight:700}
+.qz-t tr:nth-child(even) td{background:var(--qzb)}
+.qz-wrap{margin:.5em 0}
+.qz-flow{margin:.9em 0}
+.qz-cap{font-weight:700;color:var(--qcap);margin:0 0 6px}
+.qz-vf{display:flex;flex-direction:column;align-items:center}
+.qz-st{position:relative;box-sizing:border-box;width:min(100%,540px);background:var(--qn);border:1.5px solid hsl(var(--h,210) 55% 58%);border-radius:14px;padding:10px 14px 10px 48px;color:var(--qt);line-height:1.45;font-weight:600;text-align:left;overflow-wrap:anywhere}
+.qz-st .qz-no{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:hsl(var(--h,210) 55% 58%);color:#08111c;font:700 13px/26px sans-serif;text-align:center}
+.qz-st b,.qz-st strong{color:inherit}
+.qz-ar{display:flex;flex-direction:column;align-items:center;color:var(--qa);padding:0}
+.qz-ar i{display:block;width:2px;height:12px;background:var(--qa)}
+.qz-ar em{font-style:normal;font-size:.8em;padding:1px 8px;margin:1px 0;border:1px solid var(--ql);border-radius:8px;color:var(--qt)}
+.qz-ar::after{content:"";width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--qa)}
+.qz-ch{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 5px;vertical-align:middle}
+.qz-chip{background:var(--qn);border:1px solid var(--qs);border-radius:9px;padding:2px 10px;color:var(--qt);font-weight:600}
+.qz-ca{color:var(--qa);font-weight:700}
+.qz-capi{font-weight:700}
+.qz-gs{overflow-x:auto;-webkit-overflow-scrolling:touch;text-align:center}
+.qz-gs svg{display:inline-block;font-family:inherit}
+.qz-gn rect,.qz-gn polygon,.qz-gn ellipse,.qz-gn circle{fill:var(--qn);stroke:var(--qs);stroke-width:1.6}
+.qz-gn.qn-s rect,.qz-gn.qn-s polygon,.qz-gn.qn-s ellipse,.qz-gn.qn-s circle{fill:var(--qg);stroke:var(--qgs)}
+.qz-gn.qn-d polygon{fill:var(--qdn);stroke:var(--qds)}
+.qz-gn.qn-e rect,.qz-gn.qn-e polygon,.qz-gn.qn-e ellipse,.qz-gn.qn-e circle{fill:var(--qen);stroke:var(--qes)}
+.qz-gn .qz-in{fill:var(--qes);stroke:none}
+.qz-gn text{fill:var(--qt);font-size:14px;font-weight:600}
+.qz-ge{fill:none;stroke:var(--qa);stroke-width:1.8;stroke-linejoin:round}
+.qz-ge.qz-bold{stroke-width:3}
+.qz-dash{stroke-dasharray:6 5}
+.qz-mk{fill:var(--qa)}
+.qz-gl rect{fill:var(--qb);stroke:var(--ql);stroke-width:1}
+.qz-gl text{fill:var(--qt);font-size:12px}
+.qz-src{margin:.4em 0;font-size:.85em;color:var(--qcap)}
+.qz-src summary{cursor:pointer;display:inline-block}
+.qz-src pre{white-space:pre-wrap;overflow-x:auto}
+.qz-ascii{white-space:pre;overflow-x:auto;line-height:1.25;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:.82em;max-width:100%}
+.qz-tree,.qz-tree ul{list-style:none;margin:.3em 0;padding-left:1.1em;border-left:2px solid var(--ql)}
+.qz-tree{border-left:0;padding-left:0}
+.qz-tree li{margin:.3em 0;position:relative}
+.qz-tree li>span{display:inline-block;background:var(--qn);border:1px solid var(--qs);color:var(--qt);border-radius:9px;padding:2px 10px;font-weight:600}
+.qz-seq{margin:.8em 0}
+.qz-sm{position:relative;padding:8px 12px 8px 46px;margin:6px 0;background:var(--qn);border:1px solid var(--qs);border-radius:12px;color:var(--qt)}
+.qz-sm .qz-no{position:absolute;left:10px;top:9px;width:24px;height:24px;border-radius:50%;background:var(--qs);color:#08111c;font:700 12px/24px sans-serif;text-align:center}
+.qz-sm i{font-style:normal;color:var(--qa)}
+@media print{.qz-src{display:none}}`;
+  const RICH_JS = '(' + function () {
+  if (window.__qzRich) return; window.__qzRich = 1;
+  var D = document, busy = false, tmr = 0, mo = null, uid = 0, cv = null, dark = true;
+  var BLK_RE = /^(p|div|ul|ol|li|table|pre|blockquote|h[1-6]|section|article|details|hr|tr|td|th|dd|dt)$/i;
+  var HEAD_RE = /^h[1-6]$/i;
+  var ARW_TXT = '(?:\\u2192|\\u279C|\\u2794|\\u27A1\\uFE0F?|\\u21D2|\\u27F6|\\u27F9|\\u2B62|-{1,3}>|={1,3}>|\\u2014>|\\u2013>)';
+  var ARW_SPLIT = new RegExp('\\s*' + ARW_TXT + '\\s*', 'g');
+  var OP = /(<?)(?:-\.+-+>?|-{2,}>?|={2,}>?|~{3}|-{1,2}>|\u27F6|\u27F9|\u21D2|\u21E8|\u279C|\u2794|\u279E|\u279D|\u27A1\uFE0F?|\u2192|\u2014>|\u2013>|\u2B62)(?:\s*\|([^|]*)\|)?/g;
+  var TRIG_RE = /(sequence|flow|pathway|path\b|process|steps?|order|cycle|chain|\u0915\u094D\u0930\u092E|\u092A\u094D\u0930\u0935\u093E\u0939|\u0938\u0940\u0915\u094D\u0935\u0947\u0902\u0938|\u0930\u093E\u0938\u094D\u0924\u093E|\u091A\u0930\u0923|\u092E\u093E\u0930\u094D\u0917|\u092A\u0925)/i;
+  var ARROW_ONLY = /^[\s\u2502|\u2193\u2B07\u25BC\u21E9\u21A7\u21D3v\u2228\uFE0F]+$/;
+  var BORDER_ONLY = /^[\s+\-=_\u2500-\u257F]+$/;
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function cl(s) { return String(s == null ? '' : s).replace(/[\s\u00a0]+/g, ' ').trim(); }
+  function ntext(n) {
+    if (n.nodeType === 3) return n.nodeValue;
+    if (n.nodeType !== 1) return '';
+    var t = n.localName; if (t === 'br') return '\n'; if (t === 'script' || t === 'style') return '';
+    var s = '', k = n.firstChild; while (k) { s += ntext(k); k = k.nextSibling; }
+    return BLK_RE.test(t) ? '\n' + s + '\n' : s;
+  }
+  function lines(n) { return ntext(n).split(/\n+/).map(cl).filter(Boolean); }
+  function done(e) { return !!(e.closest && e.closest('.qz-done')); }
+  function mark(e) { e.setAttribute('data-qz', '1'); }
+
+  /* ---------- theme ---------- */
+  function theme() {
+    var bg = '', m, r = 14, g = 21, b = 32;
+    try {
+      var e = D.body, c;
+      while (e) { c = getComputedStyle(e).backgroundColor; m = /rgba?\((\d+)[, ]+(\d+)[, ]+(\d+)(?:[,\/ ]+([\d.]+))?/.exec(c || ''); if (m && (m[4] === undefined || +m[4] > .5)) { r = +m[1]; g = +m[2]; b = +m[3]; bg = c; break; } e = e.parentElement; }
+      if (!bg) { c = getComputedStyle(D.documentElement).backgroundColor; m = /rgba?\((\d+)[, ]+(\d+)[, ]+(\d+)(?:[,\/ ]+([\d.]+))?/.exec(c || ''); if (m && (m[4] === undefined || +m[4] > .5)) { r = +m[1]; g = +m[2]; b = +m[3]; bg = c; } }
+    } catch (x) {}
+    dark = (0.299 * r + 0.587 * g + 0.114 * b) < 140;
+    D.documentElement.setAttribute('data-qzth', dark ? 'd' : 'l');
+    D.documentElement.style.setProperty('--qb', bg || (dark ? '#0e1520' : '#ffffff'));
+  }
+
+  /* ---------- text measuring / wrapping (svg graphs) ---------- */
+  function mw(s) {
+    try { if (!cv) { cv = D.createElement('canvas').getContext('2d'); cv.font = '600 14px ' + (getComputedStyle(D.body).fontFamily || 'sans-serif'); } return cv.measureText(s).width; }
+    catch (e) { return String(s).length * 7.8; }
+  }
+  function wrap(s, max) {
+    var words = cl(s).split(' '), out = [], cur = '';
+    words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (!cur || mw(t) <= max) cur = t; else { out.push(cur); cur = w; } });
+    if (cur) out.push(cur);
+    var fin = [];
+    out.forEach(function (l) { while (mw(l) > max && l.length > 4) { var k = l.length; while (k > 1 && mw(l.slice(0, k)) > max) k--; fin.push(l.slice(0, k)); l = l.slice(k); } fin.push(l); });
+    return fin.length ? fin : [''];
+  }
+
+  /* ---------- flow parser (mermaid-like + plain arrows) ---------- */
+  function mask(s, st) {
+    var o = '', i = 0, n = s.length, c, j, d, k, ok, ch;
+    while (i < n) {
+      c = s.charAt(i);
+      if (c === '"') { j = s.indexOf('"', i + 1); if (j > 0) { st.push(s.slice(i, j + 1)); o += '\u0001' + (st.length - 1) + '\u0001'; i = j + 1; continue; } }
+      if (c === '[' || c === '(' || c === '{') {
+        d = 0; ok = false;
+        for (k = i; k < n; k++) { ch = s.charAt(k); if (ch === '[' || ch === '(' || ch === '{') d++; else if (ch === ']' || ch === ')' || ch === '}') { d--; if (d === 0) { ok = true; break; } } }
+        if (ok) { st.push(s.slice(i, k + 1)); o += '\u0001' + (st.length - 1) + '\u0001'; i = k + 1; continue; }
+      }
+      o += c; i++;
+    }
+    return o;
+  }
+  function unmask(s, st) { return s.replace(/\u0001(\d+)\u0001/g, function (m, i) { return st[+i]; }); }
+  function plainLabel(t) {
+    t = cl(t.replace(/<br\s*\/?>/gi, ' ').replace(/^["'`]+|["'`]+$/g, ''));
+    t = t.replace(/^[-*\u2022\u25CF\u25AA\u25B6\u25BA\u2192]+\s+/, '').replace(/^\d+[.)]\s+/, '').replace(/[;:]+$/, '');
+    var m = /^\[(.*)\]$/.exec(t) || /^\((.*)\)$/.exec(t) || /^\{(.*)\}$/.exec(t);
+    if (m && m[1].indexOf('[') < 0 && m[1].indexOf('(') < 0) t = cl(m[1]);
+    return t;
+  }
+  var NODE_RE = /^([A-Za-z0-9_\u0900-\u097F]+)\s*(\(\(.+\)\)|\(\[.+\]\)|\[\[.+\]\]|\[\(.+\)\]|\{\{.+\}\}|\{.+\}|\(.+\)|\[.+\]|>.+\])$/;
+  function parseFlow(src, mode) {
+    var g = { nodes: {}, order: [], edges: [], dir: 'TD' };
+    function node(id, label, shape) {
+      var n = g.nodes[id];
+      if (!n) { n = g.nodes[id] = { id: id, label: label, shape: shape || 'rect' }; g.order.push(id); }
+      else if (label && shape && shape !== 'rect' && n.shape === 'rect') { n.shape = shape; n.label = label; }
+      else if (label && n.label === id && label !== id) n.label = label;
+      return id;
+    }
+    function tok(t, st, pos) {
+      t = unmask(t, st).trim().replace(/;+$/, '');
+      if (!t) return null;
+      if (t === '[*]') return pos === 'l' ? node('__s', '\u25CF', 'start') : node('__e', '\u25C9', 'end');
+      var m = NODE_RE.exec(t), id, lb, sh = 'rect', br;
+      if (m) {
+        id = m[1]; br = m[2];
+        if (/^\(\(/.test(br)) { sh = 'circle'; lb = br.slice(2, -2); }
+        else if (/^\(\[/.test(br)) { sh = 'stadium'; lb = br.slice(2, -2); }
+        else if (/^\{\{/.test(br)) { sh = 'hex'; lb = br.slice(2, -2); }
+        else if (/^\{/.test(br)) { sh = 'diamond'; lb = br.slice(1, -1); }
+        else if (/^\(/.test(br)) { sh = 'round'; lb = br.slice(1, -1); }
+        else if (/^\[\[/.test(br)) { lb = br.slice(2, -2); }
+        else if (/^\[\(/.test(br)) { lb = br.slice(2, -2); }
+        else if (/^>/.test(br)) { lb = br.slice(1, -1); }
+        else lb = br.slice(1, -1);
+        return node(id, plainLabel(lb), sh);
+      }
+      if (/^[A-Za-z0-9_]+$/.test(t) && g.nodes[t]) return t;
+      lb = plainLabel(t);
+      if (!lb) return null;
+      id = 'p:' + lb.toLowerCase();
+      return node(id, lb, 'rect');
+    }
+    function nodesOf(part, st, pos) {
+      var out = [];
+      part.split(/\s+&\s+/).forEach(function (t) { var id = tok(t, st, pos); if (id) out.push(id); });
+      return out;
+    }
+    String(src).split(/\r?\n|;(?=\s|$)/).forEach(function (raw) {
+      var line = raw.trim();
+      if (!line) return;
+      var m = /^(flowchart|graph|stateDiagram(?:-v2)?)\b\s*([A-Za-z]{2})?/.exec(line);
+      if (m) { if (m[2]) g.dir = m[2].toUpperCase(); return; }
+      if (/^%%/.test(line) || /^(style|classDef|class|linkStyle|click|direction|subgraph|accTitle|accDescr)\s/.test(line) || line === 'end' || /^---+$/.test(line)) return;
+      var st = [], s = mask(line, st), colon = '';
+      if (mode === 'state') { var cm = /^(.*?)\s*:\s*([^:]+)$/.exec(s); if (cm && OP.test(cm[1])) { s = cm[1]; colon = cm[2]; } OP.lastIndex = 0; }
+      s = s.replace(/--\s+([^-=>|]+?)\s+-->/g, '-->|$1|').replace(/-\.\s+([^.|]+?)\s+\.->/g, '-.->|$1|').replace(/==\s+([^=>|]+?)\s+==>/g, '==>|$1|');
+      var parts = [], ops = [], last = 0, mm;
+      OP.lastIndex = 0;
+      while ((mm = OP.exec(s))) { parts.push(s.slice(last, mm.index)); ops.push(mm); last = mm.index + mm[0].length; if (mm[0].length === 0) OP.lastIndex++; }
+      parts.push(s.slice(last));
+      if (!ops.length) { nodesOf(parts[0], st, 'l'); return; }
+      for (var i = 0; i < ops.length; i++) {
+        var L = nodesOf(parts[i], st, 'l'), R = nodesOf(parts[i + 1], st, 'r'), o = ops[i][0], lab = ops[i][2] != null ? unmask(ops[i][2], st) : '';
+        if (i === ops.length - 1 && colon) lab = colon;
+        L.forEach(function (a) { R.forEach(function (b) { g.edges.push({ a: a, b: b, label: plainLabel(lab), dash: /\./.test(o) || /~/.test(o), bold: /=/.test(o) }); }); });
+      }
+    });
+    return g;
+  }
+  function chainOf(g) {
+    var ids = g.order, out = {}, inn = {}, i, n = ids.length;
+    if (n < 2 || g.edges.length !== n - 1) return null;
+    ids.forEach(function (x) { out[x] = []; inn[x] = 0; });
+    for (i = 0; i < g.edges.length; i++) { var e = g.edges[i]; if (e.a === e.b || !out[e.a] || !out[e.b]) return null; out[e.a].push(e); inn[e.b]++; }
+    var start = ids.filter(function (x) { return !inn[x]; });
+    if (start.length !== 1) return null;
+    var seq = [], labs = [], cur = start[0], seen = {};
+    while (cur && !seen[cur]) { seen[cur] = 1; seq.push(g.nodes[cur]); if (out[cur].length > 1) return null; if (out[cur].length) { labs.push(out[cur][0].label || ''); cur = out[cur][0].b; } else cur = null; }
+    return seq.length === n ? { nodes: seq, labels: labs } : null;
+  }
+
+  /* ---------- renderers ---------- */
+  function chainHtml(items, labels, caption) {
+    var h = '<div class="qz-flow qz-done">' + (caption ? '<div class="qz-cap">' + caption + '</div>' : '') + '<div class="qz-vf">';
+    items.forEach(function (it, i) {
+      var hue = Math.round(205 + (items.length > 1 ? i / (items.length - 1) : 0) * 100);
+      h += '<div class="qz-st" style="--h:' + hue + '"><span class="qz-no">' + (i + 1) + '</span><span class="qz-tx">' + (it.html != null ? it.html : esc(it.label)) + '</span></div>';
+      if (i < items.length - 1) h += '<div class="qz-ar"><i></i>' + (labels && labels[i] ? '<em>' + esc(labels[i]) + '</em><i></i>' : '') + '</div>';
+    });
+    return h + '</div></div>';
+  }
+  function chipsHtml(parts) {
+    var h = '<span class="qz-ch qz-done">';
+    parts.forEach(function (p, i) { h += '<span class="qz-chip">' + esc(p) + '</span>' + (i < parts.length - 1 ? '<span class="qz-ca">\u2192</span>' : ''); });
+    return h + '</span>';
+  }
+  function graphSvg(g) {
+    var ids = g.order, N = g.nodes, i;
+    if (ids.length > 40) return null;
+    var E = [], seenE = {};
+    g.edges.forEach(function (e) { if (e.a === e.b || !N[e.a] || !N[e.b]) return; var k = e.a + '>' + e.b + '>' + e.label; if (seenE[k]) return; seenE[k] = 1; E.push({ a: e.a, b: e.b, label: e.label, dash: e.dash, bold: e.bold, back: false }); });
+    var out = {}, inn = {};
+    ids.forEach(function (x) { out[x] = []; inn[x] = []; });
+    E.forEach(function (e) { out[e.a].push(e); inn[e.b].push(e); });
+    var col = {};
+    function dfs(u) { col[u] = 1; out[u].forEach(function (e) { if (col[e.b] === 1) e.back = true; else if (!col[e.b]) dfs(e.b); }); col[u] = 2; }
+    ids.filter(function (x) { return !inn[x].length; }).forEach(function (x) { if (!col[x]) dfs(x); });
+    ids.forEach(function (x) { if (!col[x]) dfs(x); });
+    var L = {}; ids.forEach(function (x) { L[x] = 0; });
+    var ch = true, gd = 0;
+    while (ch && gd++ < ids.length + 3) { ch = false; E.forEach(function (e) { if (!e.back && L[e.b] < L[e.a] + 1) { L[e.b] = L[e.a] + 1; ch = true; } }); }
+    var layers = [];
+    ids.forEach(function (x) { (layers[L[x]] = layers[L[x]] || []).push(x); });
+    layers = layers.filter(function (a) { return a && a.length; });
+    var pos = {};
+    function reidx() { layers.forEach(function (ly) { ly.forEach(function (x, k) { pos[x] = k; }); }); }
+    reidx();
+    function sweep(down) {
+      var seq = down ? layers.slice(1) : layers.slice(0, -1).reverse();
+      seq.forEach(function (ly) {
+        var key = {};
+        ly.forEach(function (x, k) {
+          var nb = down ? inn[x].filter(function (e) { return !e.back; }).map(function (e) { return pos[e.a]; }) : out[x].filter(function (e) { return !e.back; }).map(function (e) { return pos[e.b]; });
+          key[x] = nb.length ? nb.reduce(function (a, b) { return a + b; }, 0) / nb.length : k;
+        });
+        ly.sort(function (a, b) { return key[a] - key[b]; });
+        ly.forEach(function (x, k) { pos[x] = k; });
+      });
+    }
+    for (i = 0; i < 3; i++) { sweep(true); sweep(false); }
+    var sz = {};
+    ids.forEach(function (x) {
+      var n = N[x], dia = n.shape === 'diamond' || n.shape === 'hex', tiny = n.shape === 'start' || n.shape === 'end';
+      if (tiny) { sz[x] = { w: 22, h: 22, lines: [] }; return; }
+      var lines = wrap(n.label, dia ? 150 : 190), tw = 0;
+      lines.forEach(function (l) { tw = Math.max(tw, mw(l)); });
+      sz[x] = dia ? { w: Math.max(128, tw + 64), h: lines.length * 19 + 44, lines: lines } : (n.shape === 'circle' ? { w: Math.max(96, tw + 40), h: lines.length * 19 + 28, lines: lines } : { w: Math.max(96, tw + 30), h: lines.length * 19 + 20, lines: lines });
+    });
+    var hasBack = E.some(function (e) { return e.back; }), hasLong = E.some(function (e) { return !e.back && L[e.b] - L[e.a] > 1; });
+    var GAP = 24, maxW = 0, rowW = [], rowH = [];
+    layers.forEach(function (ly, k) {
+      var w = 0, h = 0; ly.forEach(function (x) { w += sz[x].w; h = Math.max(h, sz[x].h); }); w += GAP * (ly.length - 1);
+      rowW[k] = w; rowH[k] = h; maxW = Math.max(maxW, w);
+    });
+    var side = 18 + (hasLong ? Math.min(70, maxW * .2 + 14) : 0), rightPad = hasBack ? 36 + 8 * E.filter(function (e) { return e.back; }).length : 0;
+    var W = maxW + side * 2 + rightPad, y = 16, P = {};
+    layers.forEach(function (ly, k) {
+      var x0 = side + (maxW - rowW[k]) / 2;
+      ly.forEach(function (x) { P[x] = { x: x0, y: y + (rowH[k] - sz[x].h) / 2, w: sz[x].w, h: sz[x].h }; P[x].cx = x0 + sz[x].w / 2; P[x].cy = P[x].y + sz[x].h / 2; x0 += sz[x].w + GAP; });
+      var anyLab = false; if (k < layers.length - 1) layers[k].forEach(function (x) { out[x].forEach(function (e) { if (e.label) anyLab = true; }); });
+      y += rowH[k] + (anyLab ? 56 : 42);
+    });
+    var H = y - (layers.length ? 42 : 0) + 18, id = 'qzm' + (++uid), parts = [], lab = [], bi = 0, li = 0;
+    E.forEach(function (e) {
+      var a = P[e.a], b = P[e.b], d, cls = 'qz-ge' + (e.dash ? ' qz-dash' : '') + (e.bold ? ' qz-bold' : ''), mx, my;
+      if (e.back) {
+        var xr = W - rightPad + 14 + 8 * (bi++), x0 = a.x + a.w, x1 = b.x + b.w;
+        parts.push('<path class="' + cls + ' qz-dash" marker-end="url(#' + id + ')" d="M' + x0 + ' ' + a.cy + ' L' + xr + ' ' + a.cy + ' L' + xr + ' ' + b.cy + ' L' + (x1 + 3) + ' ' + b.cy + '"/>');
+        mx = xr; my = (a.cy + b.cy) / 2;
+      } else {
+        var x0b = a.cx, y0 = a.y + a.h, x1b = b.cx, y1 = b.y - 2, span = L[e.b] - L[e.a], off = 0;
+        if (span > 1) { off = ((li++ % 2) ? 1 : -1) * (maxW * .22 + 26); }
+        d = (y1 - y0) * (span > 1 ? .3 : .5);
+        parts.push('<path class="' + cls + '" marker-end="url(#' + id + ')" d="M' + x0b + ' ' + y0 + ' C' + (x0b + off) + ' ' + (y0 + d) + ',' + (x1b + off) + ' ' + (y1 - d) + ',' + x1b + ' ' + y1 + '"/>');
+        mx = (x0b + 3 * (x0b + off) + 3 * (x1b + off) + x1b) / 8; my = (y0 + 3 * (y0 + d) + 3 * (y1 - d) + y1) / 8;
+      }
+      if (e.label) { var lw = Math.min(150, mw(e.label) * .86 + 12); lab.push('<g class="qz-gl"><rect x="' + (mx - lw / 2) + '" y="' + (my - 10) + '" width="' + lw + '" height="20" rx="6"/><text x="' + mx + '" y="' + (my + 4) + '" text-anchor="middle">' + esc(e.label.length > 24 ? e.label.slice(0, 23) + '\u2026' : e.label) + '</text></g>'); }
+    });
+    var nd = '';
+    ids.forEach(function (x) {
+      var n = N[x], p = P[x], cls = 'qz-gn', sh = '';
+      var role = n.shape === 'start' ? 'qn-s' : n.shape === 'end' ? 'qn-e' : (n.shape === 'diamond' || n.shape === 'hex') ? 'qn-d' : (!inn[x].length && out[x].length ? 'qn-s' : (!out[x].length && inn[x].length ? 'qn-e' : ''));
+      cls += ' ' + role;
+      if (n.shape === 'start' || n.shape === 'end') sh = '<circle cx="' + p.cx + '" cy="' + p.cy + '" r="10"/>' + (n.shape === 'end' ? '<circle class="qz-in" cx="' + p.cx + '" cy="' + p.cy + '" r="5"/>' : '');
+      else if (n.shape === 'diamond') sh = '<polygon points="' + p.cx + ',' + p.y + ' ' + (p.x + p.w) + ',' + p.cy + ' ' + p.cx + ',' + (p.y + p.h) + ' ' + p.x + ',' + p.cy + '"/>';
+      else if (n.shape === 'hex') sh = '<polygon points="' + (p.x + 16) + ',' + p.y + ' ' + (p.x + p.w - 16) + ',' + p.y + ' ' + (p.x + p.w) + ',' + p.cy + ' ' + (p.x + p.w - 16) + ',' + (p.y + p.h) + ' ' + (p.x + 16) + ',' + (p.y + p.h) + ' ' + p.x + ',' + p.cy + '"/>';
+      else if (n.shape === 'circle') sh = '<ellipse cx="' + p.cx + '" cy="' + p.cy + '" rx="' + p.w / 2 + '" ry="' + p.h / 2 + '"/>';
+      else sh = '<rect x="' + p.x + '" y="' + p.y + '" width="' + p.w + '" height="' + p.h + '" rx="' + (n.shape === 'stadium' ? p.h / 2 : n.shape === 'round' ? 16 : 9) + '"/>';
+      var tx = '', ls = sz[x].lines;
+      ls.forEach(function (l, k) { tx += '<text x="' + p.cx + '" y="' + (p.cy - (ls.length - 1) * 9.5 + k * 19 + 5) + '" text-anchor="middle">' + esc(l) + '</text>'; });
+      nd += '<g class="' + cls + '">' + sh + tx + '</g>';
+    });
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + Math.round(W) + ' ' + Math.round(H) + '" style="width:100%;max-width:' + Math.round(W) + 'px;min-width:' + Math.min(Math.round(W), 520) + 'px;height:auto" role="img"><defs><marker id="' + id + '" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="qz-mk" d="M0 0 L10 5 L0 10 z"/></marker></defs>' + parts.join('') + nd + lab.join('') + '</svg>';
+    return svg;
+  }
+  function renderGraph(g, caption) {
+    var ch = chainOf(g);
+    if (ch) return chainHtml(ch.nodes, ch.labels, caption);
+    var svg = graphSvg(g);
+    if (!svg) return null;
+    return '<div class="qz-flow qz-done">' + (caption ? '<div class="qz-cap">' + caption + '</div>' : '') + '<div class="qz-gs">' + svg + '</div></div>';
+  }
+  function mindmapHtml(src) {
+    var rows = String(src).split(/\r?\n/).filter(function (l) { return cl(l) && !/^\s*mindmap\s*$/.test(l); });
+    if (rows.length < 2) return null;
+    var base = Math.min.apply(null, rows.map(function (l) { return l.match(/^\s*/)[0].replace(/\t/g, '  ').length; })), stack = [], h = '<ul class="qz-tree qz-done">';
+    var depthPrev = 0, open = 0;
+    rows.forEach(function (l, k) {
+      var ind = l.match(/^\s*/)[0].replace(/\t/g, '  ').length - base, d = 0;
+      while (stack.length && stack[stack.length - 1] >= ind) { stack.pop(); }
+      d = stack.length; stack.push(ind);
+      var t = plainLabel(l.replace(/^\s*(root|[A-Za-z0-9_]+)?\s*(\(\(|\(|\[|\{\{)(.*?)(\)\)|\)|\]|\}\})\s*$/, function (m, a, b, c) { return c; }));
+      while (depthPrev > d) { h += '</ul></li>'; depthPrev--; open--; }
+      if (d > depthPrev) { h += '<ul>'; depthPrev++; open++; }
+      else if (k) h += '</li>';
+      if (d === depthPrev && k && 0) h += '';
+      h += '<li><span>' + esc(t) + '</span>';
+    });
+    h += '</li>'; while (open-- > 0) h += '</ul></li>';
+    return h + '</ul>';
+  }
+  function seqHtml(src) {
+    var items = [];
+    String(src).split(/\r?\n/).forEach(function (l) {
+      l = l.trim(); var m = /^(.+?)\s*(<?-{1,2}>>?|<?-{1,2}x|<?-{1,2}\)|<?--?>>|\.{0,2}>>?)\s*\+?-?(.+?)\s*:\s*(.+)$/.exec(l);
+      if (m && !/^(participant|actor|Note|loop|alt|opt|end|rect)/i.test(l)) items.push({ a: cl(m[1]), b: cl(m[3]), t: cl(m[4]) });
+    });
+    if (items.length < 2) return null;
+    var h = '<div class="qz-seq qz-done">';
+    items.forEach(function (it, i) { h += '<div class="qz-sm"><span class="qz-no">' + (i + 1) + '</span><b>' + esc(it.a) + '</b> <i>\u2192</i> <b>' + esc(it.b) + '</b><div>' + esc(it.t) + '</div></div>'; });
+    return h + '</div>';
+  }
+  function pieTable(src) {
+    var rows = [];
+    String(src).split(/\r?\n/).forEach(function (l) { var m = /^\s*"?([^":]+?)"?\s*:\s*([\d.]+)\s*$/.exec(l); if (m) rows.push([cl(m[1]), m[2]]); });
+    return rows.length ? tableHtml([['Item', 'Value']].concat(rows), true) : null;
+  }
+
+  /* ---------- tables ---------- */
+  function tableHtml(rows, header) {
+    var cols = 0; rows.forEach(function (r) { cols = Math.max(cols, r.length); });
+    var h = '<div class="qz-tw qz-done"><table class="qz-t"' + (cols >= 4 ? ' style="min-width:' + Math.min(cols * 120, 720) + 'px"' : '') + '>';
+    rows.forEach(function (r, i) {
+      var tag = header && i === 0 ? 'th' : 'td';
+      if (header && i === 0) h += '<thead>'; if (i === (header ? 1 : 0)) h += '<tbody>';
+      h += '<tr>'; for (var c = 0; c < cols; c++) h += '<' + tag + '>' + esc(r[c] == null ? '' : r[c]) + '</' + tag + '>'; h += '</tr>';
+      if (header && i === 0) h += '</thead>';
+    });
+    return h + '</tbody></table></div>';
+  }
+  var SEP_RE = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+  function splitPipe(l) { l = l.trim().replace(/^\|/, '').replace(/\|$/, ''); return l.split('|').map(cl); }
+  function parseTable(text, lang) {
+    var ls = String(text).replace(/\r/g, '').split('\n').filter(function (l) { return l.trim(); });
+    if (ls.length < 2) return null;
+    var i, rows;
+    var si = -1; for (i = 0; i < ls.length; i++) if (SEP_RE.test(ls[i]) && ls[i].indexOf('-') >= 0 && ls[i].indexOf('|') >= 0) { si = i; break; }
+    if (si > 0) { rows = ls.filter(function (l, k) { return k !== si; }).map(splitPipe); return { rows: rows, header: si === 1 }; }
+    if (/[\u2502\u2503\u2551]/.test(text) || (/^\s*\+[-=+]+\+\s*$/m.test(text) && /\|/.test(text))) {
+      var segs = [], cur = null, rules = 0;
+      var cellsOf = function (l) { return l.trim().replace(/^[\u2502\u2503\u2551|]/, '').replace(/[\u2502\u2503\u2551|]$/, '').split(/[\u2502\u2503\u2551|]/).map(cl); };
+      ls.forEach(function (l) {
+        if (BORDER_ONLY.test(l)) { rules++; if (cur) { segs.push(cur); cur = null; } return; }
+        (cur = cur || []).push(cellsOf(l));
+      });
+      if (cur) segs.push(cur);
+      var merge = function (rs) { var o = rs[0].slice(); rs.slice(1).forEach(function (r) { r.forEach(function (c, k) { o[k] = cl((o[k] || '') + ' ' + c); }); }); return o; };
+      if (segs.length && rules >= 2) {
+        if (segs.length === 1) rows = segs[0];
+        else if (segs.length === 2) rows = [merge(segs[0])].concat(segs[1]);
+        else rows = segs.map(merge);
+        if (rows.length >= 2 && rows[0].length >= 2) return { rows: rows, header: true };
+      }
+      if (!rules) { var rr = ls.filter(function (l) { return /[\u2502\u2503\u2551|]/.test(l); }).map(cellsOf); if (rr.length >= 2 && rr[0].length >= 2) return { rows: rr, header: true }; }
+    }
+    if (ls.length >= 3 && ls.filter(function (l) { return /^\s*\|.*\|\s*$/.test(l); }).length === ls.length) return { rows: ls.map(splitPipe), header: true };
+    if (ls.filter(function (l) { return l.indexOf('\t') >= 0; }).length >= 2 && ls.length >= 2) {
+      rows = ls.map(function (l) { return l.split('\t').map(cl); });
+      var n0 = rows[0].length; if (n0 >= 2 && rows.filter(function (r) { return r.length === n0; }).length >= rows.length * .8) return { rows: rows, header: true };
+    }
+    if (lang === 'csv' || lang === 'tsv') { var dl = lang === 'tsv' ? '\t' : ','; rows = ls.map(function (l) { return l.split(dl).map(cl); }); if (rows[0].length >= 2) return { rows: rows, header: true }; }
+    if (!lang && ls.length >= 3 && !/[{};=]/.test(text)) {
+      rows = ls.map(function (l) { return l.trim().split(/\s{2,}/).map(cl); });
+      var n1 = rows[0].length, okc = rows.filter(function (r) { return r.length === n1; }).length;
+      if (n1 >= 2 && okc >= rows.length * .85 && !rows.some(function (r) { return r.some(function (c) { return c.length > 70; }); })) return { rows: rows, header: true };
+    }
+    return null;
+  }
+
+  /* ---------- ascii vertical flow ---------- */
+  function asciiVertical(text) {
+    var ls = String(text).replace(/\r/g, '').split('\n'), nodes = [], cur = [], conn = 0, k, l, t;
+    for (k = 0; k < ls.length; k++) {
+      l = ls[k];
+      if (!l.trim()) { if (cur.length) { nodes.push(cur.join(' ')); cur = []; } continue; }
+      if (ARROW_ONLY.test(l) && /[\u2502|\u2193\u2B07\u25BC\u21E9\u21A7\u21D3v\u2228]/.test(l)) { if (cur.length) { nodes.push(cur.join(' ')); cur = []; } conn++; continue; }
+      if (BORDER_ONLY.test(l)) { if (cur.length) { nodes.push(cur.join(' ')); cur = []; } continue; }
+      t = l.trim().replace(/^[\u2502\u2503\u2551|]\s*/, '').replace(/\s*[\u2502\u2503\u2551|]$/, '');
+      if (/[\u2502\u2503\u2551]/.test(t)) return null;
+      t = plainLabel(t);
+      if (new RegExp(ARW_TXT).test(t) && t.length < 3) continue;
+      if (t) cur.push(t);
+    }
+    if (cur.length) nodes.push(cur.join(' '));
+    nodes = nodes.map(function (n) { return cl(n); }).filter(Boolean);
+    if (nodes.length < 3 || conn < 2) return null;
+    if (nodes.some(function (n) { return n.length > 90 || new RegExp(ARW_TXT).test(n); })) return null;
+    return nodes;
+  }
+
+  /* ---------- scanners ---------- */
+  var FLOW_LANG = /^(flow|flowchart|graph|diagram|statediagram(-v2)?|state|chart|ascii|txt|text|plaintext|plain|arrows?|sequence)?$/i;
+  function langOf(pre) {
+    var c = pre.querySelector('code'), l = pre.getAttribute('data-l') || '';
+    if (!l && c) { var m = /language-([\w+#-]+)/.exec(c.className || ''); if (m) l = m[1]; }
+    if (!l && /(^|\s)qz-flow(\s|$)/.test(pre.className || '')) l = 'flow';
+    if (!l && /(^|\s)mermaid(\s|$)/.test(pre.className || '')) l = 'mermaid';
+    return String(l).toLowerCase();
+  }
+  function replaceWith(old, html, srcText) {
+    var w = D.createElement('div'); w.className = 'qz-wrap qz-done';
+    w.innerHTML = html;
+    if (srcText != null) { var d = D.createElement('details'); d.className = 'qz-src'; d.innerHTML = '<summary>\ud83d\udcc4 text</summary><pre></pre>'; d.querySelector('pre').textContent = srcText; w.appendChild(d); }
+    old.parentNode.replaceChild(w, old);
+  }
+  function doPre(pre) {
+    if (pre.getAttribute('data-qz') || done(pre)) return;
+    mark(pre);
+    var lang = langOf(pre), text = pre.textContent || '', head = text.trim().slice(0, 40), html = null, m, g, mm;
+    mm = /^\s*(flowchart|graph|stateDiagram(?:-v2)?|mindmap|sequenceDiagram|pie|gantt|classDiagram|erDiagram|journey|timeline)\b/i.exec(text);
+    var kind = lang === 'mermaid' || mm ? ((mm && mm[1]) || '').toLowerCase() : '';
+    if (lang === 'mermaid' && !mm) kind = 'flowchart';
+    if (kind) {
+      if (/^(flowchart|graph)$/.test(kind)) { g = parseFlow(text, 'flow'); html = g.order.length >= 2 ? renderGraph(g) : null; }
+      else if (/^statediagram/.test(kind)) { g = parseFlow(text, 'state'); html = g.order.length >= 2 ? renderGraph(g) : null; }
+      else if (kind === 'mindmap') html = mindmapHtml(text);
+      else if (kind === 'sequencediagram') html = seqHtml(text);
+      else if (kind === 'pie') html = pieTable(text);
+      if (html) { replaceWith(pre, html, text); return; }
+      pre.classList.add('qz-ascii'); return;
+    }
+    if (lang === 'csv' || lang === 'tsv' || lang === 'table' || lang === 'markdown' || lang === 'md' || FLOW_LANG.test(lang)) {
+      m = parseTable(text, lang);
+      if (m && m.rows.length >= 2 && m.rows[0].length >= 2) { replaceWith(pre, tableHtml(m.rows, m.header), null); return; }
+    }
+    if (FLOW_LANG.test(lang) && !/[{};]\s*$/m.test(text) && !/\bfunction\b|=>\s*[{(]|\bdef \w+\(|#include/.test(text)) {
+      var ls = text.split(/\r?\n/).filter(function (l) { return l.trim(); }), arrowLines = ls.filter(function (l) { return new RegExp(ARW_TXT).test(l); });
+      if (arrowLines.length && ls.length <= 40 && arrowLines.length >= Math.ceil(ls.length / 2)) {
+        g = parseFlow(text, 'flow');
+        if (g.order.length >= 3 || (g.order.length === 2 && lang.indexOf('flow') === 0)) { html = renderGraph(g); if (html) { replaceWith(pre, html, text); return; } }
+      }
+      var nodes = asciiVertical(text);
+      if (nodes) { replaceWith(pre, chainHtml(nodes.map(function (n) { return { label: n }; }), null), text); return; }
+      if (/^flow(chart)?$/.test(lang) && ls.length >= 3 && !arrowLines.length) { replaceWith(pre, chainHtml(ls.map(function (n) { return { label: plainLabel(n) }; }), null), text); return; }
+    }
+    if (/[\u2500-\u257F\u2190-\u21FF\u2B00-\u2BFF]|\+-{2,}\+/.test(text)) pre.classList.add('qz-ascii');
+  }
+  function doTable(t) {
+    if (t.getAttribute('data-qz') || done(t)) return;
+    mark(t);
+    var wrapOk = false, p = t.parentElement;
+    if (p) { if (/(^|\s)(tw|qz-tw)(\s|$)/.test(p.className || '')) wrapOk = true; else { try { var o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'scroll') wrapOk = true; } catch (e) {} } }
+    if (!wrapOk && p) { var w = D.createElement('div'); w.className = 'qz-tw qz-done'; p.insertBefore(w, t); w.appendChild(t); }
+    try {
+      var c = t.querySelector('td,th'); if (c) { var cs = getComputedStyle(c); if (!parseFloat(cs.borderTopWidth) && !parseFloat(cs.borderBottomWidth) && !parseFloat(cs.borderLeftWidth)) t.classList.add('qz-t'); }
+      var cols = 0; [].forEach.call(t.rows || [], function (r) { cols = Math.max(cols, r.cells.length); });
+      if (cols >= 4 && !t.style.minWidth) t.style.minWidth = Math.min(cols * 120, 720) + 'px';
+      if (!t.querySelector('th') && t.rows && t.rows.length > 1 && t.classList.contains('qz-t')) { /* keep as is: header unknown */ }
+    } catch (e) {}
+  }
+  function leafBlocks() {
+    var all = D.querySelectorAll('p,li,div,blockquote,dd,td,th'), out = [], i, e;
+    for (i = 0; i < all.length; i++) {
+      e = all[i];
+      if (e.getAttribute('data-qz') || done(e) || (e.closest && e.closest('pre,code,.qz-src,svg,math,script,style,textarea'))) continue;
+      if (e.querySelector('p,li,div,ul,ol,table,pre,blockquote,h1,h2,h3,h4,h5,h6,details,math,svg,button,select,input')) continue;
+      out.push(e);
+    }
+    return out;
+  }
+  function shortLine(e) {
+    if (!e || e.nodeType !== 1 || e.getAttribute('data-qz') || done(e)) return null;
+    var tg = e.localName;
+    if (!/^(p|div|li|blockquote|dd)$/.test(tg)) return null;
+    if (e.querySelector('table,pre,ul,ol,h1,h2,h3,h4,h5,h6,details,button,input,select,svg,math')) return null;
+    var ls = lines(e);
+    if (ls.length !== 1) return ls.length === 0 ? '' : null;
+    var t = ls[0];
+    if (t.length < 2 || t.length > 90 || /[.!?\u0964]$/.test(t) || t.split(' ').length > 14) return null;
+    return t;
+  }
+  function doSequences(blocks) {
+    blocks.forEach(function (e) {
+      if (e.getAttribute('data-qz') || done(e) || !e.parentNode) return;
+      if (e.localName === 'td' || e.localName === 'th') return;
+      var ls = lines(e), t = ls[0] || '';
+      /* case 1: "Sequence:" + several short sibling lines */
+      if (ls.length === 1 && t.length <= 60 && /[:\uFF1A]$/.test(t) && TRIG_RE.test(t) && !HEAD_RE.test(e.localName)) {
+        var sib = e.nextElementSibling, items = [], first = sib, list = null, stop = false;
+        if (sib && /^(ul|ol)$/i.test(sib.localName) && !sib.getAttribute('data-qz')) {
+          var li = [].slice.call(sib.children).filter(function (c) { return c.localName === 'li'; });
+          var okL = li.length >= 3 && li.every(function (c) { var x = lines(c); return x.length === 1 && x[0].length <= 90 && !c.querySelector('ul,ol') && !/[.!?\u0964]$/.test(x[0]); });
+          if (okL) { replaceChainAfter(e, sib, li.map(function (c) { return { html: c.innerHTML }; }), t); return; }
+        }
+        var els = [];
+        while (sib && !stop) {
+          if (sib.localName === 'hr') { els.push(sib); sib = sib.nextElementSibling; continue; }
+          var sl = shortLine(sib);
+          if (sl === null) break;
+          if (sl === '' || ARROW_ONLY.test(sl)) { els.push(sib); sib = sib.nextElementSibling; continue; }
+          items.push({ html: sib.innerHTML }); els.push(sib); sib = sib.nextElementSibling;
+        }
+        if (items.length >= 3) { replaceChainAfter(e, els, items, t); return; }
+      }
+      /* case 2: one paragraph "Sequence:<br>A<br>B<br>C" */
+      if (ls.length >= 4 && /[:\uFF1A]$/.test(ls[0]) && ls[0].length <= 60 && TRIG_RE.test(ls[0])) {
+        var rest = ls.slice(1).filter(function (x) { return !ARROW_ONLY.test(x); });
+        if (rest.length >= 3 && rest.every(function (x) { return x.length <= 90 && !/[.!?\u0964]$/.test(x); })) { replaceChainAfter(e, [e], rest.map(function (x) { return { label: x }; }), ls[0], true); return; }
+      }
+    });
+  }
+  function replaceChainAfter(trig, els, items, caption, inPlace) {
+    var h = chainHtml(items, null, esc(caption)), w = D.createElement('div');
+    w.className = 'qz-wrap qz-done'; w.innerHTML = h;
+    if (inPlace) { trig.parentNode.replaceChild(w, trig); return; }
+    var arr = [].concat(els);
+    trig.parentNode.insertBefore(w, trig.nextSibling);
+    arr.forEach(function (x) { if (x.parentNode) x.parentNode.removeChild(x); });
+    trig.parentNode.removeChild(trig);
+  }
+  function doInline(blocks) {
+    blocks.forEach(function (e) {
+      if (e.getAttribute('data-qz') || done(e) || !e.parentNode) return;
+      var tx = cl(ntext(e));
+      if (tx.length < 8 || tx.length > 500) return;
+      var parts = tx.split(ARW_SPLIT);
+      if (parts.length < 3) return;
+      var cap = '', k = tx.indexOf(':');
+      if (k > 0 && k < 40 && !new RegExp(ARW_TXT).test(tx.slice(0, k)) && parts[0].indexOf(':') >= 0) { cap = tx.slice(0, k + 1); parts[0] = cl(parts[0].slice(parts[0].indexOf(':') + 1)); }
+      parts = parts.map(cl).filter(function (x, i, a) { return x.length || (i && i < a.length - 1); });
+      if (parts.length < 3 || parts.some(function (x) { return x.length < 1 || x.length > 80 || /(^|[a-z\u0900-\u097F)])[.\u0964]\s+[A-Z\u0900-\u097F]/.test(x); })) return;
+      if (parts.some(function (x) { return x.split(' ').length > 10; })) return;
+      mark(e);
+      e.innerHTML = (cap ? '<span class="qz-capi">' + esc(cap) + '</span> ' : '') + chipsHtml(parts);
+    });
+  }
+  function doClassFlows() {
+    var all = D.querySelectorAll('[class],[id]'), i;
+    for (i = 0; i < all.length; i++) {
+      var c = all[i], key = String(c.className && c.className.baseVal != null ? c.className.baseVal : c.className || '') + ' ' + (c.id || '');
+      if (!/(^|[\s_-])(flow|flows|steps?|chain|pipeline|sequence|pathway)([\s_-]|$)/i.test(key)) continue;
+      if (c.getAttribute('data-qz') || done(c) || c.closest('pre,.qz-src,svg')) continue;
+      var kids = [].slice.call(c.children).filter(function (x) { return !/^(script|style)$/i.test(x.localName); });
+      if (kids.length < 3 || kids.length > 24) continue;
+      var items = [], bad = false, arrows = 0;
+      kids.forEach(function (x) {
+        var t = lines(x);
+        if (t.length === 1 && ARROW_ONLY.test(t[0])) { arrows++; return; }
+        if (t.length !== 1 || t[0].length > 90 || x.querySelector('table,pre,ul,ol,div div')) { bad = true; return; }
+        items.push({ html: x.innerHTML, el: x });
+      });
+      if (bad || items.length < 3 || arrows) continue;
+      var styled = false;
+      items.forEach(function (it) { try { var a = getComputedStyle(it.el, '::after').content, b = getComputedStyle(it.el, '::before').content; if ((a && a !== 'none' && a !== 'normal') || (b && b !== 'none' && b !== 'normal')) styled = true; } catch (e) {} });
+      try { if (/\u2192|\u2193|\u2B07|\u25BC|->/.test(c.textContent)) styled = true; } catch (e) {}
+      if (styled) { mark(c); continue; }
+      var w = D.createElement('div'); w.className = 'qz-wrap qz-done'; w.innerHTML = chainHtml(items, null, '');
+      c.parentNode.replaceChild(w, c);
+    }
+  }
+  function doPlainTableBlocks(blocks) {
+    blocks.forEach(function (e) {
+      if (e.getAttribute('data-qz') || done(e) || !e.parentNode) return;
+      if (e.localName === 'td' || e.localName === 'th' || e.localName === 'li') return;
+      var raw = ntext(e), n = (raw.match(/\|/g) || []).length;
+      if (n < 6) return;
+      var ls = raw.split('\n').filter(function (l) { return l.trim(); });
+      if (ls.length < 3 || !ls.some(function (l) { return SEP_RE.test(l) && l.indexOf('-') >= 0; })) return;
+      var m = parseTable(raw, '');
+      if (m && m.rows.length >= 2) { mark(e); replaceWith(e, tableHtml(m.rows, m.header), null); }
+    });
+  }
+
+  function run() {
+    if (busy) return; busy = true;
+    try {
+      if (mo) mo.disconnect();
+      theme();
+      [].slice.call(D.querySelectorAll('pre, .mermaid')).forEach(function (e) { if (!e.querySelector('svg')) doPre(e); });
+      [].slice.call(D.querySelectorAll('table')).forEach(doTable);
+      var b = leafBlocks();
+      doPlainTableBlocks(b);
+      b = leafBlocks();
+      doSequences(b);
+      doClassFlows();
+      doInline(leafBlocks());
+    } catch (e) { try { console.warn('qz-rich', e); } catch (x) {} }
+    busy = false;
+    try { if (mo && D.body) mo.observe(D.body, { childList: true, subtree: true, characterData: true }); } catch (e) {}
+  }
+  function later() { clearTimeout(tmr); tmr = setTimeout(run, 280); }
+  function init() {
+    run();
+    try { mo = mo || new MutationObserver(function () { if (!busy) later(); }); if (D.body) mo.observe(D.body, { childList: true, subtree: true, characterData: true }); } catch (e) {}
+  }
+  window.qzRichRun = run;
+  window.__qzRichApi = { parseFlow: parseFlow, parseTable: parseTable, graphSvg: graphSvg };
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else init();
+  window.addEventListener('load', function () { run(); setTimeout(run, 700); });
+}.toString() + ')();';
   function fitHtml(html) {
     const hasFit = /id=["']qz-fit["']/i.test(html), hasFs = /id=["']qz-fs["']/i.test(html), hasNav = /id=["']qz-nav-v2["']/i.test(html), hasNight = /id=["']qz-night["']/i.test(html);
+    const hasRich = /id=["']qz-rich["']/i.test(html);
     const darkApp = (() => { try { return document.documentElement.getAttribute('data-theme') !== 'light'; } catch (e) { return false; } })();   // v1.13.1: night guard only in the dark theme
     const wantNight = !hasNight && darkApp;
-    if (hasFit && hasFs && hasNav && !wantNight) return html;
+    if (hasFit && hasFs && hasNav && hasRich && !wantNight) return html;
     let add = '';
     if (wantNight) add += '<style id="qz-night">html{color-scheme:dark}</style><script>' + NIGHT_JS + '<' + '/script>';
     if (!hasFit) {
       let st = 0; try { st = parseInt(lsGet('qz_sj_step') || '0', 10) || 0; } catch (e) {}
       add += '<style id="qz-fit">' + FIT_CSS + '</style><script>window.__QZ_STEP=' + st + ';' + FIT_JS + '<' + '/script>';
     }
+    if (!hasRich) add += '<style id="qz-rich-css">' + RICH_CSS + '</style><script id="qz-rich">' + RICH_JS + '<' + '/script>';
     if (!hasFs) add += '<script id="qz-fs">' + RELAY_JS + '<' + '/script>';
     if (!hasNav) add += '<script id="qz-nav-v2">' + NAV_JS + '<' + '/script>';
     if (/<\/head>/i.test(html)) return html.replace(/<\/head>/i, () => add + '</head>');
@@ -10417,9 +11036,9 @@ header{box-shadow:none!important}
     if (!html) { showToast('HTML file samajh nahi aayi ya bahut adhuri hai. AI site par poori file dobara Copy karo.'); return; }
     closeViewer(true);
     box = document.createElement('div'); box.id = 'yaiHtmlViewer';
-    box.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;background:#0b0f1a';
-    fr = document.createElement('iframe'); fr.title = 'Summary'; fr.setAttribute('sandbox', 'allow-scripts'); fr.setAttribute('allow', 'fullscreen'); fr.setAttribute('allowfullscreen', '');
-    fr.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b0f1a';
+    box.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;background:#262624';
+    fr = document.createElement('iframe'); fr.title = 'Summary'; fr.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox'); fr.setAttribute('allow', 'fullscreen'); fr.setAttribute('allowfullscreen', '');
+    fr.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#262624';
     const viewerFrame = fr, viewerBox = box, viewerDocument = fitHtml(html);
     let recoveryAttempted = false, recoveryOverlay = null;
     function checkViewerRender() {
@@ -10435,7 +11054,7 @@ header{box-shadow:none!important}
         }
         if (!recoveryOverlay) {
           recoveryOverlay = document.createElement('div');
-          recoveryOverlay.style.cssText = 'position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;background:#0b0f1a;color:#fff;font:14px system-ui;text-align:center';
+          recoveryOverlay.style.cssText = 'position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;background:#262624;color:#fff;font:14px system-ui;text-align:center';
           const msg = document.createElement('div'); msg.textContent = 'Summary content did not render. You can safely retry opening it.';
           const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = 'Reload summary';
           retry.style.cssText = 'padding:11px 18px;border:0;border-radius:10px;background:#2563eb;color:#fff;font:600 14px system-ui';
@@ -10548,7 +11167,7 @@ header{box-shadow:none!important}
 // ==UserScript==
 // @name         Quiz Auto Bridge
 // @namespace    quiz-auto-bridge
-// @version      5.20
+// @version      5.22
 // @description  Quiz app ke prompt parts AI site me auto-paste + auto-send. Persistent watcher: signup/consent/popup hone par bhi input box aane tak khud rukta hai.
 // @match        __APP_ORIGIN__/*
 // @match        https://gemini.google.com/*
@@ -10562,6 +11181,8 @@ header{box-shadow:none!important}
 // @grant        GM_setClipboard
 // @grant        GM_openInTab
 // @grant        GM_addElement
+// @grant        GM_xmlhttpRequest
+// @connect      *
 // @grant        unsafeWindow
 // @noframes
 // @run-at       document-idle
@@ -10569,7 +11190,7 @@ header{box-shadow:none!important}
 (function () {
   'use strict';
   const APP_ORIGIN = '__APP_ORIGIN__', APP_URL0 = '__APP_URL__';
-  const K_BUNDLE = 'qz_bundle', K_RESULT = 'qz_result', K_POS = 'qz_pos', K_MIN = 'qz_min', K_AT = 'qz_result_at', K_TAKEN = 'qz_result_taken', K_ALIVE = 'qz_app_alive', K_CLAIM = 'qz_claim', K_RUN = 'qz_run', K_HTML = 'qz_html', K_HTML_ID = 'qz_html_id', K_HTML_TAKEN = 'qz_html_taken', K_HTML_INDEX = 'qz_html_index', K_APPURL = 'qz_app_url', BRIDGE_V = '50', TAB = (() => { try { let x = sessionStorage.getItem('qz_bridge_tab_id'); if (!x) { x = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('qz_bridge_tab_id', x); } return x; } catch (e) { return Math.random().toString(36).slice(2) + Date.now().toString(36); } })();
+  const K_BUNDLE = 'qz_bundle', K_RESULT = 'qz_result', K_POS = 'qz_pos', K_MIN = 'qz_min', K_AT = 'qz_result_at', K_TAKEN = 'qz_result_taken', K_ALIVE = 'qz_app_alive', K_CLAIM = 'qz_claim', K_RUN = 'qz_run', K_HTML = 'qz_html', K_HTML_ID = 'qz_html_id', K_HTML_TAKEN = 'qz_html_taken', K_HTML_INDEX = 'qz_html_index', K_APPURL = 'qz_app_url', BRIDGE_V = '52', TAB = (() => { try { let x = sessionStorage.getItem('qz_bridge_tab_id'); if (!x) { x = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('qz_bridge_tab_id', x); } return x; } catch (e) { return Math.random().toString(36).slice(2) + Date.now().toString(36); } })();
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const buzz = ms => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); } catch (e) {} };
 
@@ -12093,10 +12714,175 @@ header{box-shadow:none!important}
     let at = ''; (N_ATTR[tag] || []).forEach(a => { const v = n.getAttribute(a); if (v != null) at += ' ' + a + '="' + escH(v) + '"'; });
     return '<' + tag + at + '>' + inner() + '</' + tag + '>';
   }
+  function svgFlow(n) {   // v5.21: a drawn diagram (mermaid svg) is no longer dropped: it is kept as flow text, the notes page redraws it
+    try {
+      const txt = x => String(x && x.textContent || '').replace(/\s+/g, ' ').trim();
+      const nm = {}, order = [];
+      Array.from(n.querySelectorAll('g.node, g[id*="flowchart-"], g[id*="state-"]')).forEach(g => {
+        const m = /(?:flowchart|state)-(.+)-\d+$/.exec(g.id || ''), id = m ? m[1] : '', lb = txt(g.querySelector('.nodeLabel, foreignObject, text'));
+        if (id && lb && !nm[id]) { nm[id] = lb; order.push(id); }
+      });
+      if (order.length >= 2) {
+        const paths = Array.from(n.querySelectorAll('path.flowchart-link, .edgePaths path, path[id*="L_"], path[id*="L-"]')).filter(p => /(?:^|-)L[-_].+[-_]\d+$/.test(p.id || '')), labs = Array.from(n.querySelectorAll('g.edgeLabel')).map(txt), lm = {};
+        Array.from(n.querySelectorAll('[data-id]')).forEach(e => { const t = txt(e); if (t) lm[e.getAttribute('data-id')] = t; });
+        const q = t => '"' + t.replace(/"/g, "'") + '"', used = {}, lines = [];
+        paths.forEach((p, i) => {
+          const mid = /(?:^|-)(L[-_].+)$/.exec(p.id || ''), raw = mid ? mid[1] : '', core = raw.replace(/^L[-_]/, '').replace(/[-_]\d+$/, '');
+          let found = null;
+          ['_', '-'].forEach(d => {
+            if (found) return;
+            const bits = core.split(d);
+            for (let k = 1; k < bits.length && !found; k++) { const a = bits.slice(0, k).join(d), b = bits.slice(k).join(d); if (nm[a] && nm[b]) found = [a, b]; }
+          });
+          if (!found) return;
+          used[found[0]] = used[found[1]] = 1;
+          const lt = lm[raw] || (labs.length === paths.length ? labs[i] : '') || '', lab = lt ? '|' + lt.replace(/\|/g, '/') + '|' : '';
+          lines.push(found[0] + '[' + q(nm[found[0]]) + '] -->' + lab + ' ' + found[1] + '[' + q(nm[found[1]]) + ']');
+        });
+        order.forEach(id => { if (!used[id]) lines.push(id + '[' + q(nm[id]) + ']'); });
+        return '<pre data-l="mermaid"><code>' + escH('flowchart TD\n' + lines.join('\n')) + '</code></pre>';
+      }
+      const W = n.getBoundingClientRect().width || 1;
+      const ts = Array.from(n.querySelectorAll('text, foreignObject')).map(e => { const r = e.getBoundingClientRect(); return { t: txt(e), x: r.left + r.width / 2, y: r.top }; }).filter(o => o.t && o.t.length < 120);
+      if (ts.length < 3) return '';
+      ts.sort((a, b) => a.y - b.y);
+      if (ts.every(o => Math.abs(o.x - ts[0].x) < W * 0.2)) return '<pre data-l="flow"><code>' + escH(ts.map(o => o.t).join('\n')) + '</code></pre>';   // one column, top to bottom: a straight chain
+      return '<ul>' + ts.map(o => '<li>' + escH(o.t) + '</li>').join('') + '</ul>';
+    } catch (e) { return ''; }
+  }
+  // ===== IMAGES (v5.22) =====
+  // The AI reply's <img> used to be thrown away. Now every real picture stays where the AI put it (between the text, caption + source under it).
+  // Three safety nets, cheapest first: (1) a picture that is already loaded and not cross-origin is shrunk on the spot (canvas, ~900px JPEG) and travels inside the notes file;
+  // (2) the others keep their web address and are downloaded + shrunk when the notes are finished (GM_xmlhttpRequest), so they stay forever and offline;
+  // (3) if that fails too, the notes page shows the web image lazily and, when it does not open, a "Source kholo / Dobara try" box. Nothing here can break the text.
+  const IMG = { W: 900, H: 1400, Q: 0.8, MAXN: 60, SNAP_BUDGET: 3.5e6, SNAP_ONE: 1.2e6, MIN: 72, MIN_SHOWN: 48, EMBED_ONE: 1.5e6, EMBED_TOTAL: 9e6, EMBED_MS: 60000 };
+  let imgSeen = new Set(), imgCount = 0, imgSnapBytes = 0;
+  const imgMemo = new WeakMap();
+  // path / class / alt hints for icons, avatars, favicons, trackers and ad banners (the host name is NOT tested, only the path)
+  const IMG_BAD = /(?:^|[^a-z0-9])(?:avatars?|favicons?|faviconv2|icons?|logos?|emoji|sprites?|badges?|spinners?|loaders?|pixel|tracking|beacon|1x1|blank|placeholder|googleads|doubleclick|adservice|banners?|sponsored|ads?)(?:[^a-z0-9]|$)/i;
+  function imgSrcOf(n) {
+    let u = n.currentSrc || n.getAttribute('src') || n.getAttribute('data-src') || n.getAttribute('data-lazy-src') || n.getAttribute('data-original') || '';
+    if (!u) { const m = /(\S+)/.exec(String(n.getAttribute('srcset') || '').trim()); if (m) u = m[1]; }
+    if (!u || /^\s*(?:javascript|vbscript|file|ftp):/i.test(u)) return '';
+    if (/^(?:data:|blob:)/i.test(u)) return u;
+    try { const x = new URL(u, location.href); if (x.protocol === 'http:') x.protocol = 'https:'; return /^https:$/.test(x.protocol) ? x.href : ''; } catch (e) { return ''; }
+  }
+  function imgSnap(n) {   // a loaded, same-origin (or blob / data) picture -> small JPEG data address; '' when the browser forbids reading it (cross-origin) or it is not loaded
+    if (imgMemo.has(n)) return imgMemo.get(n);
+    let out = '';
+    try {
+      const nw = n.naturalWidth, nh = n.naturalHeight;
+      if (n.complete && nw > 0 && nh > 0 && imgSnapBytes < IMG.SNAP_BUDGET) {
+        const k = Math.min(1, IMG.W / nw, IMG.H / nh), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(nw * k)); c.height = Math.max(1, Math.round(nh * k));
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(n, 0, 0, c.width, c.height);
+        out = c.toDataURL('image/jpeg', IMG.Q);   // throws SecurityError for a cross-origin picture: that is the normal case, handled below
+        if (out.length > IMG.SNAP_ONE) out = ''; else imgSnapBytes += out.length;
+      }
+    } catch (e) { out = ''; }
+    imgMemo.set(n, out);
+    return out;
+  }
+  function cleanImg(n, cap) {   // one <img> -> <span class="qi"> picture + caption + source </span> (inline tags only, so it is valid inside <p>), or '' for icons / ads / junk
+    try {
+      if (!n || n.hidden || imgCount >= IMG.MAXN) return '';
+      const u = imgSrcOf(n); if (!u) return '';
+      if (/^data:/i.test(u) && !/^data:image\/(?:png|jpe?g|webp|gif);/i.test(u)) return '';   // no svg / html in a data address
+      const alt = String(n.getAttribute('alt') || n.getAttribute('title') || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+      const cls = String((n.className && n.className.baseVal != null ? n.className.baseVal : n.className) || '');
+      if (/^https:/i.test(u) && IMG_BAD.test(u.replace(/^https:\/\/[^/]+/, '').slice(0, 300))) return '';
+      if (IMG_BAD.test(cls + ' ' + alt)) return '';
+      if (n.closest && n.closest('[class*="avatar" i],[class*="favicon" i],[data-testid*="avatar" i],[data-testid*="favicon" i]')) return '';
+      let w = 0, h = 0;
+      try { const r = n.getBoundingClientRect(); w = r.width; h = r.height; } catch (e) {}
+      if ((w && w < IMG.MIN_SHOWN) || (h && h < IMG.MIN_SHOWN)) return '';   // drawn tiny = icon / chip
+      if (n.complete && n.naturalWidth > 0 && (n.naturalWidth < IMG.MIN || n.naturalHeight < IMG.MIN)) return '';
+      const nw = n.naturalWidth || w, nh = n.naturalHeight || h;
+      if (nw && nh && (nw / nh > 6 || nh / nw > 6)) return '';   // ruler / divider / ad strip
+      const key = /^data:/i.test(u) ? u.length + u.slice(0, 120) : u;
+      if (imgSeen.has(key)) return '';
+      imgSeen.add(key); imgCount++;
+      const remote = /^https:/i.test(u) ? u : '';
+      const snap = imgSnap(n);
+      if (!snap && !remote && !/^data:/i.test(u)) return '';   // a blob: address dies with the AI tab and could not be shrunk: nothing to show
+      const show = snap || (/^data:/i.test(u) && u.length <= IMG.SNAP_ONE ? u : remote);
+      if (!show) return '';
+      let page = '';
+      try { const an = n.closest && n.closest('a[href]'); if (an) { const hh = new URL(an.getAttribute('href'), location.href).href; if (/^https?:/i.test(hh) && hh !== remote) page = hh; } } catch (e) {}
+      let host = ''; try { if (remote && new URL(remote).origin !== location.origin) host = new URL(remote).hostname.replace(/^www\./, ''); } catch (e) {}
+      const ct = String(cap || alt || '').replace(/\s+/g, ' ').trim().slice(0, 220);
+      const link = page || remote;
+      const src = '<span class="qis">🖼️ ' + (host && link ? 'Source: <a href="' + escH(link) + '" target="_blank" rel="noopener noreferrer">' + escH(host) + '</a>' : 'Image') + '</span>';
+      return '<span class="qi"><img src="' + escH(show) + '" alt="' + escH(ct) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer"' + (remote ? ' data-o="' + escH(remote) + '"' : '') + (show === remote ? ' data-r="1"' : '') + '>' + (ct ? '<span class="qic">' + escH(ct) + '</span>' : '') + src + '</span>';
+    } catch (e) { return ''; }
+  }
+  async function getBlob(url, ms) {   // the AI site's own picture (needs the login cookie) is fetched inside the page, any other site through the userscript manager
+    try { if (new URL(url).origin === location.origin) { const r = await fetch(url, { credentials: 'include' }), b = await r.blob(); return r.ok && b.size > 200 && b.size < 12e6 && !/svg|html|json|text/i.test(b.type || '') ? b : null; } } catch (e) { return null; }
+    return gmBlob(url, ms);
+  }
+  function gmBlob(url, ms) {   // download a picture through the userscript manager (no CORS limit, no cookies sent, Referer = the picture's own site so hotlink guards let it pass)
+    return new Promise(res => {
+      try {
+        if (typeof GM_xmlhttpRequest !== 'function') return res(null);
+        let ref = ''; try { ref = new URL(url).origin + '/'; } catch (e) {}
+        GM_xmlhttpRequest({
+          method: 'GET', url, responseType: 'blob', timeout: ms || 12000, anonymous: true,
+          headers: ref ? { Accept: 'image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8', Referer: ref } : { Accept: 'image/*' },
+          onload: r => { try { const b = r.response; res(r.status >= 200 && r.status < 300 && b && b.size > 200 && b.size < 12e6 && !/svg|html|json|text/i.test(b.type || '') ? b : null); } catch (e) { res(null); } },
+          onerror: () => res(null), ontimeout: () => res(null), onabort: () => res(null)
+        });
+      } catch (e) { res(null); }
+    });
+  }
+  async function shrinkBlob(b) {   // downloaded picture -> ~900px JPEG data address (null when it cannot be decoded or is tiny)
+    let bmp = null, w = 0, h = 0;
+    try { bmp = await createImageBitmap(b); w = bmp.width; h = bmp.height; } catch (e) { bmp = null; }
+    if (!bmp) {
+      const u = URL.createObjectURL(b);
+      try { bmp = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = u; }); w = bmp.naturalWidth; h = bmp.naturalHeight; }
+      catch (e) { bmp = null; }
+      finally { try { URL.revokeObjectURL(u); } catch (e) {} }
+    }
+    if (!bmp || w < IMG.MIN || h < IMG.MIN) return null;
+    const k = Math.min(1, IMG.W / w, IMG.H / h), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+    try { if (bmp.close) bmp.close(); } catch (e) {}
+    const out = c.toDataURL('image/jpeg', IMG.Q);
+    return out.length <= IMG.EMBED_ONE ? out : null;
+  }
+  async function embedImages(doc, ui) {   // finished notes file: every picture that is still a web address (data-r="1") is downloaded, shrunk and stored INSIDE the file. Any failure keeps the web address (never loses the notes).
+    try {
+      const re = /<img\b[^>]*\bdata-r="1"[^>]*>/g, tags = String(doc).match(re) || [];
+      if (!tags.length) return doc;
+      const urls = [];
+      tags.forEach(t => { const m = /\ssrc="([^"]*)"/.exec(t); if (m && urls.indexOf(m[1]) < 0) urls.push(m[1]); });
+      const map = {}, dl = Date.now() + IMG.EMBED_MS; let i = 0, done = 0, bytes = 0;
+      const say = () => { try { if (ui) ui.setStep(3, '🖼️ Images save ho rahi hain (' + done + '/' + urls.length + ')', 'Thoda ruko. Image na aayi to web link se dikhegi, notes kharab nahi honge.'); } catch (e) {} };
+      say();
+      const worker = async () => {
+        while (i < urls.length && !stopped && Date.now() < dl) {
+          const esc = urls[i++]; let d = null;
+          try { const b = await getBlob(unesc(esc), 10000); if (b) d = await shrinkBlob(b); } catch (e) { d = null; }
+          if (d && bytes + d.length <= IMG.EMBED_TOTAL) { map[esc] = d; bytes += d.length; }
+          done++; say();
+        }
+      };
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      return String(doc).replace(re, t => { const m = /\ssrc="([^"]*)"/.exec(t); return (m && map[m[1]]) ? t.replace(' src="' + m[1] + '"', () => ' src="' + map[m[1]] + '"').replace(' data-r="1"', '') : t; });
+    } catch (e) { return doc; }
+  }
   function cleanNode(n) {   // rendered AI answer -> safe, class-free HTML (structure only: the colours are added later by the notes page)
     if (n.nodeType === 3) return escH(n.nodeValue);
     if (n.nodeType !== 1) return '';
     const tag = String(n.localName || '').toLowerCase(), cl = n.classList;
+    if (tag === 'svg') return svgFlow(n);
+    if (tag === 'img') return cleanImg(n, '');   // v5.22: pictures stay
+    if (tag === 'picture') { const pi = n.querySelector('img'); return pi ? cleanImg(pi, '') : ''; }
+    if (tag === 'figure' && n.querySelector('img')) {   // picture(s) + <figcaption> belong together
+      const fc = n.querySelector('figcaption'), ft = fc ? String(fc.textContent || '').replace(/\s+/g, ' ').trim() : '', fi = Array.from(n.querySelectorAll('img'));
+      return fi.map(x => cleanImg(x, fi.length === 1 ? ft : '')).join('') + (fi.length > 1 && ft ? '<p>' + escH(ft) + '</p>' : '');
+    }
     if (N_DROP.has(tag)) return '';
     if (cl && cl.contains('katex')) {
       const m = n.querySelector('.katex-mathml math');
@@ -12112,7 +12898,11 @@ header{box-shadow:none!important}
       return '<pre' + (mm ? ' data-l="' + escH(mm[1]) + '"' : '') + '><code>' + escH(src.textContent || '') + '</code></pre>';
     }
     if (tag === 'br' || tag === 'hr') return '<' + tag + '>';
-    if (!N_OK.has(tag)) return kids();
+    if (tag === 'a' && n.querySelector('img')) return kids();
+    if (!N_OK.has(tag)) {   // v5.21: a plain box (div) that only holds text is one line / paragraph, so flow-chart boxes no longer glue together
+      const k = kids();
+      return ((tag === 'div' || tag === 'section' || tag === 'article') && k.replace(/<[^>]*>/g, '').trim() && !/<(p|ul|ol|li|h[1-6]|table|pre|blockquote|hr)[\s>]/i.test(k)) ? '<p>' + k + '</p>' : k;
+    }
     let at = '';
     (N_ATTR[tag] || []).forEach(a => { const v = n.getAttribute(a); if (v == null) return; if (tag === 'a' && !/^(https?:|mailto:)/i.test(v)) return; at += ' ' + a + '="' + escH(v) + '"'; });
     if (tag === 'a') at += ' target="_blank" rel="noopener noreferrer"';
@@ -12122,6 +12912,7 @@ header{box-shadow:none!important}
   }
   function readReplies(rcBase) {   // every assistant message that came after the batch message was sent
     let html = '', text = '';
+    imgSeen = new Set(); imgCount = 0; imgSnapBytes = 0;
     const all = assistantEls();
     let mine = all.slice(rcBase);
     if (!mine.length && all.length) mine = [all[all.length - 1]];   // v5.17: Gemini unloads old turns from the page, so the count can shrink: then the LAST reply is ours
@@ -12213,7 +13004,7 @@ header{box-shadow:none!important}
   function trimTail(c) {   // after the LAST page of a reply: rulers, empty bits and chat lines ("hope this helps", "type next", "Gemini can make mistakes") are not notes
     while (c.blocks.length) {
       const b = c.blocks[c.blocks.length - 1], tx = b.text || '', soft = b.tag === 'p' || b.tag === '#text' || b.tag === 'blockquote';
-      if (b.tag === 'hr' || !tx || (soft && tx.length < 300 && CHATTER.test(tx))) c.blocks.pop(); else break;
+      if (b.tag === 'hr' || (!tx && !/<img\b/i.test(b.html || '')) || (soft && tx.length < 300 && CHATTER.test(tx))) c.blocks.pop(); else break;
     }
   }
   function parseCards(htmls, order) {
@@ -12281,19 +13072,44 @@ header{box-shadow:none!important}
     }
     return alive;
   }
-  const NOTES_CSS = ':root{color-scheme:dark;--bg:#0e1520;--card:#142030;--tx:#dce4ec;--mut:#b2c0cf;--ln:#2b3d52;--ac:#7db4e6;--sub:#7fcf9f;--point:#b8a2f0;--key:#f0c36b}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.75 -apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;overflow-x:hidden;overflow-wrap:break-word}'
-    + '.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(14,21,32,.97);border-bottom:1px solid var(--ln);padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px}.zb{display:flex;gap:6px}'
-    + '.top button,.bot button{cursor:pointer;border:1px solid #4a6580;background:#1f3247;color:#e0e8f0;border-radius:10px;padding:8px 14px;font-weight:700;font-size:15px;line-height:1;font-family:inherit}.bot button:disabled{opacity:.35;cursor:default}.top select{max-width:58vw;background:#1f3247;color:#e0e8f0;border:1px solid #4a6580;border-radius:10px;padding:8px 10px;font-weight:600;font-size:14px;line-height:1.2;font-family:inherit}'
-    + '.wrap{max-width:860px;margin:0 auto;padding:14px 12px 96px}.qc{background:var(--card);border:1px solid var(--ln);border-top:3px solid #3f86c8;border-radius:18px;padding:20px 18px;margin:0 0 18px}'
-    + '.qc{--ac:#7db4e6}'
-    + '.qc h2.ct{margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid #3f86c8;color:var(--ac);font-size:1.45em;line-height:1.3}.qc h1,.qc h2{color:var(--ac);margin:1.3em 0 .5em;line-height:1.3}'
-    + '.qc h3{color:var(--sub);margin:1.2em 0 .4em;font-size:1.15em;padding-left:10px;border-left:3px solid #43a877;line-height:1.35}.qc h4,.qc h5,.qc h6{color:var(--point);margin:1em 0 .3em;font-weight:700}'
-    + '.qc strong,.qc b{color:var(--key)}.qc h1 b,.qc h2 b,.qc h3 b,.qc h4 b,.qc h1 strong,.qc h2 strong,.qc h3 strong,.qc h4 strong{color:inherit}.qc em{color:#8cc4f0}.qc p{margin:.55em 0}.qc ul,.qc ol{padding-left:1.35em;margin:.5em 0}.qc li{margin:.3em 0}.qc li::marker{color:var(--sub);font-weight:700}'
-    + '.qc blockquote{margin:.8em 0;padding:.6em 1em;border-left:3px solid #5b9bd4;background:rgba(110,170,225,.09);border-radius:0 10px 10px 0}.qc hr{border:0;height:2px;background:linear-gradient(90deg,var(--ac),transparent);margin:1.4em 0}.qc a{color:#7cbcf0}'
-    + '.tw{overflow-x:auto;margin:.8em 0;-webkit-overflow-scrolling:touch}.qc table{border-collapse:collapse;width:100%;font-size:.93em}.qc th{background:#22405c;color:#f0c36b}.qc td,.qc th{border:1px solid #3d5670;padding:7px 10px;vertical-align:top;text-align:left}.qc tr:nth-child(even) td{background:rgba(255,255,255,.03)}'
-    + '.qc pre{background:#0f1a27;border:1px solid var(--ln);border-radius:12px;padding:12px;overflow-x:auto}.qc pre[data-l]::before{content:attr(data-l);display:block;color:var(--mut);font-size:.75em;margin-bottom:6px;text-transform:uppercase}.qc code{font:.9em ui-monospace,Menlo,Consolas,monospace}.qc :not(pre)>code{background:#1b2e42;color:#8fd2ee;padding:1px 6px;border-radius:6px}.qc pre code{color:#dce4ec;white-space:pre}'
-    + '.mathd{overflow-x:auto;text-align:center;margin:.7em 0}math{font-size:1.1em}.bot{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(11,15,26,.96);border-top:1px solid var(--ln)}.bot span{color:var(--mut);font-weight:600}'
-    + '@media print{.top,.bot{display:none}.qc[hidden]{display:block!important}.qc{break-inside:avoid-page}body{background:#fff;color:#111}}';
+  const NOTES_CSS = ':root{color-scheme:dark;--bg:#262624;--card:#2f2e2b;--tx:#efece4;--mut:#c2bdaf;--ln:#47453f;--ac:#ee9a78;--sub:#a6d19c;--point:#c6b6f2;--key:#f5cd78}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.75 -apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;overflow-x:hidden;overflow-wrap:break-word}'
+    + '.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(38,38,36,.97);border-bottom:1px solid var(--ln);padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px}.zb{display:flex;gap:6px}'
+    + '.top button,.bot button{cursor:pointer;border:1px solid #5d5a52;background:#3b3935;color:#f1eee6;border-radius:10px;padding:8px 14px;font-weight:700;font-size:15px;line-height:1;font-family:inherit}.bot button:disabled{opacity:.35;cursor:default}.top select{max-width:58vw;background:#3b3935;color:#f1eee6;border:1px solid #5d5a52;border-radius:10px;padding:8px 10px;font-weight:600;font-size:14px;line-height:1.2;font-family:inherit}'
+    + '.wrap{max-width:860px;margin:0 auto;padding:14px 12px 96px}.qc{background:var(--card);border:1px solid var(--ln);border-top:3px solid #d97757;border-radius:18px;padding:20px 18px;margin:0 0 18px}'
+    + '.qc{--ac:#ee9a78}'
+    + '.qc h2.ct{margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid #d97757;color:var(--ac);font-size:1.45em;line-height:1.3}.qc h1,.qc h2{color:var(--ac);margin:1.3em 0 .5em;line-height:1.3}'
+    + '.qc h3{color:var(--sub);margin:1.2em 0 .4em;font-size:1.15em;padding-left:10px;border-left:3px solid #6fae72;line-height:1.35}.qc h4,.qc h5,.qc h6{color:var(--point);margin:1em 0 .3em;font-weight:700}'
+    + '.qc strong,.qc b{color:var(--key)}.qc h1 b,.qc h2 b,.qc h3 b,.qc h4 b,.qc h1 strong,.qc h2 strong,.qc h3 strong,.qc h4 strong{color:inherit}.qc em{color:#9ccbec}.qc p{margin:.55em 0}.qc ul,.qc ol{padding-left:1.35em;margin:.5em 0}.qc li{margin:.3em 0}.qc li::marker{color:var(--sub);font-weight:700}'
+    + '.qc blockquote{margin:.8em 0;padding:.6em 1em;border-left:3px solid #d97757;background:rgba(217,119,87,.10);border-radius:0 10px 10px 0}.qc hr{border:0;height:2px;background:linear-gradient(90deg,var(--ac),transparent);margin:1.4em 0}.qc a{color:#86b8e8}'
+    + '.tw{overflow-x:auto;margin:.8em 0;-webkit-overflow-scrolling:touch}.qc table{border-collapse:collapse;width:100%;font-size:.93em}.qc th{background:#403d36;color:#f5cd78}.qc td,.qc th{border:1px solid #57544c;padding:7px 10px;vertical-align:top;text-align:left}.qc tr:nth-child(even) td{background:rgba(255,255,255,.03)}'
+    + '.qc pre{background:#1f1e1c;border:1px solid var(--ln);border-radius:12px;padding:12px;overflow-x:auto}.qc pre[data-l]::before{content:attr(data-l);display:block;color:var(--mut);font-size:.75em;margin-bottom:6px;text-transform:uppercase}.qc code{font:.9em ui-monospace,Menlo,Consolas,monospace}.qc :not(pre)>code{background:#3a3833;color:#8fd6c0;padding:1px 6px;border-radius:6px}.qc pre code{color:#efece4;white-space:pre}'
+    + '.mathd{overflow-x:auto;text-align:center;margin:.7em 0}math{font-size:1.1em}.bot{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(34,33,31,.97);border-top:1px solid var(--ln)}.bot span{color:var(--mut);font-weight:600}'
+    + '.qi{display:block;margin:1em 0;text-align:center}.qi img{display:block;margin:0 auto;max-width:100%;height:auto;max-height:70vh;object-fit:contain;border-radius:12px;border:1px solid var(--ln);background:#fff;cursor:zoom-in;min-height:56px}.qic{display:block;margin-top:7px;font-size:.84em;line-height:1.45;color:var(--tx)}.qis{display:block;margin-top:3px;font-size:.74em;color:var(--mut)}.qis a{color:#86b8e8}'
+    + '.qie{display:block;padding:14px;border:1px dashed #5d5a52;border-radius:12px;color:var(--mut);font-size:.9em;line-height:1.6}.qie a{color:#86b8e8}.qie button{cursor:pointer;border:1px solid #5d5a52;background:#3b3935;color:#f1eee6;border-radius:8px;padding:5px 10px;font:inherit;font-size:.95em}'
+    + '#lb{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.94);overflow:auto;-webkit-overflow-scrolling:touch}#lb.on{display:block}#lb img{display:block;margin:0 auto;max-width:100%;max-height:100vh;cursor:zoom-in;background:#fff}#lb.z img{max-width:none;max-height:none;width:220%;cursor:zoom-out}#lbx{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:51;width:40px;height:40px;border-radius:50%;border:1px solid #5d5a52;background:#3b3935;color:#fff;font-size:18px;cursor:pointer}'
+    + '@media print{.top,.bot,#lb{display:none}.qc[hidden]{display:block!important}.qc{break-inside:avoid-page}body{background:#fff;color:#111}}';
+  const IMG_JS = function () {   // runs inside the notes file: tap a picture = big view (tap again = zoom), broken picture = "Source kholo / Dobara try" box
+    var lb = document.getElementById('lb'), li = lb ? lb.querySelector('img') : null;
+    function off() { if (!lb) return; lb.className = ''; if (li) li.removeAttribute('src'); }
+    function fail(t) {
+      var w = t.closest ? t.closest('.qi') : null;
+      if (!w || w.getAttribute('data-bad')) return;
+      w.setAttribute('data-bad', '1');
+      var o = t.getAttribute('data-o') || '', s = document.createElement('span'); s.className = 'qie';
+      s.appendChild(document.createTextNode('🖼️ Image nahi khuli. '));
+      if (/^https?:/i.test(o)) { var a = document.createElement('a'); a.href = o; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Source kholo'; s.appendChild(a); s.appendChild(document.createTextNode(' · ')); }
+      var r = document.createElement('button'); r.type = 'button'; r.textContent = 'Dobara try';
+      r.addEventListener('click', function (e) { e.stopPropagation(); var u = t.getAttribute('src'); w.removeAttribute('data-bad'); if (s.parentNode) s.parentNode.removeChild(s); t.style.display = ''; t.removeAttribute('src'); setTimeout(function () { t.setAttribute('src', u); }, 60); });
+      s.appendChild(r); t.style.display = 'none'; w.insertBefore(s, t);
+    }
+    document.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.closest && t.closest('.qi')) fail(t); }, true);
+    document.addEventListener('click', function (e) {
+      var t = e.target; if (!t || !lb || !li) return;
+      if (lb.className.indexOf('on') >= 0) { if (t === li) lb.classList.toggle('z'); else off(); e.preventDefault(); return; }
+      if (t.tagName === 'IMG' && t.closest && t.closest('.qi') && t.getAttribute('src')) { li.src = t.currentSrc || t.src; lb.className = 'on'; lb.scrollTop = 0; lb.scrollLeft = 0; e.preventDefault(); }
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') off(); });
+  };
   function buildNotesDoc(cards, name) {   // finished notes file: same structure as the AI wrote, only coloured (headings coloured + bold key terms + cards); page list, A- / A+ and Previous / Next like every Samjhao file
     const ttl = escH(name || 'Notes'), nb = cards.length;
     const opts = cards.map((c, i) => '<option value="' + i + '">' + escH((i + 1) + '. ' + c.opt) + '</option>').join('');
@@ -12303,7 +13119,8 @@ header{box-shadow:none!important}
       + '<div class="top"><div class="zb"><button type="button">A-</button><button type="button">A+</button></div><select id="ps" aria-label="Page">' + opts + '</select></div>'
       + '<div class="wrap" id="cards">' + body + '</div>'
       + '<div class="bot"><button type="button" id="pv">\u2190 Previous</button><span id="pl">1 / ' + nb + '</span><button type="button" id="nx">Next \u2192</button></div>'
-      + '<scr' + 'ipt>' + js + '</scr' + 'ipt></body></html>';
+      + '<div id="lb"><button id="lbx" type="button" aria-label="Close">\u2715</button><img alt=""></div>'
+      + '<scr' + 'ipt>' + js + '(' + IMG_JS.toString() + ')();' + '</scr' + 'ipt></body></html>';
   }
   async function sendNotes(text, label, ui, isFirst) {   // paste + send one message and confirm that it really left; returns { ok, rc } (rc = number of assistant messages before this one)
     toClipboard(text);
@@ -12408,12 +13225,12 @@ header{box-shadow:none!important}
     const flat = () => S.parts.reduce((a, b) => a.concat(b), []);
     const build = () => { const cards = finishCards(flat(), bundle.labels); if (cards.length) return buildNotesDoc(cards, bundle.name); const raw = flat().join(''); return plainOf(raw).length > 20 ? buildNotesDoc([{ label: '', opt: 'Notes', head: 'Notes', html: raw }], bundle.name) : ''; };   // v5.20: even when no page could be split, the reply text is never thrown away
     const reopen = () => { try { if (capReopen) capReopen(); } catch (e) {} };
-    const openNow = () => { const d = build(); if (d && capTake) { try { capTake(d); } catch (e) {} } else flash('Abhi kuch nahi mila'); };
+    const openNow = async () => { let d = build(); if (d) d = await embedImages(d, ui); if (d && capTake) { try { capTake(d); } catch (e) {} } else flash('Abhi kuch nahi mila'); };
     const partialBtn = () => (flat().length ? [{ label: '\uD83D\uDCD6 Abhi tak ka kholo', fn: openNow, primary: true }] : []);
     const stopBtn = { label: '\u23F9 Stop', fn: () => { stopped = true; clearHighlight(); ui.setStep(0, '\u23F9 Roka gaya', flat().length ? 'Jo batch aa chuke hain unhe "Abhi tak ka kholo" se dekh sakte ho.' : 'Dobara shuru karne ke liye Quiz GPT se Create summary dabao.'); ui.setButtons(partialBtn()); ui.showClose(); } };
     if (S.done) {   // this tab was reloaded after everything was finished: do not open Quiz GPT again by itself
       ui.setStep(4, '\u2705 Notes pehle hi bhej di gayi', 'Quiz GPT dobara kholni ho to neeche wala button dabao.');
-      ui.setButtons([{ label: '\uD83D\uDCD6 Quiz GPT kholo', fn: () => { if (capTake) { const d = build(); if (d) capTake(d); } }, primary: true, wide: true }]); ui.showClose(); return;
+      ui.setButtons([{ label: '\uD83D\uDCD6 Quiz GPT kholo', fn: async () => { if (capTake) { let d = build(); if (d) d = await embedImages(d, ui); if (d) capTake(d); } }, primary: true, wide: true }]); ui.showClose(); return;
     }
     ui.setButtons([{ label: '\u23E9 Send now', fn: () => { if (inCountdown) skipWait = true; else clickSend(); }, primary: true }, stopBtn]);
     let fatal = null;
@@ -12469,7 +13286,8 @@ header{box-shadow:none!important}
       }
     }
     if (stopped) return;
-    const doc = build();
+    let doc = build();
+    if (doc && !fatal) doc = await embedImages(doc, ui);   // v5.22: pictures are downloaded + shrunk into the file (web link stays as a fallback)
     if (fatal) {
       const m = FATAL_MSG[fatal.k];
       ui.setStep(0, m[0] + (doc ? ' \u2014 ' + flat().length + ' reply bach gaye' : ''), m[1], { attention: true });
@@ -14370,10 +15188,6 @@ body{margin:0;background:var(--bg);color:var(--text);overflow-x:hidden}
     ].join('\n');
   }
   // v1.13.47 PLAIN PROMPT (the only one): very light. Language + page plan + one soft organising hint + text + one strict line. No card / layout rules, so the AI's own natural answer stays natural.
-  // Shared teaching standard: concise enough to revise, detailed enough to understand.
-  // Reused in first and continuation prompts so explanation depth stays consistent.
-  const EXPLANATION_QUALITY_RULES = `EXPLANATION QUALITY (apply throughout): Teach for understanding, not merely paraphrase. Preserve every meaningful point from the source, but give each point space in proportion to its complexity, importance and the reasoning needed to understand it. State simple facts briefly; unpack difficult mechanisms, pathways, sequences, comparisons and cause-effect relationships step by step. For a concept, explain what it is and why/how it works when that is useful; define unfamiliar terms at first use. Add a short example, analogy, clinical link or memory aid only when it genuinely clarifies the source. Keep related ideas together, use clear transitions, and distinguish easily confused terms. Avoid both extremes: do not reduce a difficult concept to a one-line definition, and do not turn a simple fact into a long lecture. Do not repeat the same explanation under multiple headings, restate a point in a conclusion, or add filler, generic introductions or unrelated textbook material. Use compact paragraphs and bullets where they improve clarity; use a table only for a meaningful comparison. The result should feel even and well-paced, with no section disproportionately long or thin without a reason. Stay faithful to the supplied text; any essential clarification must be accurate and directly relevant.`;
-
   function buildPlainPrompt(text, langKey, batches, solo) {
     const K = batches.length, hasPages = K > 0, N = batches.reduce((a, b) => a + b.length, 0);
     const unit = hasPages ? 'page' : 'section';
@@ -14393,19 +15207,20 @@ body{margin:0;background:var(--bg);color:var(--text);overflow-x:hidden}
       `When I send "next", write only the next batch the same way. Never repeat earlier pages.`
     ].join('\n');
     return [
-      `Simplify and explain the text below, ${hasPages ? 'page by page' : 'section by section'}.`,
+      `Below is text from my study material, ${hasPages ? 'page by page' : 'section by section'}.`,
       langLine(langKey),
       ``,
       plan,
-      `Keep each ${unit} clearly separate with its number as a heading.${hasPages ? ` Just above every page heading write a marker line, alone on its own line, exactly like ##P${batches[0][0]}## (the page number between ## and ##), nothing else on that line.` : ''} Use a clear hierarchy: a distinct heading for the ${unit}, meaningful subheadings for major topics, smaller headings only for genuine sub-points, and bold inline emphasis for key terms. Keep the layout calm and consistent; use a few relevant emojis only when helpful. TEXT ONLY: do not use images, image search results, image links or picture placeholders anywhere in the answer (a small text table or text diagram is fine). If space runs out, finish the current ${unit}, write ⚠️ Stopped after ${unit} <number>, and continue when I say next.`,
-      EXPLANATION_QUALITY_RULES,
+      `Give each ${unit} its own heading with its number.${hasPages ? ` Just above every page heading write a marker line, alone on its own line, exactly like ##P${batches[0][0]}## (the page number between ## and ##), nothing else on that line.` : ''} If space runs out, finish the current ${unit}, write ⚠️ Stopped after ${unit} <number>, and continue when I say next.`,
+      `IMAGES: add images only where a picture is really needed to understand a concept (anatomy, pathway, diagram, chart, clinical photo), not on every page or topic. For such a concept add 1 or 2 relevant web images (never more than 2), right at the point you explain it, as normal images (markdown image with its https link), each with a one-line caption and its source link. Use your own image search / web tools for this if you have them. Skip decorative pictures, and skip images completely if your site cannot show them.`,
+      `Apart from this, you are free to choose the structure, formatting, examples and depth that explain each ${unit} best.`,
       ``,
       `TEXT:`,
       ``,
       text,
       ``,
       `=== END OF TEXT ===`,
-      `FINAL CHECK: Cover every meaningful source point once, at an appropriate level of detail. Do not omit content, duplicate explanations or add unnecessary length.`
+      `STRICT INSTRUCTION: Simplify and explain the above text. Be complete: do not skip or miss any part; simplify and explain every part and everything.`
     ].join('\n');
   }
   function buildSummaryPrompt(text, langKey, batches, fmtKey) {
@@ -14448,7 +15263,7 @@ body{margin:0;background:var(--bg);color:var(--text);overflow-x:hidden}
     ];
     const htmlFmt = [
       `HTML FORMAT: one card per ${u0}: <div class="qc"${file ? ` data-t="📘 ${unit} 12 · Short title"` : ''}><h2>📘 ${unit} 12 - Title</h2> ... </div>. Use semantic headings and paragraphs; choose subheadings naturally. Keep the page readable on mobile.`,
-      `HTML VISUALS: explain a table, diagram or flowchart in words before showing it; use only content supported by the supplied text, plus clearly relevant clarification needed to understand it.`
+      `HTML VISUALS: explain a table, diagram or flowchart in words before showing it; use only content supported by the supplied text, plus clearly relevant clarification needed to understand it. Tables: real <table>. A flowchart or sequence: <pre class="qz-flow"> with one arrow chain per line (A -> B -> C; a branch is a new line: B -> D), the page draws it.`
     ];
     const shell = html ? [
       `P8.0 PAGE START (copy exactly, once at the top of every rich reply; change only the words inside <span class="tt">: a short title + page range, e.g. 📘 Human Heart · Pages 5-7): ` + RICH_HEAD,
@@ -14457,7 +15272,7 @@ body{margin:0;background:var(--bg);color:var(--text);overflow-x:hidden}
     ] : [];
     const chatLayout = [
       `CHAT LAYOUT: normal Markdown directly in chat, no code block. Start each card with ${head}, then explain the page with subheadings that start with a relevant emoji, short paragraphs and 🔹 bullets. Put a thick line (━━━━━━━━━━━━━━) between cards and a light line (┄┄┄┄┄┄┄┄) between sub-parts.`,
-      `STYLE: write every key term, definition, name, value, formula and important answer in **bold**. Use a few emojis only where they help (📌 key point, 💡 tip, ⚠️ careful). Use simple tables only when useful and keep them short for a phone. Use a flowchart only after explaining the process in words.`
+      `STYLE: write every key term, definition, name, value, formula and important answer in **bold**. Use a few emojis only where they help (📌 key point, 💡 tip, ⚠️ careful). Use simple tables only when useful and keep them short for a phone. Use a flowchart only after explaining the process in words. Write a flowchart as a code block labelled flow, one arrow chain per line (A -> B -> C; a branch is a new line: B -> D). Tables: normal Markdown tables.`
     ];
     return [
       `Simplify and explain the text below, ${hasPages ? 'page by page' : 'section by section'}.`,
@@ -14485,11 +15300,9 @@ body{margin:0;background:var(--bg);color:var(--text);overflow-x:hidden}
   function buildNextPrompt(i, batches, langKey, fmtKey, btext) {
     const K = batches.length;
     return [
-      `NEXT BATCH (${i + 1} of ${K}): write ONLY ${rng(batches[i])}, from ${btext ? 'the text below' : 'the text in my first message'}, in the same way as before. Never repeat earlier pages.`,
+      `NEXT BATCH (${i + 1} of ${K}): write ONLY ${rng(batches[i])}, from ${btext ? 'the text below' : 'the text in my first message'}, in the same way as before (same language, a ##P<page number>## marker line alone just above every page heading, images only where really needed, 1-2 per concept). Never repeat earlier pages.`,
       `Your last line must be exactly: ${nextLine(i, K, batches)}`,
-      `Keep the marker line (##P<page number>##) alone just above every page heading, like before.`,
-      EXPLANATION_QUALITY_RULES,
-      ...(btext ? [langLine(langKey), `TEXT ONLY: no images, image results or image links in the answer.`, ``, `TEXT:`, ``, btext, ``, `=== END OF TEXT ===`, `FINAL CHECK: Cover every meaningful source point once, at an appropriate level of detail. Do not omit content, duplicate explanations or add unnecessary length.`] : [])   // v1.13.49: the next message carries its own pages
+      ...(btext ? [langLine(langKey), ``, `TEXT:`, ``, btext, ``, `=== END OF TEXT ===`, `STRICT INSTRUCTION: Simplify and explain the above text. Be complete: do not skip or miss any part; simplify and explain every part and everything.`] : [])   // v1.13.49: the next message carries its own pages
     ].join('\n');
   }
 
