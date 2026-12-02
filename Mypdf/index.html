@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vpdf"><meta name="theme-color" content="#1a1a2e">
 <script>try{var _t=localStorage.getItem("pa_theme");if(_t&&_t!="auto")document.documentElement.dataset.theme=_t}catch(e){}</script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" type="image/png" href="icon-192.png">
-<meta name="app-version" content="1.5.25">
+<meta name="app-version" content="1.5.28">
 <title>Vpdf</title>
 <style>
 /* ===== CSS TOKENS ===== */
@@ -1052,6 +1052,8 @@ function setLines(o,tg){const P=String(o.v).split("\n").length;delete o.bw;if(tg
 /* END-HELPERS */
 document.body.insertAdjacentHTML("beforeend",`<div id="cbar" hidden><button class="pb on" id="cb-ok">✓ Done</button><button class="pb" id="cb-rs">↺ Reset</button><button class="pb" id="cb-x">✕ Cancel</button></div>`);
 function selTSet(o,i){const old=selT?selT.i:-1;selT=o?{o,i}:null;if(old>=0&&old!=i)draw(old);if(i>=0)draw(i)}
+/* v1.5.26 — Mic tool: after a move / resize the handles disappear by themselves 2.5 s after the last touch (touch the text again = they come back) */
+let hsT=0;function hideSoon(){clearTimeout(hsT);if(tool!="spk")return;hsT=setTimeout(()=>{const sp=document.getElementById("spk");if(tool=="spk"&&selT&&!(sp&&!sp.hidden))selTSet(null,selT.i)},2500)}
 function showTbar(){/* tbar removed — tap annotation to edit via textSheet */}
 function tChange(fn){if(!selT)return;snap(selT.i);fn(selT.o);draw(selT.i);change()}
 
@@ -1287,7 +1289,7 @@ $$("[data-t]").forEach(b=>b.onclick=function(ev){
   const wasOn=tool===t&&!this.classList.contains("panel-just-closed");
   if(tool!==t)previousTool=tool;tool=t;
   $$("[data-t]").forEach(x=>x.classList.toggle("on",x===this));
-  if(t!="lasso"&&selObjs.length)clearSel();if(CROP)cropCancel();if(t!="sel"&&IMS){const j=IMS.i;IMS=null;draw(j)}if(selT&&t!="text"&&t!="note"&&t!="sel"&&t!="spk")selTSet(null,selT.i);$$(".pg").forEach(p=>draw(+p.dataset.i));
+  if(t!="lasso"&&selObjs.length)clearSel();try{lbar()}catch(x){}if(CROP)cropCancel();if(t!="sel"&&IMS){const j=IMS.i;IMS=null;draw(j)}if(selT&&t!="text"&&t!="note"&&t!="sel"&&t!="spk")selTSet(null,selT.i);$$(".pg").forEach(p=>draw(+p.dataset.i));
   // Panel logic: every tool that has settings opens its own popover under the tool; tap again to close
   const pid=TOOL_PANEL[t];
   if(pid){if(this.classList.contains("hasset")&&!corner){if(panelOpen)closeAllPanels();try{if(!localStorage.getItem("pa_hint_set")){localStorage.setItem("pa_hint_set","1");st("◥ Tap the small corner of a tool to open its settings")}}catch(e){}}
@@ -1838,7 +1840,7 @@ function bind(ink,p,i){
     if(CROP){if(CROP.i==i&&cropDown(q))down=true;return}
     if(tool=="laser")return;
     if(tool=="sel"){const r=imgDown(q,i);if(r){if(typeof r=="object"){mv=r;down=true}return}}
-    if(tool=="text"||tool=="note"||tool=="sel"||tool=="spk"){
+    if(tool=="text"||tool=="note"||tool=="sel"||tool=="spk"){clearTimeout(hsT);
       const ae=document.activeElement;if(ae&&ae.tagName=="TEXTAREA")ae.blur();
       if(selT&&selT.i==i&&Math.hypot(q[0]-selT.o.x,q[1]-selT.o.y)<20/zoom){const o=selT.o;mt={o,k:"m",dx:q[0]-o.x,dy:q[1]-o.y,moved:true,was:false,sn:0};down=true;return}   /* top-left grip: drag = move the whole box */
       if(selT&&selT.i==i){const o=selT.o,B=tBox(o),sw_=(sizes[i]||sizes[0]).w,wx=Math.min(o.x+B.w+14/zoom,sw_-8/zoom),
@@ -1902,7 +1904,7 @@ function bind(ink,p,i){
     lastInk=Date.now();if(rq){cancelAnimationFrame(rq);rq=0}
     if(cur&&lastRaw&&!sn&&(cur.t=="pen"||cur.t=="hl")){const l=cur.p[cur.p.length-1];if(Math.hypot(l[0]-lastRaw[0],l[1]-lastRaw[1])>.35)cur.p.push(lastRaw)}   /* the last point of every stroke is always kept */
     if(CROP){CROP.drag=null;return}
-    if(mt){const m=mt;mt=null;clearTimeout(lpT);if(m.lp){draw(i);showTbar();return}if(m.k=="m"&&!m.moved&&(m.was||tool!="sel")){openEdit();return}if(m.sn)change();if(m.k=="s"&&m.o.s){TXS=Math.round(m.o.s);lsSet(TXK.s,TXS)}draw(i);showTbar();return}
+    if(mt){const m=mt;mt=null;clearTimeout(lpT);if(m.lp){draw(i);showTbar();return}if(m.k=="m"&&!m.moved&&(m.was||tool!="sel")){openEdit();return}if(m.sn)change();if(m.k=="s"&&m.o.s){TXS=Math.round(m.o.s);lsSet(TXK.s,TXS)}draw(i);showTbar();hideSoon();return}
     if(tool=="lasso"){lassoUp(i);return}if(mv){const ch=mv.sn!==0;mv=null;draw(i);if(ch)change();return}
     if(cur){if(sn){const L=cur.p;if((cur.t==="line"||cur.t==="hl")&&L.length===2&&Math.hypot(L[0][0]-L[1][0],L[0][1]-L[1][1])<4)cur=sn.orig;sn=null}else if(autoLn&&(cur.t==="pen"||cur.t==="hl")){const r=autoStraight(cur);if(r)cur=r}if(cur.t=="pen"&&cur.p.length>2&&!cur.sm)freezePen(cur);else if((cur.t=="pen"||cur.t=="hl")&&cur.p.length>3)cur.p=rdp(cur.p,.05,true);snap(i);(anns[i]=anns[i]||[]).push(cur);const fin_=cur;cur=null;if(!lcFast(lcPark,i,fin_))draw(i)}change();};
 }
@@ -2154,17 +2156,18 @@ function textSheet(i,q,note,ex,voice){
   const commit=v=>{close();remember();
     if(ex){if(!v){snap(i);anns[i]=(anns[i]||[]).filter(x=>x!==ex);if(selT&&selT.o===ex)selT=null;change();draw(i);showTbar();return}
       if(v!==ex.v||s!==ex.s||c!==ex.c||b!==!!ex.b||al!==(ex.al||"l")){snap(i);if(ex.bw&&s!==ex.s)ex.bw=ex.bw*s/ex.s;ex.v=v;ex.s=s;if(!isNote)ex.c=c;if(b)ex.b=1;else delete ex.b;if(al=="l")delete ex.al;else ex.al=al;change()}
+      if(voice&&selT&&selT.o===ex){selTSet(null,i);return}   /* v1.5.26: Mic tool — saved text is final, handles hidden */
       draw(i);showTbar();return}
     if(!v)return;
     const x=Math.max(4,Math.min(q[0],pw-60)),o={t:"text",x,y:q[1],s,c,w:1,v,...(b?{b:1}:{}),...(al!="l"?{al}:{}),...(isNote?{bg:"#fde68a"}:{})};
     const av=Math.max(80,Math.min(pw-x-10,420));if(tBox(o).nw>av)o.bw=av;   /* wrap only when it would run off the page */
-    snap(i);(anns[i]=anns[i]||[]).push(o);selTSet(o,i);change();st("✅ Saved — tap = edit · ✥ move · ↘ zoom · dabaye rakho = bold / colour")};
+    snap(i);(anns[i]=anns[i]||[]).push(o);if(voice){draw(i)}else selTSet(o,i);change();st(voice?"✅ Saved — tap the text to edit":"✅ Saved — tap = edit · ✥ move · ↘ zoom · dabaye rakho = bold / colour")};
   const save=async()=>{if(closed)return;const btn=$("#spk-ok");btn.disabled=true;
     if(listening){const busy=VR.busy&&VR.busy(),g=got;micOff();msg("⏳ Last words aa rahe hain…");
       if(busy){const t0=Date.now();while(Date.now()-t0<5000&&got===g&&VR.busy&&VR.busy())await new Promise(r=>setTimeout(r,120));await new Promise(r=>setTimeout(r,150))}else await new Promise(r=>setTimeout(r,450))}
     msg("💾 Saving…");btn.disabled=false;commit(t.value.trim())};
   const init=ex?String(ex.v||""):"";
-  const cancel=()=>{const v=t.value.trim();if(v&&v!==init.trim()&&!confirm("Ye text abhi save nahi hua — discard karna hai?\n\nOK = discard\nCancel = wapas edit karo"))return;close()};   /* v1.5.10 */
+  const cancel=()=>{const v=t.value.trim();if(v&&v!==init.trim()&&!confirm("Ye text abhi save nahi hua — discard karna hai?\n\nOK = discard\nCancel = wapas edit karo"))return;close();if(voice&&selT)selTSet(null,selT.i)};   /* v1.5.10 */
   $("#spk-ok").onclick=save;
   $("#spk-x").onclick=cancel;
   $("#spk-del").onclick=()=>commit("");
@@ -2497,7 +2500,7 @@ function goHome(){if(location.hash=="#read")history.back();else showLib()}
 function askLeave(){
   if(document.getElementById("leave-dlg"))return;
   const d=document.createElement("div");d.className="mod";d.id="leave-dlg";
-  d.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="leave-t"><h3 id="leave-t">Home par jana hai?</h3><p style="margin:0 0 10px;opacity:.75;font-size:14px">Aapka kaam save rehta hai. Are you sure you want to go back?</p><div class="zr"><button class="pb on" id="leave-stay">Nahi, yahin raho</button><button class="pb" id="leave-go">Haan, back jao</button></div></div>';
+  d.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="leave-t"><h3 id="leave-t">Leave notebook?</h3><div class="zr"><button class="pb on" id="leave-stay">Stay</button><button class="pb" id="leave-go">Leave</button></div></div>';
   const close=()=>{d.remove();document.removeEventListener("keydown",key,true)};
   const key=e=>{if(e.key=="Escape"){e.preventDefault();close()}};
   d.addEventListener("click",e=>{if(e.target===d||e.target.id=="leave-stay"){close();return}if(e.target.id=="leave-go"){close();goHome()}});
@@ -2924,7 +2927,7 @@ document.body.insertAdjacentHTML("beforeend",`
 <div class="stg" id="stg"></div><div class="slider-row"><input type="range" id="sts" min="20" max="90" value="40"><span class="slider-val" id="stsv">40</span></div></div>
 <div id="tpl-panel" class="fpanel" hidden style="top:62px;left:50%;transform:translateX(-50%)"><div class="fpanel-title">Page Template</div>
 <div style="display:flex;gap:6px;flex-wrap:wrap" id="tplb"></div><label style="font-size:14px"><input type="checkbox" id="tpla"> Apply to all pages</label></div>
-<div id="lbar" hidden><button class="pb" id="lbd">🗑 Delete</button><button class="pb" id="lbc">⧉ Copy</button><button class="pb" id="lbx">✕</button></div>
+<div id="lbar" hidden><button class="pb" id="lbd">🗑 Delete</button><button class="pb" id="lbc">⧉ Copy</button><button class="pb" id="lbu">✂ Cut</button><button class="pb" id="lbp" hidden>📋 Paste</button><button class="pb" id="lbx">✕</button></div>
 <div id="zwb" hidden><canvas id="zwc"></canvas><div class="zr"><button class="pb" data-z="l">◀</button><button class="pb" data-z="r">▶</button><button class="pb" data-z="u">▲</button><button class="pb" data-z="d">▼</button><button class="pb" data-z="n">↵ Next line</button><button class="pb" data-z="x">✕</button></div></div>
 <div id="sb" hidden><div class="sbh"><button data-sb="pg" class="on">Pages</button><button data-sb="bm">🔖</button><button data-sb="se">🔎</button><button id="sbx">✕</button></div><div id="sbc"></div></div>
 <div id="laser"></div><button class="pb" id="pex">✕ Exit</button>`);
@@ -3017,7 +3020,9 @@ const selMove=(dx,dy)=>selObjs.forEach(o=>mp(o,q=>[q[0]+dx,q[1]+dy]));
 const selScale=(s,ox,oy)=>selObjs.forEach(o=>{mp(o,q=>[ox+(q[0]-ox)*s,oy+(q[1]-oy)*s]);if(o.t=="img"){o.w*=s;o.h*=s}if(o.t=="text"){o.s*=s;if(o.bw)o.bw*=s}});
 function pip(pt,P){let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){if((P[i][1]>pt[1])!=(P[j][1]>pt[1])&&pt[0]<(P[j][0]-P[i][0])*(pt[1]-P[i][1])/(P[j][1]-P[i][1])+P[i][0])r=!r}return r}
 const inPoly=(o,P)=>{if(o.t=="pen"||o.t=="hl")return o.p.filter(q=>pip(q,P)).length>=o.p.length*.5;const b=objBox(o);return pip([(b[0]+b[2])/2,(b[1]+b[3])/2],P)};
-const lbar=()=>$("#lbar").hidden=!selObjs.length;
+/* v1.5.26 — Cut / Paste: Cut removes the selection (text, ink, images — anything the lasso selects) and keeps it in LCB; Paste puts it on the current page, selected, ready to move */
+let LCB=null;
+const lbar=()=>{const has=selObjs.length>0,pst=!!LCB&&tool=="lasso"&&!!document.querySelector("#doc:not([hidden])");$("#lbar").hidden=!(has||pst);["lbd","lbc","lbu"].forEach(id=>{$("#"+id).hidden=!has});$("#lbp").hidden=!pst};
 function clearSel(){selObjs=[];selPage=-1;lz=null;lm=null;lbar();redrawAll()}
 function lassoDown(i,q){const bb=selPage==i&&selObjs.length?selBox():null;
   if(bb&&Math.hypot(q[0]-bb.x-bb.w,q[1]-bb.y-bb.h)<20/zoom){snap(i);lm={k:"s",hx:bb.x+bb.w,ox:bb.x,oy:bb.y};return}
@@ -3029,7 +3034,9 @@ function lassoMove(i,q){if(!lm)return;
   else lz.push(q);draw(i)}
 function lassoUp(i){if(lm&&lm.k=="l"){if(lz&&lz.length>3)selObjs=(anns[i]||[]).filter(o=>inPoly(o,lz));lz=null}else if(lm)change();lm=null;lbar();draw(i)}
 function delSel(){if(!selObjs.length)return;snap(selPage);anns[selPage]=(anns[selPage]||[]).filter(o=>!selObjs.includes(o));const i=selPage;selObjs=[];lbar();draw(i);change()}
-$("#lbd").onclick=delSel;$("#lbx").onclick=clearSel;
+$("#lbd").onclick=delSel;$("#lbx").onclick=()=>{LCB=null;clearSel()};
+$("#lbu").onclick=()=>{if(!selObjs.length)return;LCB=selObjs.map(o=>JSON.parse(JSON.stringify(o)));delSel();st("✂ Cut — tap Paste to place it")};
+$("#lbp").onclick=()=>{if(!LCB)return;const i=curPage;snap(i);const cl=LCB.map(o=>JSON.parse(JSON.stringify(o)));cl.forEach(o=>mp(o,q=>[q[0]+14,q[1]+14]));(anns[i]=anns[i]||[]).push(...cl);selObjs=cl;selPage=i;lbar();draw(i);change()};
 $("#lbc").onclick=()=>{if(!selObjs.length)return;snap(selPage);const cl=selObjs.map(o=>JSON.parse(JSON.stringify(o)));cl.forEach(o=>mp(o,q=>[q[0]+14,q[1]+14]));anns[selPage].push(...cl);selObjs=cl;draw(selPage);change()};
 
 /* stamps */
@@ -3289,7 +3296,7 @@ if("launchQueue"in window)launchQueue.setConsumer(async p=>{if(p.files&&p.files[
 
 
 /* ===== VERSION + SAFE STORAGE ===== */
-const APP_VERSION="1.5.25",SCHEMA=2;  /* change APP_VERSION together with APP_VERSION in sw.js; bump SCHEMA only when the data format changes */
+const APP_VERSION="1.5.28",SCHEMA=2;  /* change APP_VERSION together with APP_VERSION in sw.js; bump SCHEMA only when the data format changes */
 let curFp="",curPfp="",SWV="",updating=false;
 const sid=id=>{let h=5381;for(const c of String(id))h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36).slice(0,6)};
 async function fpOf(f){try{const b=await new Blob([String(f.size),f.slice(0,262144),f.size>524288?f.slice(f.size-262144):new Blob()]).arrayBuffer();
@@ -4070,24 +4077,33 @@ function bkRetry(msg){try{
   /* tbopen: tap = show bar; drag = move it, it snaps to the nearest left / right edge and the place is remembered */
   const tbo=Q("#tbopen");let POS={s:"l",y:BARH+12};
   try{const j=JSON.parse(localStorage.getItem("pa_tbpos2")||"null");if(j&&(j.s=="l"||j.s=="r")&&isFinite(j.y))POS=j}catch(e){}
+  try{const j3=JSON.parse(localStorage.getItem("pa_tbpos3")||"null");if(j3&&isFinite(j3.x)&&isFinite(j3.y))POS={s:j3.x+24<innerWidth/2?"l":"r",x:j3.x,y:j3.y}}catch(e){}
   /* v1.5.23: the button can never sit inside the area the open bar covers (BARH = measured bar height), so no bar button can ever appear under the finger */
   const clampY=y=>{const mn=BARH+12,mx=Math.max(mn,innerHeight-60);return Math.min(mx,Math.max(mn,y))};
-  const putPos=()=>{try{dockPos()}catch(e){}POS.y=clampY(POS.y);tbo.style.top="calc("+POS.y+"px + env(safe-area-inset-top,0px))";if(POS.s=="r"){tbo.style.left="auto";tbo.style.right="10px"}else{tbo.style.right="auto";tbo.style.left="10px"}try{dockPos()}catch(e){}};
+  /* v1.5.26: free position — after a long-press the button can be put anywhere on screen (kept fully visible) */
+  const clampX=x=>Math.min(Math.max(4,innerWidth-52),Math.max(4,x)),clampFY=y=>Math.min(Math.max(4,innerHeight-60),Math.max(0,y));
+  const putPos=()=>{try{dockPos()}catch(e){}
+    if(POS.x!=null){POS.x=clampX(POS.x);POS.y=clampFY(POS.y);POS.s=POS.x+24<innerWidth/2?"l":"r";tbo.style.top=POS.y+"px";tbo.style.right="auto";tbo.style.left=POS.x+"px"}
+    else{POS.y=clampY(POS.y);tbo.style.top="calc("+POS.y+"px + env(safe-area-inset-top,0px))";if(POS.s=="r"){tbo.style.left="auto";tbo.style.right="10px"}else{tbo.style.right="auto";tbo.style.left="10px"}}
+    try{dockPos()}catch(e){}};
   putPos();addEventListener("resize",putPos,{passive:true});
   let dg=null,lastDrag=0,swallowUntil=0;
-  tbo.addEventListener("pointerdown",e=>{if(e.button>0)return;dg={id:e.pointerId,x:e.clientX,y:e.clientY,r:tbo.getBoundingClientRect(),m:false};try{tbo.setPointerCapture(e.pointerId)}catch(x){}});
+  /* v1.5.26 — long-press (350 ms) then drag = move the button anywhere; a quick tap still opens the bar */
+  let lpT=0,swiped=false;
+  tbo.addEventListener("pointerdown",e=>{if(e.button>0)return;swiped=false;clearTimeout(lpT);dg={id:e.pointerId,x:e.clientX,y:e.clientY,r:tbo.getBoundingClientRect(),m:false,arm:false};try{tbo.setPointerCapture(e.pointerId)}catch(x){}
+    lpT=setTimeout(()=>{if(dg&&!dg.m){dg.arm=true;tbo.classList.add("drag");try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}}},350)});
   tbo.addEventListener("pointermove",e=>{if(!dg||e.pointerId!=dg.id)return;
-    if(!dg.m&&Math.hypot(e.clientX-dg.x,e.clientY-dg.y)>9){dg.m=true;tbo.classList.add("drag")}
-    if(dg.m){const l=dg.r.left+e.clientX-dg.x,t=dg.r.top+e.clientY-dg.y;tbo.style.right="auto";tbo.style.left=l+"px";tbo.style.top=t+"px"}});
-  const dEnd=e=>{if(!dg||e.pointerId!=dg.id)return;const d=dg;dg=null;tbo.classList.remove("drag");
-    if(d.m){const r=tbo.getBoundingClientRect();POS.s=(r.left+r.width/2<innerWidth/2)?"l":"r";
-      const sat=(()=>{const x=document.createElement("div");x.style.cssText="position:fixed;top:env(safe-area-inset-top,0px);visibility:hidden";document.body.append(x);const v=x.getBoundingClientRect().top;x.remove();return v})();
-      POS.y=clampY(r.top-sat);putPos();try{localStorage.setItem("pa_tbpos2",JSON.stringify(POS))}catch(x){}}
-    if(d.m)lastDrag=Date.now()};
+    const mv=Math.hypot(e.clientX-dg.x,e.clientY-dg.y);
+    if(!dg.arm){if(mv>9){clearTimeout(lpT);dg=null;swiped=true;tbo.classList.remove("drag")}return}   /* moved before the long-press fired = not a move gesture */
+    dg.m=true;const l=clampX(dg.r.left+e.clientX-dg.x),t=clampFY(dg.r.top+e.clientY-dg.y);tbo.style.right="auto";tbo.style.left=l+"px";tbo.style.top=t+"px"});
+  tbo.addEventListener("contextmenu",e=>e.preventDefault());
+  const dEnd=e=>{if(!dg||e.pointerId!=dg.id)return;clearTimeout(lpT);const d=dg;dg=null;tbo.classList.remove("drag");
+    if(d.m){const r=tbo.getBoundingClientRect();POS={s:r.left+r.width/2<innerWidth/2?"l":"r",x:r.left,y:r.top};putPos();try{localStorage.setItem("pa_tbpos3",JSON.stringify({x:POS.x,y:POS.y}))}catch(x){}}
+    if(d.m||d.arm){lastDrag=Date.now();swiped=true}};
   tbo.addEventListener("pointerup",dEnd);tbo.addEventListener("pointercancel",dEnd);
   /* v1.5.22 — FIX (Android): the bar used to open on pointerup; its ← Home button appears exactly under #tbopen, so the click that follows the touch hit ← and the whole PDF closed to Home.
      Now the bar opens on the CLICK itself (nothing is left to be delivered after it), a drag never opens it, and for 600 ms after opening any stray tap on #bar is swallowed. */
-  tbo.addEventListener("click",e=>{if(Date.now()-lastDrag<500){e.preventDefault();return}e.preventDefault();e.stopPropagation();expand();swallowUntil=Date.now()+600;document.body.classList.add("tbx");setTimeout(()=>document.body.classList.remove("tbx"),550)});
+  tbo.addEventListener("click",e=>{if(swiped){e.preventDefault();return}e.preventDefault();e.stopPropagation();expand();swallowUntil=Date.now()+600;document.body.classList.add("tbx");setTimeout(()=>document.body.classList.remove("tbx"),550)});
   /* v1.5.23 — touch lock after opening: #bar ignores touches for 550 ms (CSS body.tbx), every click / dblclick anywhere is swallowed for 600 ms, and pointerup / mouseup / touchend on #bar too (pointerdown is never blocked, so a stroke can't get stuck) */
   const swallow=e=>{if(Date.now()>=swallowUntil)return;const inBar=e.target&&e.target.closest&&e.target.closest("#bar");if(e.type=="click"||e.type=="dblclick"||inBar){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}};
   ["click","dblclick","pointerup","mouseup","touchend"].forEach(t=>document.addEventListener(t,swallow,true));
@@ -4124,29 +4140,38 @@ function bkRetry(msg){try{
     try{if(AH&&!col&&fb&&Date.now()-fb<8000&&okTool()&&!dn)sched(320)}catch(x){}return r}}}catch(e){}
 
   /* v1.5.13 — colour dock: while the bar is collapsed (and the tool uses colours) a round colour column sits on the side OPPOSITE the menu button */
-  const CT=["pen","hl","line","arrow","rect","oval"];let dsig="",LDT="pen";
+  const CT=["pen","hl","line","arrow","rect","oval"],NC=["lasso","spk","sel"];let dsig="",LDT="pen";
   const toolBtn=t=>Q('#tstrip [data-t="'+t+'"]')||Q('[data-t="'+t+'"]');
-  function dockPos(){if(!dock)return;dock.style.top="calc("+POS.y+"px + env(safe-area-inset-top,0px))";
+  function dockPos(){if(!dock)return;
+    const h=dock.hidden?0:dock.offsetHeight,top=h?Math.max(4,Math.min(POS.y,innerHeight-h-8)):POS.y;   /* v1.5.28: the dock always fits on screen, wherever the ☰ button was put */
+    dock.style.top=POS.x!=null?top+"px":"calc("+top+"px + env(safe-area-inset-top,0px))";
     if(POS.s=="r"){dock.style.right="auto";dock.style.left="10px"}else{dock.style.left="auto";dock.style.right="10px"}}
+  /* v1.5.26 — tool buttons under the dock: Pen · Highlighter · Laser · Lasso · Select · Mic (same 19 px round style as Undo / Redo / Eraser) */
+  const DT=[["pen","Pen","pen"],["hl","Highlighter","hl"],["laser","Laser","laser"],["lasso","Lasso","lasso"],["sel","Select","sel"],["spk","Mic (speak to type)","spk"]];
+  function dockTools(){
+    const sp=document.createElement("div");sp.className="tbcs";dock.append(sp);
+    DT.forEach(a=>{const src=a[0]=="sel"?Q("#imb"):toolBtn(a[0]);if(!src)return;const sv=src.querySelector("svg");if(!sv)return;
+      const b=document.createElement("button");b.className="tbcu"+(tool==a[0]?" on":"");b.setAttribute("aria-label",a[1]);b.title=a[1];b.innerHTML=sv.outerHTML;
+      b.onclick=()=>{if(tool==a[0]){setTimeout(dockSync,0);return}try{src.click()}catch(x){}setTimeout(dockSync,0)};dock.append(b)})}
   function dockSync(){
     if(!dock)return;
-    const d=Q("#doc"),show=col&&(CT.indexOf(tool)>=0||tool=="er"||tool=="laser")&&d&&!d.hidden&&!document.body.classList.contains("pres");
+    const d=Q("#doc"),show=col&&(CT.indexOf(tool)>=0||tool=="er"||tool=="laser"||NC.indexOf(tool)>=0)&&d&&!d.hidden&&!document.body.classList.contains("pres");
     if(!show){if(!dock.hidden){dock.hidden=true;dsig=""}return}
     if(tool=="laser"){   /* presentation tool: only the laser colours (no undo / redo / eraser / pen colours) */
       let lc="",lcs=[];try{lc=String(LZ.col).toLowerCase();lcs=LZCOLS.slice()}catch(e){}
-      if(!lcs.length){dock.hidden=true;return}
       const sg2="laser|"+POS.s+"|"+POS.y+"|"+lc;
       if(sg2===dsig&&!dock.hidden)return;dsig=sg2;dock.textContent="";
       lcs.forEach(c=>{const b=document.createElement("button");b.className="tbcd"+(c.toLowerCase()==lc?" on":"");b.style.background=c;b.setAttribute("aria-label","Laser colour");
         b.onclick=()=>{const r=Array.from(document.querySelectorAll(".lzd")).find(x=>(x.dataset.c||"").toLowerCase()==c.toLowerCase());if(r)try{r.click()}catch(e){}else try{LZ.col=c}catch(e){}setTimeout(dockSync,0)};dock.append(b)});
-      dockPos();dock.hidden=false;return}
+      dockTools();dock.hidden=false;dockPos();return}
     if(CT.indexOf(tool)>=0)LDT=tool;
-    const sws=Array.from(document.querySelectorAll("#sws .sw"));
-    if(!sws.length){dock.hidden=true;return}
+    const isNC=NC.indexOf(tool)>=0;
+    const sws=isNC?[]:Array.from(document.querySelectorAll("#sws .sw"));
+    if(!isNC&&!sws.length){dock.hidden=true;return}
     let ai=sws.findIndex(x=>x.classList.contains("on"));
     let pick=sws;
     const items=pick.map(x=>({el:x,bg:getComputedStyle(x).backgroundColor,on:x===sws[ai]}));
-    if(ai<0){let cc="";try{cc=Q("#cc").value}catch(e){}items.unshift({el:null,bg:cc||color,on:true})}   /* custom colour in use */
+    if(!isNC&&ai<0){let cc="";try{cc=Q("#cc").value}catch(e){}items.unshift({el:null,bg:cc||color,on:true})}   /* custom colour in use */
     let hn=0,rn=0;try{hn=hist.length;rn=redo.length}catch(e){}
     const sg=tool+"|"+POS.s+"|"+POS.y+"|"+(hn?1:0)+(rn?1:0)+"|"+items.map(x=>x.bg+(x.on?"*":"")).join(",");
     if(sg===dsig&&!dock.hidden)return;dsig=sg;
@@ -4160,7 +4185,7 @@ function bkRetry(msg){try{
      const e=document.createElement("button"),isE=tool=="er";e.className="tbcu"+(isE?" on":"");e.setAttribute("aria-label","Eraser");
      e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 15l9-9.5 7 7-6.2 6.5H7z"/><path d="M9 9.5l7 7M13 19h7.5"/></svg>';
      e.onclick=()=>{const b=toolBtn(isE?LDT:"er");if(b)try{b.click()}catch(x){}setTimeout(dockSync,0)};dock.append(e)}
-    dockPos();dock.hidden=false}
+    dockTools();dock.hidden=false;dockPos()}
   setInterval(()=>{if(col||!dock.hidden)dockSync()},300);
   document.addEventListener("click",e=>{if(col)setTimeout(dockSync,0)},true);
 })();
