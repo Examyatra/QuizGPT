@@ -2,7 +2,7 @@
  * VERSION must always equal APP_VERSION in index.html (run: python3 check_version.py).
  * Changing this file (the VERSION line) is what makes browsers install an update.
  */
-const VERSION = '1.13.81';
+const VERSION = '1.13.82';
 
 const SHELL_CACHE = 'quizgpt-shell-v' + VERSION;   // app files: replaced on every version
 const LIB_CACHE = 'quizgpt-libs-v1';               // CDN libraries + fonts: kept across versions
@@ -26,10 +26,17 @@ const LIB_HOSTS = ['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstati
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(SHELL_CACHE);
-    // index.html is required; icons are best-effort
-    await cache.addAll([new Request('./index.html', { cache: 'reload' }), new Request('./', { cache: 'reload' })]);
+    // v1.13.82: the app page and this worker are ONE pair. The page is fetched now and must say the same version as this file
+    // (APP_VERSION in index.html == VERSION here). If a deploy is half-done the install fails and the browser retries later,
+    // so a page of one version is never served by a worker of another version.
+    const res = await fetch(new Request('./index.html', { cache: 'reload' }));
+    if (!res || !res.ok) throw new Error('app page not available');
+    const html = await res.clone().text(), m = /const APP_VERSION = '([^']+)'/.exec(html);
+    if (m && m[1] !== VERSION) throw new Error('version mismatch: page ' + m[1] + ' / worker ' + VERSION);
+    await cache.put('./index.html', res.clone());
+    await cache.put('./', res.clone());
     await Promise.all(SHELL_FILES.slice(2).map(u => cache.add(new Request(u, { cache: 'reload' })).catch(() => {})));
-    // No skipWaiting here: the page switches silently when the student is on the home screen (see SKIP_WAITING below).
+    // No skipWaiting here: the page applies the update only while the student is idle on the home screen (see SKIP_WAITING below).
   })());
 });
 
@@ -53,20 +60,23 @@ self.addEventListener('fetch', event => {
   let url; try { url = new URL(req.url); } catch (e) { return; }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  // 1) page navigations: network first (so updates arrive), cached app shell when offline / slow
+  // 1) page navigations
+  const scopePath = new URL('./', self.registration.scope).pathname;
+  const isAppPage = url.origin === self.location.origin && (url.pathname === scopePath || url.pathname === scopePath + 'index.html');
   if (req.mode === 'navigate' && url.origin === self.location.origin) {
     event.respondWith((async () => {
       const cache = await caches.open(SHELL_CACHE);
+      if (isAppPage) {
+        // v1.13.82: the app page comes from THIS worker's own cache, so page and worker always have the same version and a new
+        // version only appears when the new worker takes over (which the page allows only on the idle home screen). Nothing here
+        // ever replaces the cached page with a newer one behind the worker's back.
+        const hit = (await cache.match('./index.html', { ignoreSearch: true })) || (await cache.match('./', { ignoreSearch: true }));
+        if (hit) return hit;
+        try { const net = await fetch(req); if (net && net.ok) return net; } catch (e) {}
+        return Response.error();
+      }
       try {
-        const live = fetch(req);
-        // v1.13.74: wait 2.5 s (was 4 s) on a slow phone connection; a late answer is still saved for the next open
-        // v1.13.78: only the app's own page is saved as the app copy (another page in this folder must never overwrite it)
-        const scopePath = new URL('./', self.registration.scope).pathname, isApp = url.pathname === scopePath || url.pathname === scopePath + 'index.html';
-        live.then(r => { if (isApp && r && r.ok) cache.put('./index.html', r.clone()).catch(() => {}); }).catch(() => {});
-        const net = await Promise.race([
-          live.then(r => r.clone()),
-          new Promise((_, rej) => setTimeout(() => rej(new Error('slow')), 2500))
-        ]);
+        const net = await Promise.race([fetch(req), new Promise((_, rej) => setTimeout(() => rej(new Error('slow')), 4000))]);
         if (net && net.ok) return net;
         throw new Error('bad');
       } catch (e) {
@@ -78,6 +88,7 @@ self.addEventListener('fetch', event => {
 
   // 2) same-origin static files: cached copy first, refreshed in the background
   if (url.origin === self.location.origin) {
+    if (isAppPage) return;   // not ours: only a navigation gets the paired app page
     event.respondWith((async () => {
       const cache = await caches.open(SHELL_CACHE);
       const hit = await cache.match(req, { ignoreSearch: true });
