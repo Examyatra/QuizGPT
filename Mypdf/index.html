@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vpdf"><meta name="theme-color" content="#1a1a2e">
 <script>try{var _t=localStorage.getItem("pa_theme");if(_t&&_t!="auto")document.documentElement.dataset.theme=_t}catch(e){}</script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" type="image/png" href="icon-192.png">
-<meta name="app-version" content="1.5.28">
+<meta name="app-version" content="1.5.29">
 <title>Vpdf</title>
 <style>
 /* ===== CSS TOKENS ===== */
@@ -2440,11 +2440,10 @@ document.body.insertAdjacentHTML("beforeend",`<canvas id="lzc"></canvas><button 
   <div style="display:flex;gap:8px"><button class="pb" data-txl="hing" style="flex:1;padding:12px 6px;font-size:15px">Hinglish</button><button class="pb" data-txl="hi" style="flex:1;padding:12px 6px;font-size:15px">हिंदी</button><button class="pb" data-txl="en" style="flex:1;padding:12px 6px;font-size:15px">English</button></div>
   </div>
 <div id="lz-panel" class="fpanel" hidden style="min-width:270px"><div class="fpanel-title">Presentation Tool</div>
-<div class="fpanel-section-label">Pointer Style</div><div id="lz-cols" style="display:flex;gap:12px;margin:8px 0 6px"></div>
 <div id="lz-mode" style="display:flex;gap:8px;margin-top:6px"><button class="pb on" data-lzm="line" style="flex:1;padding:12px 8px;font-size:15px">／ Line</button><button class="pb" data-lzm="point" style="flex:1;padding:12px 8px;font-size:15px">● Point only</button></div>
 </div>`);
-LZCOLS.forEach(c=>{const b=document.createElement("button");b.className="lzd"+(c==LZ.col?" on":"");b.style.background=c;b.dataset.c=c;
-  b.onclick=()=>{LZ.col=c;$$(".lzd").forEach(x=>x.classList.toggle("on",x===b))};$("#lz-cols").append(b)});
+/* v1.5.29 — the laser has NO colours of its own: it always uses the current pen colour (LZ.col is a read-only view of `color`) */
+Object.defineProperty(LZ,"col",{get(){return /^#[0-9a-f]{6}$/i.test(color)?color:"#ff2d55"},set(v){},configurable:true});
 $$("[data-lzm]").forEach(b=>b.onclick=()=>{LZ.draw=b.dataset.lzm=="line";$$("[data-lzm]").forEach(x=>x.classList.toggle("on",x===b));LZ.strokes=[];LZ.cur=null;lzGo()});
 const lzOn=e=>tool=="laser"&&e.target&&e.target.closest&&e.target.closest("#doc");
 const lzPt=e=>({x:e.clientX,y:e.clientY,t:performance.now()});
@@ -3296,7 +3295,7 @@ if("launchQueue"in window)launchQueue.setConsumer(async p=>{if(p.files&&p.files[
 
 
 /* ===== VERSION + SAFE STORAGE ===== */
-const APP_VERSION="1.5.28",SCHEMA=2;  /* change APP_VERSION together with APP_VERSION in sw.js; bump SCHEMA only when the data format changes */
+const APP_VERSION="1.5.29",SCHEMA=2;  /* change APP_VERSION together with APP_VERSION in sw.js; bump SCHEMA only when the data format changes */
 let curFp="",curPfp="",SWV="",updating=false;
 const sid=id=>{let h=5381;for(const c of String(id))h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36).slice(0,6)};
 async function fpOf(f){try{const b=await new Blob([String(f.size),f.slice(0,262144),f.size>524288?f.slice(f.size-262144):new Blob()]).arrayBuffer();
@@ -4140,33 +4139,29 @@ function bkRetry(msg){try{
     try{if(AH&&!col&&fb&&Date.now()-fb<8000&&okTool()&&!dn)sched(320)}catch(x){}return r}}}catch(e){}
 
   /* v1.5.13 — colour dock: while the bar is collapsed (and the tool uses colours) a round colour column sits on the side OPPOSITE the menu button */
-  const CT=["pen","hl","line","arrow","rect","oval"],NC=["lasso","spk","sel"];let dsig="",LDT="pen";
-  const toolBtn=t=>Q('#tstrip [data-t="'+t+'"]')||Q('[data-t="'+t+'"]');
+  const CT=["pen","hl","line","arrow","rect","oval"],NC=["lasso","spk","sel","laser"];let dsig="",LDT="pen";
+  const toolBtn=t=>t=="shpb"?Q("#shpb"):(Q('#tstrip [data-t="'+t+'"]')||Q('[data-t="'+t+'"]'));
   function dockPos(){if(!dock)return;
-    const h=dock.hidden?0:dock.offsetHeight,top=h?Math.max(4,Math.min(POS.y,innerHeight-h-8)):POS.y;   /* v1.5.28: the dock always fits on screen, wherever the ☰ button was put */
+    const h=dock.hidden?0:dock.offsetHeight,top=h?Math.max(4,Math.min(POS.y,innerHeight-h-8)):POS.y;   /* v1.5.29: the dock always fits on screen, wherever the ☰ button was put */
     dock.style.top=POS.x!=null?top+"px":"calc("+top+"px + env(safe-area-inset-top,0px))";
     if(POS.s=="r"){dock.style.right="auto";dock.style.left="10px"}else{dock.style.left="auto";dock.style.right="10px"}}
   /* v1.5.26 — tool buttons under the dock: Pen · Highlighter · Laser · Lasso · Select · Mic (same 19 px round style as Undo / Redo / Eraser) */
-  const DT=[["pen","Pen","pen"],["hl","Highlighter","hl"],["laser","Laser","laser"],["lasso","Lasso","lasso"],["sel","Select","sel"],["spk","Mic (speak to type)","spk"]];
+  const DT=[["pen","Pen","pen"],["shape","Shapes (tap again = next shape)","shpb"],["hl","Highlighter","hl"],["laser","Laser","laser"],["lasso","Lasso","lasso"],["spk","Mic (speak to type)","spk"]];
   function dockTools(){
     const sp=document.createElement("div");sp.className="tbcs";dock.append(sp);
-    DT.forEach(a=>{const src=a[0]=="sel"?Q("#imb"):toolBtn(a[0]);if(!src)return;const sv=src.querySelector("svg");if(!sv)return;
-      const b=document.createElement("button");b.className="tbcu"+(tool==a[0]?" on":"");b.setAttribute("aria-label",a[1]);b.title=a[1];b.innerHTML=sv.outerHTML;
-      b.onclick=()=>{if(tool==a[0]){setTimeout(dockSync,0);return}try{src.click()}catch(x){}setTimeout(dockSync,0)};dock.append(b)})}
+    DT.forEach(a=>{const src=toolBtn(a[0]=="shape"?"shpb":a[0])||Q("#"+a[2]);if(!src)return;const sv=src.querySelector("svg");if(!sv)return;
+      const isSh=a[0]=="shape",SHL=["line","arrow","rect","oval"],act=isSh?SHL.indexOf(tool)>=0:tool==a[0];
+      const b=document.createElement("button");b.className="tbcu"+(act?" on":"");b.setAttribute("aria-label",a[1]);b.title=a[1];b.innerHTML=sv.outerHTML;
+      b.onclick=()=>{
+        if(isSh&&act){const n=SHL[(SHL.indexOf(tool)+1)%SHL.length],nb=Q('#shp-panel [data-t="'+n+'"]');if(nb)try{nb.click()}catch(x){}setTimeout(dockSync,0);return}   /* already on a shape: tap = next shape */
+        if(act){setTimeout(dockSync,0);return}try{src.click()}catch(x){}setTimeout(dockSync,0)};dock.append(b)})}
   function dockSync(){
     if(!dock)return;
     const d=Q("#doc"),show=col&&(CT.indexOf(tool)>=0||tool=="er"||tool=="laser"||NC.indexOf(tool)>=0)&&d&&!d.hidden&&!document.body.classList.contains("pres");
     if(!show){if(!dock.hidden){dock.hidden=true;dsig=""}return}
-    if(tool=="laser"){   /* presentation tool: only the laser colours (no undo / redo / eraser / pen colours) */
-      let lc="",lcs=[];try{lc=String(LZ.col).toLowerCase();lcs=LZCOLS.slice()}catch(e){}
-      const sg2="laser|"+POS.s+"|"+POS.y+"|"+lc;
-      if(sg2===dsig&&!dock.hidden)return;dsig=sg2;dock.textContent="";
-      lcs.forEach(c=>{const b=document.createElement("button");b.className="tbcd"+(c.toLowerCase()==lc?" on":"");b.style.background=c;b.setAttribute("aria-label","Laser colour");
-        b.onclick=()=>{const r=Array.from(document.querySelectorAll(".lzd")).find(x=>(x.dataset.c||"").toLowerCase()==c.toLowerCase());if(r)try{r.click()}catch(e){}else try{LZ.col=c}catch(e){}setTimeout(dockSync,0)};dock.append(b)});
-      dockTools();dock.hidden=false;dockPos();return}
     if(CT.indexOf(tool)>=0)LDT=tool;
-    const isNC=NC.indexOf(tool)>=0;
-    const sws=isNC?[]:Array.from(document.querySelectorAll("#sws .sw"));
+    const isNC=false;   /* v1.5.29: Laser / Lasso / Mic show the same pen colours */
+    const sws=Array.from(document.querySelectorAll("#sws .sw"));
     if(!isNC&&!sws.length){dock.hidden=true;return}
     let ai=sws.findIndex(x=>x.classList.contains("on"));
     let pick=sws;
