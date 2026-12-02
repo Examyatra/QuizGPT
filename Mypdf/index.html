@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vpdf"><meta name="theme-color" content="#1a1a2e">
 <script>try{var _t=localStorage.getItem("pa_theme");if(_t&&_t!="auto")document.documentElement.dataset.theme=_t}catch(e){}</script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" type="image/png" href="icon-192.png">
-<meta name="app-version" content="1.5.29">
+<meta name="app-version" content="1.5.31">
 <title>Vpdf</title>
 <style>
 /* ===== CSS TOKENS ===== */
@@ -285,6 +285,10 @@ body.nobar #showbar{display:block}body.pres #showbar{display:none!important}
    zoomed-in pages overflow to the right only, so you can pan freely from the far left to the far right. */
 .pg{scroll-margin-top:64px;margin-left:auto;margin-right:auto;position:relative;background:#fff;box-shadow:0 2px 16px rgba(0,0,0,0.15);flex:none;border-radius:3px;overflow:hidden}
 .pg canvas{position:absolute;inset:0;width:100%;height:100%}
+/* v1.5.30 — inline text editing (Mic tool): blinking caret on the page + hidden keyboard input */
+.ie-caret{position:absolute;width:2px;margin-left:-1px;background:#2563eb;border-radius:1px;pointer-events:none;z-index:4;animation:ieb 1.06s steps(1) infinite}
+@keyframes ieb{0%,55%{opacity:1}56%,100%{opacity:0}}
+#ie-ta{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;border:0;padding:0;margin:0;font-size:16px;resize:none;overflow:hidden;z-index:-1;pointer-events:none;background:transparent;color:transparent;caret-color:transparent}
 .pg textarea{position:absolute;z-index:3;min-width:120px;min-height:2em;border:1px dashed var(--ac);background:#fff9;color:#000;font-family:inherit;resize:both}
 #empty{margin:8vh 8px;text-align:center;line-height:1.9;opacity:.7;font-size:15px}
 :root.dkp .pg{background:#141414;box-shadow:0 0 0 1px #2a2a2a}
@@ -809,6 +813,13 @@ body.pres #tbcol{display:none!important}
       <span class="slider-val" id="ps-motionsmooth-val">2</span>
     </div>
   </div>
+  <div class="setting-row">
+    <div class="setting-label">Pen Stabilizer <span class="setting-hint" title="Removes the tiny hand / digitizer shake of a stylus. It is strong when you write slowly (clean small letters) and almost off when you move fast (no lag). 0 = off, 2 = natural, higher = steadier">?</span></div>
+    <div class="slider-row">
+      <input type="range" id="ps-stab" min="0" max="8" step="1" value="2">
+      <span class="slider-val" id="ps-stab-val">2</span>
+    </div>
+  </div>
   <button class="reset-link" id="ps-reset">Reset Settings</button>
 </div>
 
@@ -1030,6 +1041,8 @@ const st=t=>{$("#st").textContent=t;const h=$("#hst");if(h)h.textContent=t;const
 /* ===== TEXT + IMAGE EDITING ===== */
 let selT=null,CROP=null,TEDIT=null,IMS=null;   /* IMS = the image that is open for editing {i,o} */
 const MC=document.createElement("canvas").getContext("2d");
+/* v1.5.31 — low-latency ink canvas (Chrome / Android / ChromeOS: the browser draws the ink without waiting for the page compositor). Kill-switch: localStorage pa_lowlat = "0" */
+const LOWLAT=(()=>{try{return localStorage.getItem("pa_lowlat")!=="0"}catch(e){return true}})();
 const TXK={m:"pa_txmode",b:"pa_txbold",a:"pa_txalign",s:"pa_txsize"},lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let TXS=(()=>{const v=+lsGet(TXK.s);return v>=6&&v<=120?v:18})(),TXM="type",TXL=["hing","hi","en"].includes(lsGet("pa_txlang"))?lsGet("pa_txlang"):"hing",TXB=lsGet(TXK.b)=="1",TXA=["l","c","r"].includes(lsGet(TXK.a))?lsGet(TXK.a):"l";
 const tFont=o=>`${o.b?"700 ":""}${o.s}px system-ui,"Noto Sans Devanagari",sans-serif`;
@@ -1053,11 +1066,45 @@ function setLines(o,tg){const P=String(o.v).split("\n").length;delete o.bw;if(tg
 document.body.insertAdjacentHTML("beforeend",`<div id="cbar" hidden><button class="pb on" id="cb-ok">✓ Done</button><button class="pb" id="cb-rs">↺ Reset</button><button class="pb" id="cb-x">✕ Cancel</button></div>`);
 function selTSet(o,i){const old=selT?selT.i:-1;selT=o?{o,i}:null;if(old>=0&&old!=i)draw(old);if(i>=0)draw(i)}
 /* v1.5.26 — Mic tool: after a move / resize the handles disappear by themselves 2.5 s after the last touch (touch the text again = they come back) */
-let hsT=0;function hideSoon(){clearTimeout(hsT);if(tool!="spk")return;hsT=setTimeout(()=>{const sp=document.getElementById("spk");if(tool=="spk"&&selT&&!(sp&&!sp.hidden))selTSet(null,selT.i)},2500)}
+let hsT=0;function hideSoon(){clearTimeout(hsT);if(tool!="spk"||IE)return;hsT=setTimeout(()=>{const sp=document.getElementById("spk");if(IE)return;if(tool=="spk"&&selT&&!(sp&&!sp.hidden))selTSet(null,selT.i)},2500)}
+/* ===== v1.5.30 — Mic tool: tap a saved text = edit it IN PLACE (like GoodNotes): the big sheet does NOT open again.
+   The text gets its handles (✥ move · ↘ size · ↕ lines) and a blinking caret; tap inside the text = caret moves there; type / backspace / voice-keyboard work at the caret.
+   A hidden textarea (#ie-ta) only receives the keyboard; the text itself stays the normal canvas text (o.v). Tap empty space = finished (saved already). ===== */
+let IE=null;   /* {o,i,pos,sn} */
+function tIdx(o){const L=tLines(o),v=String(o.v);let p=0;return L.map(l=>{const s=p;p+=l.length;if(v[p]==="\n"||v[p]===" ")p++;return{s,e:s+l.length,t:l}})}
+function ieAx(o,B,l){const c=MC,pw=B.w-(o.bg?4:0),w=c.measureText(l).width;return(o.bg?2:0)+Math.max(0,o.al=="c"?(pw-w)/2:o.al=="r"?pw-w:0)}
+function ieGeo(o,pos){const c=MC;c.font=tFont(o);const B=tBox(o),Ls=tIdx(o);let j=Ls.length-1;for(let k=0;k<Ls.length;k++){if(pos<=Ls[k].e){j=k;break}}
+  const l=Ls[j],off=Math.max(0,Math.min(pos-l.s,l.t.length));return{x:o.x+ieAx(o,B,l.t)+c.measureText(l.t.slice(0,off)).width,y:o.y+j*o.s*1.25,h:o.s*1.25}}
+function ieHit(o,qx,qy){const c=MC;c.font=tFont(o);const B=tBox(o),Ls=tIdx(o),j=Math.max(0,Math.min(Ls.length-1,Math.floor((qy-o.y)/(o.s*1.25)))),l=Ls[j],rel=qx-(o.x+ieAx(o,B,l.t));
+  let best=0,bd=1e9;for(let k=0;k<=l.t.length;k++){const d=Math.abs(c.measureText(l.t.slice(0,k)).width-rel);if(d<bd){bd=d;best=k}}return l.s+best}
+function ieCaretOff(){document.querySelectorAll(".ie-caret").forEach(n=>n.remove())}
+function ieCaret(){ieCaretOff();if(!IE)return;if((anns[IE.i]||[]).indexOf(IE.o)<0){ieEnd(true);return}
+  const p=document.querySelector('.pg[data-i="'+IE.i+'"]');if(!p)return;const g=ieGeo(IE.o,IE.pos),d=document.createElement("div");d.className="ie-caret";
+  d.style.left=(g.x*zoom)+"px";d.style.top=(g.y*zoom+g.h*zoom*.06)+"px";d.style.height=(g.h*zoom*.86)+"px";p.append(d)}
+function ieTA(){let t=document.getElementById("ie-ta");if(t)return t;
+  t=document.createElement("textarea");t.id="ie-ta";t.autocomplete="off";t.spellcheck=false;t.setAttribute("autocapitalize","sentences");t.setAttribute("aria-label","Edit text");document.body.append(t);
+  const sync=()=>{if(!IE||document.activeElement!==t)return;const q=t.selectionStart;if(q!=null&&q!==IE.pos){IE.pos=q;ieCaret()}};
+  t.addEventListener("input",ieInput);t.addEventListener("keyup",sync);document.addEventListener("selectionchange",sync);
+  t.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();ieEnd()}});
+  t.addEventListener("blur",()=>{setTimeout(()=>{if(IE&&document.activeElement!==t)ieEnd()},250)});   /* keyboard closed / focus went elsewhere = finished */
+  return t}
+function ieFocus(){if(!IE)return;const t=ieTA();if(document.activeElement!==t){try{t.focus({preventScroll:true})}catch(e){t.focus()}}try{t.setSelectionRange(IE.pos,IE.pos)}catch(e){}}
+function ieInput(){if(!IE)return;const t=ieTA(),o=IE.o,i=IE.i;if(!IE.sn){snap(i);IE.sn=1}
+  o.v=t.value;IE.pos=t.selectionStart==null?o.v.length:t.selectionStart;
+  if(!o.bw){const pw=(sizes[i]||sizes[0]).w,av=Math.max(80,Math.min(pw-o.x-10,420));if(tBox(o).nw>av)o.bw=av}   /* same rule as the first save: wrap only when it would run off the page */
+  draw(i);change()}
+function ieStart(o,i,q){
+  if(IE&&IE.o===o){if(q)IE.pos=ieHit(o,q[0],q[1]);const t=ieTA();ieFocus();try{t.setSelectionRange(IE.pos,IE.pos)}catch(e){}ieCaret();return}
+  if(IE)ieEnd(true);clearTimeout(hsT);selTSet(o,i);
+  IE={o,i,pos:q?ieHit(o,q[0],q[1]):String(o.v).length,sn:0};
+  const t=ieTA();t.value=String(o.v);ieFocus();ieCaret();draw(i);st("✏️ Type at the cursor · tap in the text = move cursor · ✥ move · ↘ size · ↕ lines")}
+function ieEnd(quiet){if(!IE)return;const{o,i}=IE;IE=null;ieCaretOff();const t=document.getElementById("ie-ta");if(t){try{t.blur()}catch(e){}t.value=""}
+  if(String(o.v).trim()===""){if(!(anns[i]||[]).includes(o))return;snap(i);anns[i]=(anns[i]||[]).filter(x=>x!==o);if(selT&&selT.o===o)selT=null;change();draw(i);return}   /* everything deleted = the text is removed (Undo brings it back) */
+  if(!quiet){draw(i);hideSoon()}}
 function showTbar(){/* tbar removed — tap annotation to edit via textSheet */}
 function tChange(fn){if(!selT)return;snap(selT.i);fn(selT.o);draw(selT.i);change()}
 
-function openEdit(){if(!selT)return;textSheet(selT.i,null,!!selT.o.bg,selT.o,tool=="spk")}
+function openEdit(){if(!selT)return;if(IE)ieEnd(true);textSheet(selT.i,null,!!selT.o.bg,selT.o,tool=="spk")}
 /* image crop */
 const CMIN=24;
 function startCrop(i,o){const cr=o.cr||[0,0,0,0],FW=o.w/(1-cr[0]-cr[2]),FH=o.h/(1-cr[1]-cr[3]);
@@ -1108,7 +1155,7 @@ function drawCropUI(c,i,k){if(!CROP||CROP.i!=i)return;const C=CROP,m=IM[C.o.id],
   const rw=R.x1-R.x0,rh=R.y1-R.y0;c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=1/zoom;c.beginPath();for(let n=1;n<3;n++){c.moveTo(R.x0+rw*n/3,R.y0);c.lineTo(R.x0+rw*n/3,R.y1);c.moveTo(R.x0,R.y0+rh*n/3);c.lineTo(R.x1,R.y0+rh*n/3)}c.stroke();
   c.strokeStyle="#2563eb";c.lineWidth=2/zoom;c.strokeRect(R.x0,R.y0,rw,rh);
   cropHandles().forEach(([n,x,y])=>{c.fillStyle="#fff";c.strokeStyle="#2563eb";c.lineWidth=2/zoom;c.beginPath();c.arc(x,y,h,0,7);c.fill();c.stroke()});c.restore()}
-function drawTextSel(c,i,k){if(!selT||selT.i!=i||TEDIT)return;const o=selT.o,B=tBox(o),h=10/zoom,sw_=(sizes[i]||sizes[0]).w,wx=Math.min(o.x+B.w+12/zoom,sw_-8/zoom);
+function drawTextSel(c,i,k){if(!selT||selT.i!=i||TEDIT)return;if(IE&&IE.o===selT.o)ieCaret();const o=selT.o,B=tBox(o),h=10/zoom,sw_=(sizes[i]||sizes[0]).w,wx=Math.min(o.x+B.w+12/zoom,sw_-8/zoom);
   c.save();c.scale(k,k);c.setLineDash([5/zoom,4/zoom]);c.strokeStyle="#2563eb";c.lineWidth=1.5/zoom;c.strokeRect(o.x-2/zoom,o.y-2/zoom,B.w+4/zoom,B.h+4/zoom);c.setLineDash([]);
   /* Direct-manipulation handles: bottom-right scales text; right-middle changes wrapping width. */
   c.fillStyle="#2563eb";c.beginPath();c.arc(o.x+B.w,o.y+B.h,h,0,Math.PI*2);c.fill();c.strokeStyle="#fff";c.lineWidth=1.5/zoom;c.beginPath();c.moveTo(o.x+B.w-h*.45,o.y+B.h+h*.45);c.lineTo(o.x+B.w+h*.45,o.y+B.h-h*.45);c.moveTo(o.x+B.w-h*.1,o.y+B.h-h*.45);c.lineTo(o.x+B.w+h*.45,o.y+B.h-h*.45);c.lineTo(o.x+B.w+h*.45,o.y+B.h+h*.1);c.stroke();
@@ -1191,7 +1238,7 @@ $("#hl-slider").oninput=e=>{HW=+e.target.value;$("#hl-slider-val").textContent=H
 
 /* Pressure/smoothing settings — v1.4.71 standard defaults: pressure 3, min width 60 %, width smoothing 75 %, motion smoothing 2 (applied once; slider changes made afterwards are kept) */
 try{if(localStorage.getItem("pa_pen_std")!=="2"){["pressure","minw","widthsmooth","motionsmooth"].forEach(k=>localStorage.removeItem("pa_pen_"+k));localStorage.setItem("pa_pen_std","2")}}catch(e){}
-["pressure","minw","widthsmooth","motionsmooth"].forEach(k=>{
+["pressure","minw","widthsmooth","motionsmooth","stab"].forEach(k=>{
   const el=document.getElementById("ps-"+k),val=document.getElementById("ps-"+k+"-val");
   if(!el)return;
   el.oninput=()=>{
@@ -1201,7 +1248,7 @@ try{if(localStorage.getItem("pa_pen_std")!=="2"){["pressure","minw","widthsmooth
   try{const sv=localStorage.getItem("pa_pen_"+k);if(sv){el.value=sv;val.textContent=sv+(k==="minw"||k==="widthsmooth"?"%":"")}}catch(e){}
 });
 document.getElementById("ps-reset").onclick=()=>{
-  [["ps-pressure","3"],["ps-minw","60"],["ps-widthsmooth","75"],["ps-motionsmooth","2"]].forEach(([id,v])=>{
+  [["ps-pressure","3"],["ps-minw","60"],["ps-widthsmooth","75"],["ps-motionsmooth","2"],["ps-stab","2"]].forEach(([id,v])=>{
     const el=document.getElementById(id);if(!el)return;el.value=v;try{localStorage.removeItem("pa_pen_"+id.slice(3))}catch(e){}
     const lbl=document.getElementById(id+"-val");if(lbl)lbl.textContent=v+(/minw|widthsmooth/.test(id)?"%":"");
   });
@@ -1289,7 +1336,7 @@ $$("[data-t]").forEach(b=>b.onclick=function(ev){
   const wasOn=tool===t&&!this.classList.contains("panel-just-closed");
   if(tool!==t)previousTool=tool;tool=t;
   $$("[data-t]").forEach(x=>x.classList.toggle("on",x===this));
-  if(t!="lasso"&&selObjs.length)clearSel();try{lbar()}catch(x){}if(CROP)cropCancel();if(t!="sel"&&IMS){const j=IMS.i;IMS=null;draw(j)}if(selT&&t!="text"&&t!="note"&&t!="sel"&&t!="spk")selTSet(null,selT.i);$$(".pg").forEach(p=>draw(+p.dataset.i));
+  if(t!="lasso"&&selObjs.length)clearSel();try{lbar()}catch(x){}if(CROP)cropCancel();if(IE)ieEnd(true);if(t!="sel"&&IMS){const j=IMS.i;IMS=null;draw(j)}if(selT&&t!="text"&&t!="note"&&t!="sel"&&t!="spk")selTSet(null,selT.i);$$(".pg").forEach(p=>draw(+p.dataset.i));
   // Panel logic: every tool that has settings opens its own popover under the tool; tap again to close
   const pid=TOOL_PANEL[t];
   if(pid){if(this.classList.contains("hasset")&&!corner){if(panelOpen)closeAllPanels();try{if(!localStorage.getItem("pa_hint_set")){localStorage.setItem("pa_hint_set","1");st("◥ Tap the small corner of a tool to open its settings")}}catch(e){}}
@@ -1667,7 +1714,7 @@ async function draw1(i){
   const ink=document.createElement("canvas");
   /* v1.4.99: the ink layer has its own (higher) pixel budget. Zoomed in, the page was capped at 5 Mpx and the handwriting was stretched (soft edges); now the ink stays sharp up to 7.5 Mpx (same size as the page whenever the page is not capped) */
   {const ki=Math.max(k,Math.min(zoom*DPR,Math.sqrt(INKPX/(v1.width*v1.height))));ink.width=Math.max(1,Math.round(v1.width*ki));ink.height=Math.max(1,Math.round(v1.height*ki));
-    try{if(!ink.getContext("2d")){ink.width=c.width;ink.height=c.height}}catch(e){ink.width=c.width;ink.height=c.height}}   /* out of canvas memory: fall back to the page size */
+    try{if(!(LOWLAT?(ink.getContext("2d",{desynchronized:true})||ink.getContext("2d")):ink.getContext("2d"))){ink.width=c.width;ink.height=c.height}}catch(e){ink.width=c.width;ink.height=c.height}}   /* out of canvas memory: fall back to the page size */
   ink.style.touchAction=penOnly?"pan-x pan-y":"none";bind(ink,p,i);
 
   {const t0=Date.now();while(PEN_DOWN&&PEN_DOWN.i===i&&Date.now()-PEN_DOWN.t<6000&&Date.now()-t0<6000)await new Promise(r=>setTimeout(r,60))}   /* v1.5.05: a finished render must not replace the page while the Pencil is writing on it (it cut the stroke short) */
@@ -1786,7 +1833,7 @@ function snap(i){hist.push([i,JSON.stringify(anns[i]||[])]);if(hist.length>40)hi
   {const cap=LOW?1.2e7:4e7;let t=0;for(let k=hist.length-1;k>0;k--){const e=hist[k][1];t+=typeof e=="string"?e.length:0;if(t>cap){hist.splice(0,k);break}}}   /* v1.5.10: dense pages = big snapshots; keep the newest ones within a memory budget (the newest is always kept) */
   redo=[]}
 function bind(ink,p,i){
-  let cur=null,down=false,mv=null,mt=null,pid=-1,dT=0,R=null,rq=0,lastRaw=null,lastMul=null,drawnTo=0,pT=null,pX=0,pY=0,pSp=0,pred=[];
+  let cur=null,down=false,mv=null,mt=null,pid=-1,dT=0,R=null,rq=0,lastRaw=null,lastMul=null,drawnTo=0,pT=null,pX=0,pY=0,pSp=0,pred=[],fE=null;
   /* v1.4.85 — glitch guard. Safari / iPadOS sometimes delivers a stray sample inside getCoalescedEvents() (position 0,0, a different pointer, or a
      point thousands of px away). Joined to the stroke it became a long straight line across the writing. A sample is now accepted only if it is a real
      finite position of THIS pointer and not physically impossible (>150 px jump faster than 9 px/ms). */
@@ -1804,6 +1851,15 @@ function bind(ink,p,i){
     const t=x.timeStamp>0?x.timeStamp:performance.now();
     if(gX!=null){const d=Math.hypot(cx-gX,cy-gY),dt=Math.max(1,t-gT);if(d>150&&d/dt>9)return false}
     gX=cx;gY=cy;gT=t;return true};
+  /* v1.5.31 — Pen Stabilizer = "One Euro" filter on the stylus position (the filter used by pro ink engines): slow hand = strong smoothing (kills digitizer / hand shake, clean small letters),
+     fast hand = almost none (no lag, no cut corners). Works on screen pixels and real sample time, so it feels the same at any zoom. Slider 0 = off. */
+  const stabP=()=>{const v=parseFloat((document.getElementById("ps-stab")||{}).value);return isNaN(v)?2:v};
+  const oneEuro=(x,S)=>{const cx=x.clientX,cy=x.clientY,t=x.timeStamp>0?x.timeStamp:performance.now();
+    if(!fE||!(t>fE.t)){fE={x:cx,y:cy,dx:0,dy:0,t};return[cx,cy]}
+    const dt=Math.max(.001,Math.min(.05,(t-fE.t)/1000)),al=f=>1/(1+1/(2*Math.PI*f)/dt),ad=al(1.2),
+      dx=(cx-fE.x)/dt,dy=(cy-fE.y)/dt,ex=fE.dx+ad*(dx-fE.dx),ey=fE.dy+ad*(dy-fE.dy),
+      fc=8/(1+S*.8)+.08*Math.hypot(ex,ey),a=al(fc),nx=fE.x+a*(cx-fE.x),ny=fE.y+a*(cy-fE.y);
+    fE={x:nx,y:ny,dx:ex,dy:ey,t};return[nx,ny]};
   const pmul=(x,P)=>{const pr=x.pressure>0?x.pressure:.5,pp=Math.max(0,Math.min(1,.5+(pr-.5)*(.4+P.s*1.6))),o=Math.min(.92,.35+P.w*.7);let mu=P.m+(1.6-P.m)*pp;
     /* v1.4.84: natural ink flow — a fast flick thins the line a little (max 14 %), a slow stroke stays full: like a real pen (not for Brush / Pencil, which have their own look) */
     {const tt=x.timeStamp;if(pT!=null&&tt>pT){const v=Math.hypot(x.clientX-pX,x.clientY-pY)/(tt-pT);pSp=pSp*.85+Math.min(v,4)*.15}pT=tt;pX=x.clientX;pY=x.clientY;
@@ -1825,12 +1881,12 @@ function bind(ink,p,i){
   ink.addEventListener("pointercancel",()=>{clearTimeout(lpT);ftap=null});
   ink.addEventListener("pointerup",e=>{clearTimeout(lpT);const f=ftap;ftap=null;if(!f||f.id!==e.pointerId||f.lp)return;
     if(Date.now()-f.t>450||Math.hypot(e.clientX-f.x,e.clientY-f.y)>10||othersFresh(e.pointerId)||pz)return;
-    const ae=document.activeElement;if(ae&&ae.tagName=="TEXTAREA")ae.blur();
+    const ae=document.activeElement;if(ae&&ae.tagName=="TEXTAREA"&&ae.id!=="ie-ta")ae.blur();
     const r=ink.getBoundingClientRect(),qx=(e.clientX-r.left)/zoom,qy=(e.clientY-r.top)/zoom,TL=anns[i]||[];let ft=null;
     for(let j=TL.length-1;j>=0;j--){const o=TL[j];if(o.t!="text")continue;const B=tBox(o),rr=8/zoom;if(qx>o.x-rr&&qx<o.x+B.w+rr&&qy>o.y-rr&&qy<o.y+B.h+rr){ft=o;break}}
     /* v1.4.115 — with "Pen only" ON a finger TAP now also works on images in the Image tool: tap an image = select it, tap its crop / delete buttons, tap empty space = finish (dragging the handles stays with the Pencil) */
     if(!ft&&tool=="sel"&&!CROP){const q=[qx,qy];if(IMS)imgDown(q,i);if(!IMS)imgPick(q,i);return}
-    if(ft){if(selT&&selT.o===ft||tool!="sel"){selTSet(ft,i);openEdit()}else selTSet(ft,i)}else{if(selT)selTSet(null,selT.i);if(tool=="text"||tool=="note")textBox(p,i,[qx,qy],tool=="note");else if(tool=="spk")speakBox(p,i,[qx,qy])}});
+    if(ft){if(tool=="spk"){ieStart(ft,i,[qx,qy])}else if(selT&&selT.o===ft||tool!="sel"){selTSet(ft,i);openEdit()}else selTSet(ft,i)}else{const wasIE=!!IE;if(IE)ieEnd(true);if(selT)selTSet(null,selT.i);if(wasIE&&tool=="spk")return;if(tool=="text"||tool=="note")textBox(p,i,[qx,qy],tool=="note");else if(tool=="spk")speakBox(p,i,[qx,qy])}});
   ink.onpointerdown=e=>{
     if(e.pointerType=="touch"&&down&&cur&&e.pointerId!==pid){if(cur.p.length<=8&&Date.now()-dT<300){down=false;cur=null;mv=null;draw(i)}return}   /* palm / extra finger landing while writing: keep the stroke */
     if(e.pointerType=="touch"&&othersFresh(e.pointerId)){down=false;cur=null;mv=null;draw(i);return}
@@ -1841,7 +1897,7 @@ function bind(ink,p,i){
     if(tool=="laser")return;
     if(tool=="sel"){const r=imgDown(q,i);if(r){if(typeof r=="object"){mv=r;down=true}return}}
     if(tool=="text"||tool=="note"||tool=="sel"||tool=="spk"){clearTimeout(hsT);
-      const ae=document.activeElement;if(ae&&ae.tagName=="TEXTAREA")ae.blur();
+      const ae=document.activeElement;if(ae&&ae.tagName=="TEXTAREA"&&ae.id!=="ie-ta")ae.blur();
       if(selT&&selT.i==i&&Math.hypot(q[0]-selT.o.x,q[1]-selT.o.y)<20/zoom){const o=selT.o;mt={o,k:"m",dx:q[0]-o.x,dy:q[1]-o.y,moved:true,was:false,sn:0};down=true;return}   /* top-left grip: drag = move the whole box */
       if(selT&&selT.i==i){const o=selT.o,B=tBox(o),sw_=(sizes[i]||sizes[0]).w,wx=Math.min(o.x+B.w+14/zoom,sw_-8/zoom),
         dS=Math.hypot(q[0]-(o.x+B.w),q[1]-(o.y+B.h)),dW=Math.hypot(q[0]-wx,q[1]-(o.y+B.h/2));
@@ -1849,7 +1905,7 @@ function bind(ink,p,i){
       const TL=anns[i]||[];let ft=null;
       for(let j=TL.length-1;j>=0;j--){const o=TL[j];if(o.t!="text")continue;const B=tBox(o),r=6/zoom;if(q[0]>o.x-r&&q[0]<o.x+B.w+r&&q[1]>o.y-r&&q[1]<o.y+B.h+r){ft=o;break}}
       if(ft){const was=!!(selT&&selT.o===ft);if(!was)selTSet(ft,i);mt={o:ft,k:"m",dx:q[0]-ft.x,dy:q[1]-ft.y,moved:false,was,sn:0,cx:e.clientX,cy:e.clientY};clearTimeout(lpT);lpT=setTimeout(()=>{if(mt&&mt.o===ft&&!mt.moved){mt.lp=1;LPM.show(mt.cx,mt.cy)}},500);down=true;return}
-      if(selT)selTSet(null,i);
+      {const wasIE=!!IE;if(IE)ieEnd(true);if(selT)selTSet(null,i);if(wasIE&&tool=="spk"){down=false;return}}   /* v1.5.30: first tap outside a text being edited only finishes it */
       if(tool=="spk"){speakBox(p,i,q);return}
       if(tool!="sel"){textBox(p,i,q,tool=="note");return}
     }
@@ -1860,7 +1916,7 @@ function bind(ink,p,i){
     const w=W;
     cur={t:tool,c:color,w:tool=="pen"?+w.toFixed(1):SW,p:["pen","hl"].includes(tool)?[q]:[q,q]};
     if(tool=="hl")cur.w=HW;if(tool=="hl"&&HO!=null)cur.a=HO;if(tool=="pen"&&PO!=null)cur.a=PO;lastMv=Date.now();if(tool=="pen"){cur.pt=penType;cur.w=+(cur.w*({fine:.6,brush:1.5,pencil:.8}[penType]||1)).toFixed(1)}
-    if(tool=="pen"&&e.pointerType=="pen"){lastMul=null;pT=null;pSp=0;pred=[];q.push(pmul(e,penPar()))}drawnTo=0;
+    if(tool=="pen"&&e.pointerType=="pen"){lastMul=null;pT=null;pSp=0;fE=null;pred=[];q.push(pmul(e,penPar()))}drawnTo=0;
     down=true;sn=null;hX=e.clientX;hY=e.clientY;armHold();
   };
   ink.onpointermove=e=>{if(down&&e.pointerId!==pid)return;lastInk=Date.now();
@@ -1890,7 +1946,8 @@ function bind(ink,p,i){
       if(!tail||Math.hypot((tail.clientX||0)-(e.clientX||0),(tail.clientY||0)-(e.clientY||0))>.01)LS.push(e);
       const PP=cur.p[0].length>2?penPar():null;
       const MS=Math.max(.08,.3/zoom),MSM_A=1/(1+((+((document.getElementById("ps-motionsmooth")||{}).value))||2)*.3);   /* v1.5.05: slider read once per event, not once per sample */   /* v1.4.84: ignore sub-pixel jitter (about 0.3 screen px) -> fewer points, calmer line, faster live drawing */
-      for(const x of LS){if(!sampleOk(x))continue;const q2=pt(x),l=cur.p[cur.p.length-1];lastRaw=PP?[q2[0],q2[1],lastMul||1]:[q2[0],q2[1]];if(Math.hypot(l[0]-q2[0],l[1]-q2[1])<MS)continue;
+      const ST=tool=="pen"&&e.pointerType=="pen"?stabP():0;
+      for(const x of LS){if(!sampleOk(x))continue;const q2=ST>0?pt(((f)=>({clientX:f[0],clientY:f[1]}))(oneEuro(x,ST))):pt(x),l=cur.p[cur.p.length-1];lastRaw=PP?[q2[0],q2[1],lastMul||1]:[q2[0],q2[1]];if(Math.hypot(l[0]-q2[0],l[1]-q2[1])<MS)continue;
         if(PP)q2.push(pmul(x,PP));
         if(tool=="pen"&&e.pointerType!="pen"){const a=MSM_A;q2[0]=l[0]+(q2[0]-l[0])*a;q2[1]=l[1]+(q2[1]-l[1])*a}
         cur.p.push(q2)}
@@ -1904,7 +1961,7 @@ function bind(ink,p,i){
     lastInk=Date.now();if(rq){cancelAnimationFrame(rq);rq=0}
     if(cur&&lastRaw&&!sn&&(cur.t=="pen"||cur.t=="hl")){const l=cur.p[cur.p.length-1];if(Math.hypot(l[0]-lastRaw[0],l[1]-lastRaw[1])>.35)cur.p.push(lastRaw)}   /* the last point of every stroke is always kept */
     if(CROP){CROP.drag=null;return}
-    if(mt){const m=mt;mt=null;clearTimeout(lpT);if(m.lp){draw(i);showTbar();return}if(m.k=="m"&&!m.moved&&(m.was||tool!="sel")){openEdit();return}if(m.sn)change();if(m.k=="s"&&m.o.s){TXS=Math.round(m.o.s);lsSet(TXK.s,TXS)}draw(i);showTbar();hideSoon();return}
+    if(mt){const m=mt;mt=null;clearTimeout(lpT);if(m.lp){draw(i);showTbar();return}if(m.k=="m"&&!m.moved&&(m.was||tool!="sel")){if(tool=="spk"){ieStart(m.o,i,pt(e));return}openEdit();return}if(m.sn)change();if(m.k=="s"&&m.o.s){TXS=Math.round(m.o.s);lsSet(TXK.s,TXS)}draw(i);showTbar();ieFocus();hideSoon();return}
     if(tool=="lasso"){lassoUp(i);return}if(mv){const ch=mv.sn!==0;mv=null;draw(i);if(ch)change();return}
     if(cur){if(sn){const L=cur.p;if((cur.t==="line"||cur.t==="hl")&&L.length===2&&Math.hypot(L[0][0]-L[1][0],L[0][1]-L[1][1])<4)cur=sn.orig;sn=null}else if(autoLn&&(cur.t==="pen"||cur.t==="hl")){const r=autoStraight(cur);if(r)cur=r}if(cur.t=="pen"&&cur.p.length>2&&!cur.sm)freezePen(cur);else if((cur.t=="pen"||cur.t=="hl")&&cur.p.length>3)cur.p=rdp(cur.p,.05,true);snap(i);(anns[i]=anns[i]||[]).push(cur);const fin_=cur;cur=null;if(!lcFast(lcPark,i,fin_))draw(i)}change();};
 }
@@ -2137,7 +2194,8 @@ function textSheet(i,q,note,ex,voice){
   const micOn=()=>{if(listening||!SRC)return;anchor();t.readOnly=true;try{t.blur()}catch(x){}listening=true;ui();msg("🎙 Sun raha hai… bolo");VR.start(TXL=="en"?"en-IN":"hi-IN",H)};
   const micOff=()=>{if(!listening)return;listening=false;t.readOnly=false;VR.pause();ui();hint("⏳ Finalizing…",1500)};
   const kbOn=()=>{micOff();t.readOnly=false;kbFocus(t);hint("✏️ Keyboard ready",1500)};
-  t.oninput=()=>{if(listening)micOff();committed="";sess=[]};
+  t.oninput=()=>{if(listening)micOff();anchor()};   /* v1.5.30: after manual typing the next voice words continue at the caret */
+  t.onpointerdown=()=>{if(listening)micOff()};   /* v1.5.30: tap inside the box while listening = pause the mic so you can place the cursor and type */
   $("#spk-mic").onclick=()=>listening?micOff():micOn();$("#spk-kb").onclick=kbOn;
   $("#spk-lang").onclick=()=>{TXL=TXL=="hing"?"hi":TXL=="hi"?"en":"hing";lsSet("pa_txlang",TXL);txSync();if(listening){const v=t.value,cp=t.selectionStart==null?v.length:t.selectionStart;pre=v.slice(0,cp);post=v.slice(cp);committed="";sess=[];VR.setLang(TXL=="en"?"en-IN":"hi-IN")}ui()};
   const fit=()=>{const h=(window.visualViewport?visualViewport.height:innerHeight)-20;card.style.maxHeight=Math.max(200,h)+"px"};
@@ -2151,7 +2209,7 @@ function textSheet(i,q,note,ex,voice){
     document.removeEventListener("keydown",kd,true);if(window.visualViewport)visualViewport.removeEventListener("resize",fit);
     // Reset visibility so next open starts clean
     $("#spk-mic").hidden=false;$("#spk-lang").hidden=false;
-    ["spk-mic","spk-lang","spk-kb","spk-x","spk-ok","spk-del"].forEach(id=>$("#"+id).onclick=null);t.oninput=null;m.onclick=null};
+    ["spk-mic","spk-lang","spk-kb","spk-x","spk-ok","spk-del"].forEach(id=>$("#"+id).onclick=null);t.oninput=null;t.onpointerdown=null;m.onclick=null};
   const remember=()=>{TXS=Math.round(s);lsSet(TXK.s,TXS);TXB=b;lsSet(TXK.b,b?"1":"0");TXA=al;lsSet(TXK.a,al);txSync()};
   const commit=v=>{close();remember();
     if(ex){if(!v){snap(i);anns[i]=(anns[i]||[]).filter(x=>x!==ex);if(selT&&selT.o===ex)selT=null;change();draw(i);showTbar();return}
@@ -2179,7 +2237,7 @@ function textSheet(i,q,note,ex,voice){
     if(!VR.ok&&voice)msg("🎤 Browser me voice nahi — ⌨️ type karo");
     else if(!SRC)msg(ex?"✏️ Edit karo, phir Save":"✏️ Likhna shuru karo")}}
 let PGR=0;   /* v1.5.10: a page-action undo/redo is running */
-function undo(r){const a=r?redo:hist,b=r?hist:redo;if(!a.length)return;if(CROP)cropCancel();IMS=null;if(selT){selT=null}
+function undo(r){const a=r?redo:hist,b=r?hist:redo;if(!a.length)return;if(CROP)cropCancel();IMS=null;if(IE){IE.sn=1;ieEnd(true)}if(selT){selT=null}
   const top=a[a.length-1];if(top&&top[0]==="__page__"){if(PGR)return;PGR=1;a.pop();b.push(top);restorePageState(r?top[1].after:top[1].before).then(()=>st(r?"↪ Page action restored":"↶ Page action undone")).catch(()=>st("❌ Couldn't restore page history")).then(()=>{PGR=0});return}
   const[i,s]=a.pop();b.push([i,JSON.stringify(anns[i]||[])]);anns[i]=JSON.parse(s);draw(i);change()}
 $("#un").onclick=()=>undo(0);$("#re").onclick=()=>undo(1);
@@ -3144,7 +3202,7 @@ addEventListener("keydown",e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.t
   if(inPres()){if(["ArrowRight","ArrowDown","PageDown"," "].includes(e.key)){e.preventDefault();goPage(Math.min(ord.length-1,curPage+1))}else if(["ArrowLeft","ArrowUp","PageUp"].includes(e.key)){e.preventDefault();goPage(Math.max(0,curPage-1))}}
   else if(selObjs.length&&(e.key=="Delete"||e.key=="Backspace")){e.preventDefault();delSel()}});
 
-function onHome(){selT=null;CROP=null;IMS=null;TEDIT=null;$("#cbar").hidden=true;SB.hidden=true;zwClose();presOff();selObjs=[];lbar();lastRes=null;lastQ=""}
+function onHome(){IE=null;ieCaretOff();selT=null;CROP=null;IMS=null;TEDIT=null;$("#cbar").hidden=true;SB.hidden=true;zwClose();presOff();selObjs=[];lbar();lastRes=null;lastQ=""}
 
 
 /* ===== PRO FEATURES 2 ===== */
@@ -3295,7 +3353,7 @@ if("launchQueue"in window)launchQueue.setConsumer(async p=>{if(p.files&&p.files[
 
 
 /* ===== VERSION + SAFE STORAGE ===== */
-const APP_VERSION="1.5.29",SCHEMA=2;  /* change APP_VERSION together with APP_VERSION in sw.js; bump SCHEMA only when the data format changes */
+const APP_VERSION="1.5.31",SCHEMA=2;  /* change APP_VERSION together with APP_VERSION in sw.js; bump SCHEMA only when the data format changes */
 let curFp="",curPfp="",SWV="",updating=false;
 const sid=id=>{let h=5381;for(const c of String(id))h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36).slice(0,6)};
 async function fpOf(f){try{const b=await new Blob([String(f.size),f.slice(0,262144),f.size>524288?f.slice(f.size-262144):new Blob()]).arrayBuffer();
