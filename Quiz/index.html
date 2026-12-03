@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- Exam Yatri website v2.0 (2026-11-13) -->
-<!-- Quiz GPT APP_VERSION 1.13.93 (2026-12-03: userscript 5.36: after every Send the script checks that the message standing in the chat is really OUR prompt (a wrong old text stops the run at once with a clear message), box check ignores punctuation / bullets / quotes so a correct paste is never rejected; earlier 1.13.92: OLD-PROMPT FIX, userscript 5.35: the chat box is emptied before every prompt and the prompt counts as inserted only when its start AND end are really in the box (a restored old draft is never sent, an old unsent text is removed instead of sent), a finished / stopped run is marked dead, a prompt that never started expires after 30 min (was 3 h), an interrupted run is revived only within 10 min, restored / back-forward tabs never auto-start, YouTube job is closed after delivery (expires after 40 min, was 2 h), AI site opens with a unique address (always a new tab); earlier 1.13.91: YouTube live status shown in the app tab, incomplete saved transcripts are re-fetched, userscript 5.34; earlier 1.13.90: 2026-12-03: YouTube workflow strengthened: heartbeat watchdog (no more 45-minute silent wait), job cannot be stolen by a second tab, video paused on every failure, userscript 5.33; earlier 1.13.89: 2026-12-03: YouTube failure paths audited: confirmed no-captions before Gemini, one page retry, live videos, userscript 5.32; earlier 1.13.88: 2026-12-03: balanced YouTube parameters: 12k chars / 4 pages per message, pages of about 3 min, userscript 5.31 a little faster; earlier 1.13.87: 2026-12-03: YouTube summary message budget 16k characters, pages of about 4 min; earlier 1.13.86: 2026-12-03: YouTube summary = 4 pages per message, pages of about 2.5 min; earlier 1.13.85: 2026-12-03: YouTube transcript fetch waits for page / player / ads before judging, live step panel, userscript 5.30) - version rules: keep in sync with sw.js VERSION -->
+<!-- Quiz GPT APP_VERSION 1.13.98 (2026-12-03: YouTube tab: a pasted transcript now always wins over the link (link never fetched, no tab opened, an older waiting link job is cancelled so it cannot answer later, pasted text has its own saved entry and never overwrites the link's transcript, too-short paste shows a clear message instead of silently using the link); earlier 1.13.97: userscript renamed V Script (5.40, bridge 67): clean new panel design for the Questions, Summary and YouTube runs (step bar, status card, tidy part / batch rows with icons and short notes, progress with %), and a live timer next to the name that runs while the work is going, pauses on stop / error, survives an AI-tab reload and freezes green with the total time when the questions / summary are ready; earlier 1.13.96: userscript 5.39: fail-proof pass: an unexpected script error or a page that never loads goes to Gemini once (no dead end), a tab that stays in the background waits max 25 s then goes on, the video is paused once loaded (no sound / data), a double tap in the app opens only one tab, YouTube hosts need no permission prompt, clear message when the tab cannot close itself; earlier 1.13.95: userscript 5.38: YouTube tab hardened for laptop / iPad / Android: waits (30 s) for its job and reacts when it arrives, waits until the VIDEO has really loaded (+1.5 s settle, clock stops while the tab is hidden) before touching it, player data found 3 ways (page object / script text / watch page), mobile ad + play handling, transcript button found by text, time limits on every step, heartbeat stops when the job ends; earlier 1.13.94: userscript 5.37: YouTube on Android / mobile: the job is found even when the mobile site drops #qzyt= from the address, and the caption file is asked from the page's own host (m.youtube.com) first and then through the userscript manager (no CORS), so 'captions found' no longer ends in endless token tries; earlier 1.13.93: userscript 5.36: after every Send the script checks that the message standing in the chat is really OUR prompt (a wrong old text stops the run at once with a clear message), box check ignores punctuation / bullets / quotes so a correct paste is never rejected; earlier 1.13.92: OLD-PROMPT FIX, userscript 5.35: the chat box is emptied before every prompt and the prompt counts as inserted only when its start AND end are really in the box (a restored old draft is never sent, an old unsent text is removed instead of sent), a finished / stopped run is marked dead, a prompt that never started expires after 30 min (was 3 h), an interrupted run is revived only within 10 min, restored / back-forward tabs never auto-start, YouTube job is closed after delivery (expires after 40 min, was 2 h), AI site opens with a unique address (always a new tab); earlier 1.13.91: YouTube live status shown in the app tab, incomplete saved transcripts are re-fetched, userscript 5.34; earlier 1.13.90: 2026-12-03: YouTube workflow strengthened: heartbeat watchdog (no more 45-minute silent wait), job cannot be stolen by a second tab, video paused on every failure, userscript 5.33; earlier 1.13.89: 2026-12-03: YouTube failure paths audited: confirmed no-captions before Gemini, one page retry, live videos, userscript 5.32; earlier 1.13.88: 2026-12-03: balanced YouTube parameters: 12k chars / 4 pages per message, pages of about 3 min, userscript 5.31 a little faster; earlier 1.13.87: 2026-12-03: YouTube summary message budget 16k characters, pages of about 4 min; earlier 1.13.86: 2026-12-03: YouTube summary = 4 pages per message, pages of about 2.5 min; earlier 1.13.85: 2026-12-03: YouTube transcript fetch waits for page / player / ads before judging, live step panel, userscript 5.30) - version rules: keep in sync with sw.js VERSION -->
 <!-- Quiz GPT build: exam-fixed-223 (v1.13.79: userscript 5.28 (smart site-pattern detection for composer / Send / Stop, wider limit-error patterns, live part-by-part quiz panel, summary repair asks carry the page text) + saved-menu back/close logic made consistent (one level per Back, X/Done/backdrop close all, no stuck history, quiz not closed by menu Back) + new Menu > Error Report tab - every error is recorded and copied for a model in one tap | v1.13.78: service worker saves the app copy only for the app's own page (another page in the folder can no longer overwrite it), real script errors are remembered in window.__qgErrors | previous: exam-fixed-222 (v1.13.77: SHARED Summary file (WhatsApp / Telegram / download) is opened fast on the other phone too: the shared copy (saved copy untouched) gets a speed layer - no blur glass, endless decorative animations run once, no tap delay, a missing viewport tag is added, and an AI-made file without its own A- / A+ gets the app viewer's fit layer (screen-width text scale, working A- / A+, scrolling tables) | previous: exam-fixed-221 (v1.13.76: Summary viewer: tap a picture = big view centred on a black screen (tap it again = zoom, cut button or dark area = back to normal), A- / A+ now also work inside the saved / shared notes file itself (before only inside the app viewer), the app page behind an open viewer stops animating so the notes scroll smoothly, no tap delay on the notes buttons | previous: exam-fixed-220 (v1.13.75: bridge script v5.27 (copy the new script into your extension once; the app shows 'script purani hai' until you do): QUIZ prompts now have the same safety net as the notes path - proof that every Send really left (unsent text in the box gets Send pressed again, max 2x, never a double send), message lost before it reached the chat is detected after 90 s and sent again, site error + its Retry button is pressed automatically, no internet = all time-outs stand still and the run goes on when it is back, a throttled background tab / sleeping device no longer fakes 'quiet' or eats the time-out (monotonic clock in waitDone / settledBox / awaitAck / waitIdle), never types a repair or next part while the site is still writing, 10 min with no sign of life = retry, a 'Stop' button of voice / dictation / read-aloud is no longer taken for 'AI is writing' | previous: exam-fixed-219 (v1.13.74: SPEED / low-memory phones: whole-page colour guard no longer re-scans on every timer tick / progress bar / typing (only real layout changes, rate-limited, skipped while the tab is hidden, one style read per element), decorative endless animations + blur glass + heavy shadows are switched off automatically on phones / low-RAM / few-core / Data Saver devices (same screens, same functions), moving background no longer repaints a hue filter every frame, PDF / OCR / maths libraries and web fonts no longer block the first paint, long saved lists and answer review draw only what is on screen, Samjho viewer observers debounced, service worker waits 2.5 s (not 4 s) for the network and still refreshes the saved copy when the late answer arrives | previous: exam-fixed-218 (v1.13.73: Summary share = the HTML file itself, ready at once (no PDF wait, so Telegram / WhatsApp open on the first tap), file name = page range first, then subject, then date-time | previous: v1.13.72: bridge script v5.26 AUDIT: all waits time-based on a monotonic clock (throttled background tab / device sleep / clock change can no longer fake 'quiet' or break time-outs), offline pause, unsent message re-sent automatically, lost message re-sent, site error + Retry button pressed, thinking models get longer patience, never types while the site still writes, multi-part ack no longer count based, limit / check message as reply stops the run, pages not parsed at all are re-requested, FINAL AUDIT asks only for missing pages before opening, unexpected script errors auto-resume from saved state, picture / build errors never lose the notes, Dobara koshish button | previous: exam-fixed-217 (v1.13.71: bridge script v5.25: ROOT CAUSE of 'naya jawab page par nahi mila' on batch 3 = the script counted replies and ChatGPT unloads old turns (count stayed 2); the new reply is now found by identity (after our own message / unseen id or text start / count / expected ##P<n>## markers), 40 s patience when no expected marker is in the text yet, a last re-check before a reply is accepted, a timed-out wait still uses the expected pages if they are on the page, and the panel shows a live batch list (done / writing / waiting, pages found, repair) | previous: exam-fixed-216 (v1.13.70: shared PDF / file name = book + page range + date-time, same as the name in the app | previous: exam-fixed-215 (v1.13.69: Share sends a real PDF (page-wise, same black look as the viewer; WhatsApp / Telegram / other apps via system share; offline falls back to the old text / file) | previous: exam-fixed-214 (v1.13.68: Share button on saved Quizzes (Send), Texts and Summaries: one sheet with WhatsApp, Telegram, other apps (system share, file attached), copy, download | previous: exam-fixed-213 (v1.13.67: prompt asks 1 image per concept (max 2); notes viewer colours re-tuned for the black background | previous: exam-fixed-212 (v1.13.66: HEADINGS prompt line no longer uses ## so it cannot clash with the ##P<n>## page marker | previous: exam-fixed-211 (v1.13.65: notes pictures small (max ~300px tall, tap = full screen); pathway / flow lines with or without arrow lines are drawn as a step chart; black notes theme; two short prompt lines for flowcharts and headings) | previous: exam-fixed-210 (v1.13.64: version bump to publish the latest prompt changes and trigger the PWA update; APP_VERSION and sw.js VERSION are synchronized) | previous: exam-fixed-209 (v1.13.63: explain prompt slimmed (long rules removed, images welcome where they help, one strict line at the end); notes viewer colours: warm charcoal background, balanced clearer text, coral / sage / lavender headings, gold bold terms; bridge script v5.22: pictures in the AI answer are no longer thrown away: they stay between the text with caption + source, are shrunk (~900px JPEG) and saved inside the notes file (works offline, survives expiring links); notes page shows them lazily, tap = big view, broken link = Source kholo / Dobara try box; viewer frame may open source links | previous: exam-fixed-208 (v1.13.62: bridge script v5.21: flowcharts, mermaid diagrams, arrow chains, step sequences and tables are now drawn properly in the viewer (own parser + SVG/CSS, no library, works offline); the AI-site script keeps drawn diagrams and text boxes instead of dropping / gluing them; two short prompt lines tell the AI how to write flowcharts and tables; v1.13.61: bridge script v5.20: page marker method hardened for every situation: marker variants (spaces, escapes, full-width #, inside bold / code / heading / list / same line as the heading, whole reply in a code block), missing first marker (Page N heading starts the page), chat text before the first page, chat / status / ruler lines after the last page, empty last page, cut reply, repeated markers, out-of-order pages, continued pages joined, repair rewrite = longer wins, no markers = headings, nothing splittable = whole reply as one Notes page | previous: exam-fixed-207 (v1.13.60: bridge script v5.19: generated notes file colours balanced (between too matte grey-blue and too bright): clearer blue page headings, green sub-headings, violet small headings, amber bold terms, blue-tinted cards / tables, text and contrast kept soft for night reading | previous: exam-fixed-206 (v1.13.59: bridge script v5.18: ROOT CAUSE of 'Notes padh nahi paya' on Gemini = Trusted Types blocked DOMParser (error swallowed -> 0 pages); page splitting is now pure string code (no DOM parsing) and uses the ##P146## ... ##P147## marker lines first (content between two markers = that page), headings only as fallback | previous: exam-fixed-205 (v1.13.58: bridge script v5.17 (bridge 47): reply reading is now robust on ChatGPT / Gemini / Claude: if the reply count shrinks (Gemini unloads old turns) the LAST reply is used, if the DOM walk gives nothing the reply's plain text is split by the ##P147## marker lines, 'Gemini said' label removed, and the 'Notes padh nahi paya' message now shows [replies, pehle, html, text] for diagnosis | previous: exam-fixed-204 (v1.13.57: bridge script v5.16: fixes 'naya jawab page par nahi mila' on Gemini (replies 1, pehle 1): before the first Send the generic fallback selectors could count page furniture as a reply, so the real reply never raised the count; they are now blocked until 20 s after Send | previous: exam-fixed-203 (v1.13.56: bridge script v5.15: the 'reply box not found' hint now counts the page hooks of all three sites (ChatGPT / Gemini / Claude), so one photo shows where detection stops | previous: exam-fixed-202 (v1.13.55: bridge script v5.14: ChatGPT's new page layout is recognised (reply box [data-chatgpt-assistant-response], finished-turn marker data-talvt-turn-state=complete); old selectors kept as fallback | previous: exam-fixed-201 (v1.13.54: bridge script v5.13: stable per-tab identity; one-tab bundle ownership; hard-refresh stops automation without auto-resume; pagehide cancels current document run | previous: exam-fixed-200 (v1.13.53: bridge script v5.11: universal cross-site assistant detection (semantic selectors + scored DOM fallback); page marker lines ##P147## (like ##Q1## for quizzes) above every page + final status line are a second way to know a reply is finished (all sites); markers are removed from the notes | previous: exam-fixed-199 (v1.13.51: Plain notes prompt now asks for a TEXT-ONLY answer (no images / image results / image links), because the notes page cannot carry images | previous: exam-fixed-198 (v1.13.50: bridge script v5.9: a ChatGPT reply counts as FINISHED when its action row (copy / like / read aloud) is shown and the text stopped changing, even if a 'generating' marker of the site is stuck; if the script still waits for a minute the panel now says why | previous: exam-fixed-197 (v1.13.49: Notes auto-mode: batches are balanced by content size (characters, max 3 pages each, pages stay in order) and every batch message carries ONLY its own pages (batch 2 = its own text, batch 3 = its own text); manual copy-paste keeps the one full message | previous: exam-fixed-196 (v1.13.48: Notes auto-mode: max 3 pages per batch, bridge script v5.8 sends every next batch itself, keeps the rendered ChatGPT answer (headings / bold / lists / tables / code / formulas) and opens it in Quiz GPT as a coloured page-by-page notes file; missing pages are re-requested | previous: exam-fixed-195 (v1.13.47: Plain prompt made very light (no card / layout / style rules) so the AI's natural answer stays natural; only language + page plan + one soft organising hint + text + strict line | previous: exam-fixed-194 (v1.13.46: Notes format chooser removed, only Plain notes (always); Plain layout: emoji subheadings, lines, bold key terms and answers | previous: exam-fixed-193 (v1.13.45: Plain notes: max 5 pages per message, split evenly by page count only (15 = 5+5+5, 16 = 4+4+4+4, 17 = 5+4+4+4), no character-based splitting | previous: exam-fixed-192 (v1.13.44: Colourful notes option removed, only HTML (recommended) and Plain notes remain; a saved Colourful choice falls back to HTML | previous: exam-fixed-191 (v1.13.43: all three Samjhao prompts: no 'my notes / my book' wording; last line = 'STRICT INSTRUCTION: Simplify and explain the above text. Be complete: do not skip or miss any part; simplify and explain every part and everything.' | previous: exam-fixed-190 (v1.13.42: Plain notes prompt is chat-only (no Canvas / file / artifact / HTML words); HTML words only in HTML and Colourful | previous: exam-fixed-189 (v1.13.41: Colourful and Plain notes prompts made lean like the HTML one: ROLE / ACCURACY / FINAL CHECK / REMINDER and teaching rules removed, last line is only 'STRICT INSTRUCTION: Simplify the above extracted text of my notes so that I understand.'; next-batch prompt trimmed | previous: exam-fixed-188 (v1.13.40: Samjhao file prompt: last line is only 'STRICT INSTRUCTION: Simplify the above extracted text of my notes so that I understand.' | previous: exam-fixed-187 (v1.13.39: Samjhao file prompt: short Hindi + English style example added to the language line | previous: exam-fixed-186 (v1.13.38: Samjhao file prompt rebuilt minimal: HTML page spec (look, cards, controls, output format) + book text + ONE strict instruction at the bottom (simplify and explain in simple language); all teaching rules at the top removed | previous: exam-fixed-185 (v1.13.37: Samjhao file prompt: teacher explains what MY BOOK says in simple language; what / why / link are the goal not a template; one-line reminder after the book text | previous: exam-fixed-184 (v1.13.36: Samjhao file prompt: the notes decide WHICH points are taught, the AI's own knowledge does the explaining; a line is never just restated / translated | previous: exam-fixed-183 (v1.13.35: Samjhao file prompt: stay inside my book (AI must not drift to its own version of the subject; own knowledge only a little, only to clarify) | previous: exam-fixed-182 (v1.13.34: Samjhao file prompt second audit: 'simplify' can no longer be read as 'shorten', background knowledge allowed, teach the subject directly | previous: exam-fixed-181 (v1.13.33: Samjhao file prompt audit: leftover structure rules removed (doubt → answer box, forced sub-headings, 'explain every point', unused old point-wise constants) | previous: exam-fixed-180 (v1.13.32: Samjhao file prompt: the 'connected, book order, not a list' sentence removed too; teaching instruction is only: my notes = syllabus, first-time reader, simplify and explain, AI decides how | previous: exam-fixed-179 (v1.13.31: point-by-point rule removed) | previous: exam-fixed-178 (v1.13.30: Samjhao file prompt: keyboard arrows named in the Previous / Next control line) | previous: exam-fixed-177 (v1.13.29: Samjhao file prompt audit: one goal (explain the book systematically); file-only F_SCOPE + F_EXPLAIN replace the shared scope / explain / depth rules, stale reference fixed, duplicate lines removed) | previous: exam-fixed-176 (v1.13.28: Samjhao file prompt: teacher explains what the notes say (no judging / 'not settled' remarks), one concept per point, no needless flowcharts; ACCURACY no longer asks to flag doubtful content) | previous: exam-fixed-175 (v1.13.27: Samjhao viewer: Left arrow pressed A- because the Previous-button search read parent toolbar text; arrows now match a button only by its own label, then fall back to the page dropdown) | previous: exam-fixed-174 (v1.13.26: Samjhao viewer blank-page fix: the page guard no longer forces its own card show / hide after Next or the dropdown (it left inline display:none on cards and blanked pages); arrow keys press the file's own Previous / Next) | previous: exam-fixed-173 (v1.13.23: service-worker updates are checked on load, resume and focus; waiting updates apply promptly when idle on Home; shorter safe update polling) | previous: exam-fixed-167 (v1.13.17: HTML viewer repair: normalize minor document/fence errors, smarter font controls, resilient page navigation and missing nav injection fix) | previous: exam-fixed-166 (v1.13.16: Samjhao teaching redesigned for a zero-knowledge first-time reader: build concepts naturally from simple to complex, use relevant background knowledge/examples to clarify, preserve the extracted text’s sequence and complete coverage, remove rigid WHAT/WHY/HOW and duplicated rules) | previous: exam-fixed-162 (v1.13.12: repaired saved-menu navigation script placement; restored summary workflow script execution; cross-browser smoke hardening) | previous: exam-fixed-161 (v1.13.11: full screen hardening: only a tap / click puts the quiz or the viewer in full screen (key presses never do), a tap that began before the page opened is ignored, the Esc that leaves full screen cannot close the viewer) | previous: exam-fixed-159 (v1.13.6: Samjhao prompts (file, colourful, plain, next-batch) no longer ask for a Big picture card or a Top 5 card: only the pages of the extracted text, first page to last page, no extra cards) | previous: exam-fixed-158 (v1.13.5: summary page redesign (AI site picker shows the selected site clearly; format chips HTML (recommended) / Colourful notes / Plain notes; pages-per-file line removed; buttons Create summary / Create questions) and one English name for the same function everywhere (Create summary, Create questions, Summaries tab, Simple / Complex, Start quiz, Copy prompt & open site, Receive quiz, Scan QR, Copy script ...); names only, no function changed) | previous: exam-fixed-157 (v1.13.4: Samjhao file prompt: the output must be ONE real HTML file / rendered preview (ChatGPT file card, Claude artifact, Gemini Canvas preview) that opens as a live website with the Quiz GPT button, never code; code block only as a last resort) | previous: exam-fixed-156 (v1.13.3: auto-script v5.6 (bridge 36): in the Samjhao flow the panel no longer disappears after the prompt is sent, it shrinks to small dots (+ opens it) and keeps watching; every Copy press is processed and reported; reload / background-tab / popup-block loopholes fixed) | previous: exam-fixed-155 (v1.13.2: FM / music pauses when you leave the quiz player in any way (other browser tab, Samjho viewer, other Quiz GPT tab or window) and plays again when you come back) | previous: exam-fixed-154 (v1.13.1: night comfort is ONE balanced setting everywhere, no button / levels: tint 14%, softer text, color-scheme, dim guard for bright Samjhao files) | previous: exam-fixed-153 (v1.13.0: night comfort levels Soft / Strong / Off (menu moon button), color-scheme for native widgets, dim guard for bright Samjhao files, softer white in the summary page and quiz answer chips) | previous: exam-fixed-152 (v1.12.11: auto-script v5.5 (bridge 35): a finished quiz always returns to the OLD Quiz GPT tab (the AI tab closes itself); a NEW Quiz GPT tab is used only if the old one was really closed. Samjhao hand-off unchanged: always a NEW tab) | previous: exam-fixed-151 (v1.12.10: small version line at the bottom of the page: Page / SW / Script connected + version) | previous: exam-fixed-150 (v1.12.9: auto-script v5.4: starts reliably (retries ~60 s, reacts when the bundle arrives, survives site redirects), big prompts are checked and sent in 2+ messages when the site cuts them, cut-off last question is re-requested, limit / human-check / login message stops the wait at once | previous: exam-fixed-149 (v1.12.8: freeze guards for quiz / Samjhao workflows: share / receive network calls get a 20 s limit, AI tab opener cannot stop the prompt copy, batch planner cannot loop on a bad size, page markers with Windows line ends | previous: exam-fixed-148 (v1.12.7: stability audit: dictionary-language lsGet no longer calls itself, raw localStorage writes in click handlers made safe, auto-update never reloads while a quiz is being made / OCR runs | previous: exam-fixed-147 (v1.12.6: night eye comfort across the app: softer off-white text, palette glows about 45% weaker, warm low-blue tint over everything incl. the Samjhao viewer (dark theme only), Samjhao file prompt asks for soft dark background + off-white text + muted colours | previous: exam-fixed-146 (v1.12.5: Samjhao file prompt v2: colour hierarchy (main heading / sub-heading / key terms / body each a different colour), emoji on headings and bullets, student-teacher doubt → answer boxes, prompt audited and about 20% shorter, controls unchanged | previous: exam-fixed-141 (v1.12.0: the Samjhao hand-off from an AI site (Copy) now ALWAYS opens Quiz GPT in a NEW tab (the AI tab stays open, auto-script v5.2); every new tab / playing quiz / library Open asks every browser for FULL SCREEN (one tap card where a tap is required) | previous: exam-fixed-140 (v1.11.8: Samjhao now gives the page ONCE (no file + code twice): first choice the site's Canvas / Artifact preview panel (opens as a preview, has its own Copy button which the auto-script catches), else the downloadable file | previous: exam-fixed-139 (v1.11.7: the code block of the Samjhao reply must keep the marks the Quiz GPT script uses (id ps, id qg, class qc, qg-file meta), so the AI site's Copy code button opens the file in Quiz GPT | previous: exam-fixed-138 (v1.11.6: Samjhao file prompts: besides the download file the AI always gives the same full HTML once in one code block (the AI site then shows its own Copy code / Run / Preview buttons beside it); file must be a self-contained page that opens as a finished page | previous: exam-fixed-137 (v1.11.5: final prompt audit: dangling 'rule G' replaced by a real rule, leftover 'source' wording removed from the chat card lines, generic examples, tidier sentences; HTML layout / controls unchanged | previous: exam-fixed-136 (v1.11.4: Samjhao prompts built around a real teacher-student frame: the AI is my teacher, I am a first-time student; fixed teaching method (big idea, simple to deep one idea at a time, WHAT / WHY / HOW + connection + example, then key facts, memory trick, common mistake, exam points) | previous: exam-fixed-135 (v1.11.3: Samjhao prompts now tell the AI to use its own subject knowledge freely, like a real teacher, to explain why / how, fill missing links and give examples | previous: exam-fixed-134 (v1.11.2: Samjhao prompts rewritten around a TEACHER VOICE rule: the AI explains as the expert and never writes 'source / text / book says / दिया गया है'; fixes OCR errors silently or marks a tiny ⚠️ (not verified); file prompt about 20% shorter | previous: exam-fixed-133 (v1.11.1: viewer text size: the app itself now runs the file's A- / A+ buttons (they worked only when the AI's own code did), the size step is remembered, whole page scales by device (phone / tablet / laptop), top bar wraps on narrow screens, no sideways scroll | previous: exam-fixed-132 (v1.11.0: Samjho file gets its own name Book_pPages_YYMMDD-HHMM (like saved texts / quizzes): the prompt tells the AI the exact file name and to write it inside the file (title + meta qg-file); the viewer and the Samjho tab keep that name | previous: exam-fixed-131 (v1.10.7: HTML viewer adapts to the screen: text scale by device width, wide tables scroll in their own box, images / svg / code never overflow | previous: exam-fixed-130 (v1.10.6: viewer ✕ button removed (refresh / back returns to the app); menu has a new Samjho tab that keeps every Samjho file opened in the viewer, with Open / Rename / Delete | previous: exam-fixed-129 (v1.10.5: HTML viewer fills the whole screen (iframe had no height, so it showed as a small strip with blank space below); closing it no longer uses history.back | previous: exam-fixed-128 (v1.10.4: Copy / Quiz GPT button hand-off hardening: the Copy check also accepts the file's own Quiz GPT button marker, fallback open address is the app page (not the domain root), a visible note says why when Copy found no Samjhao file; script bridge 31 | previous: exam-fixed-127 (v1.10.3: Samjhao file prompt: presentation-style colourful cards (accent colour per block kind, rounded cards, coloured headings / table headers / flowchart boxes) | previous: exam-fixed-126 (v1.10.2: Samjhao file prompt: STYLE rule = no story paragraphs, everything as headings / bullets / tables / flowcharts / diagrams / cards like a good AI chat answer, no page limit | previous: exam-fixed-125 (v1.10.1: Samjhao HTML-file prompt cut to plain instructions: teaching rules + what the 4 controls do; card sections, HTML markup, CSS rules and the pasted navigation script removed, the AI designs the file itself) | previous: exam-fixed-124 (v1.10.0: the Samjhao HTML file has its own Quiz GPT button in the top bar; pressing it posts the whole file to the AI page where the script takes it (clipboard copy as backup) | previous: exam-fixed-123 (v1.9.4: Copy on the AI site always lands on Quiz GPT: 4th Copy-detection method (click watcher + clipboard / panel code scan), redirect ladder (close tab, open tab, window.open, same-tab go), clipboard fallback button in the app) | previous: exam-fixed-122 (v1.9.3: Copy detection works even when the userscript runs in an isolated world (page-context clipboard hook); hint messages when the copied HTML is cut or not a Samjhao file) | previous: exam-fixed-121 (v1.9.2: after Copy on the AI site the script sends the HTML to the open Quiz GPT tab and closes the AI tab itself, so you land on the viewer by yourself) | previous: exam-fixed-120 (v1.9.1: HTML copied on an AI site goes to the Quiz GPT tab that is already open (no extra tab); Samjhao file prompt: Top 5 no longer left out of the file, text sizes in rem/em so A- / A+ works) | previous: exam-fixed-119 (v1.9.0: HTML viewer: press the AI site's own Copy button on samjho.html and the auto-script (v4.5) opens it full screen in the app) | previous: exam-fixed-118 (v1.8.5: Samjhao teaching prompt streamlined: beginner-first WHAT/WHY/HOW, explicit concept connections and source-fact preservation retained; OCR guidance consolidated; next-batch prompt aligned with the new rules) | previous: exam-fixed-117 (v1.8.4: HTML file design instructions no longer dictate the middle-content visual templates; AI chooses the layout while required navigation controls stay fixed) | previous: exam-fixed-116 (v1.8.3: HTML file design instructions cut to a few lines (positions + colours named, the AI designs the CSS itself; only the 3 rules the script needs stay exact)) | previous: exam-fixed-115 (v1.8.2: Samjhao prompt made about 60% shorter so ChatGPT no longer says the message is too long: the HTML page style is described in text instead of pasted as code (only the small navigation script stays exact), OCR / language rules and layout rules condensed, same functionality) | previous: exam-fixed-114 (v1.8.1: auto-script v23: the AI site always works in a NEW chat: if the tab is an old conversation (ChatGPT /c/, Gemini /app/<id>, Claude /chat/) the script first goes to the new-chat page, then pastes) | previous: exam-fixed-113 (v1.8.0: the Summary workflow is now SAMJHAO (teacher mode): the AI explains every page in its own words and its own order, with the why / how, in about 1-2 minutes per page (one-line idea, understand-it blocks, compact facts, one memory trick, exam point), instead of restyling the book text; renamed buttons / labels; same HTML file, batches and fallback) | previous: exam-fixed-112 (v1.7.0: Summary now has an HTML FILE format (new default): the AI makes ONE real samjho.html with every page, dark colourful cards, text size buttons at the top left, page-select list at the top right, Previous / Next at the bottom; if no file can be made it answers in plain chat, 4-5 pages per message) | previous: exam-fixed-111 (v1.6.0: Summary rich artifact is now a full responsive HTML page: top bar with a Full screen button (real full screen, with an in-preview fallback), text sizes that adapt to phone / tablet / laptop, PDF-like reading column, print styles, table-size and nothing-cut rules) | previous: exam-fixed-110 (v1.5.2: OCR gap completion for Simple quiz, Complex quiz and Summary: when the text itself shows that OCR missed a piece (short list, skipped number, empty table cell, missing flowchart step, cut sentence) the AI completes only that piece from standard textbook knowledge, about 5-10% (max 15%) of the text, marked with a puzzle emoji in the summary; quiz uses it in about 1 question in 10 with a CON note) | previous: exam-fixed-109 (v1.5.1: OCR layout repair for Simple quiz, Complex quiz and Summary: the AI rebuilds mixed columns, tables, flowcharts, diagrams and line order from its own subject knowledge before making questions or the summary) | previous: exam-fixed-108 (v1.5.0: Summary formats extended: cycle, timeline, key-numbers strip, formula box, comparison table, memory hook box, plus the earlier flowchart / map / table; AI chooses the format that fits each part) | previous: exam-fixed-107 (v1.4.0: Summary pages per artifact / message is now fully automatic (max 4, planner makes 2-4 by text amount, balanced, same design in every artifact); the manual 3/4/5 chooser is removed) | previous: exam-fixed-106 (v1.3.3: Summary workflow audit: size-aware batches (dense pages = smaller messages), single-message status line defined, 'Stopped' line rule, text before first page marker kept, bigger-text warning at 90k characters) | previous: exam-fixed-105 (v1.3.2: Summary rule G: mixed-language source text (English + Sanskrit / Hindi): all languages explained, same idea in two languages explained once, different content explained both, output only in the chosen language) | previous: exam-fixed-104 (v1.3.1: Summary completeness: concept scan with count, every concept explained (naming only = missing), final line-by-line sweep, END line shows concepts covered, no word target, fact with no fitting section goes to a 'Other points' section) | previous: exam-fixed-103 (v1.3.0: Summary 'Rich' mode rebuilt: AI writes each page as a coloured HTML study card (one compact style block, class names, no repeated inline styles) with flowcharts, map diagrams and tables (P9), automatic plain-chat fallback if the AI site cannot show an HTML preview, length-safety rule, next-batch prompt fixed (it still described only the old Markdown layout), default 4 pages per message) | previous: exam-fixed-102 (v1.2.1: Summary prompt rule E rewritten: OCR spelling / broken-word problems are fixed by the AI with its own subject knowledge and the idea is explained properly; doubtful numbers get a short check-book note) | previous: exam-fixed-101 (v1.2.0: Summary 'Colour style' option: Real colour = AI writes each page as a coloured HTML card (blue heading, fixed-colour sections, EXAM POINT box) in Canvas / Artifact preview (default); Chat only = emoji colours) | previous: exam-fixed-100 (v1.1.9: Summary language English = whole summary strictly in English (no Hindi / Devanagari / Hinglish), rule repeated in the first prompt reminder and every next-batch prompt) | previous: exam-fixed-99 (v1.1.8: Summary now uses a COLOUR CARD layout like a coloured study card (P8.1-P8.8): blue heading with topic emoji, fixed-colour sections (🟢 Definition, 🟠 sub-topics, 🔵 How it works, 🔴 Important Concept, 🟣 Example), thin dividers, one ⭐ EXAM POINT box per page; bullet emoji and bullet stars removed) | previous: exam-fixed-98 (v1.1.7: Summary colour balanced between v1.1.5 (too much) and v1.1.6 (too little): coloured headings + orange sub-headings + a fixed set of meaning emoji (📌 🔢 ⚠️ 💡, plus 🔬 💊 when the subject fits) on about 1 bullet in 4 + bold important words + explicit not-less / not-more balance check) | previous: exam-fixed-97 (v1.1.6: Summary colour simplified to a textbook look (P8.1-P8.7): coloured heading square + colour line, orange sub-heading line for every type / sub-topic, plain body, important words in bold; colour dots, quote boxes, chips, call-outs and colour key removed) | previous: exam-fixed-96 (v1.1.5: Summary colour made BALANCED (P8.1-P8.9): colour only on structure (heading square, orange sub-headings, opening box) and on special points (dots on at most ~1/3 of bullets, max 3 chips, 1 bold-italic, 1 call-out per page); ribbon and blue dots removed; every next batch keeps the same colour balance) | previous: exam-fixed-95 (v1.1.4: Summary COLOUR SYSTEM v2 (P8.1-P8.8): coloured heading + ribbon, blockquote opening box, orange sub-headings that group dense pages, colour-dot bullets, backtick chips for numbers, bold / bold-italic highlights, call-out boxes, coloured table headers, one colour-key line in the Big picture box) | previous: exam-fixed-94 (v1.1.3: Summary prompt got a COLOUR CODE (P8): coloured main-heading square, orange sub-headings, colour-dot bullets by kind, bold / bold-italic highlights, coloured table headers) | previous: exam-fixed-93 (v1.1.2: in-app Install button removed; menu button is now a hamburger (3 lines) in the far corner after EN/HI; home page always opens at the very top after refresh / restore) | previous: exam-fixed-92 (v1.1.1: Question language box = dropdown with only English (default) and Hindi (OCR language list untouched); ONE quiz = ONE language: every 'English + Hindi' / multi-language output path removed (prompts, Exam Yatri rules, language check, True/False labels, language suggestions); a typed combination is cut to its first language; part size 25 for both English and Hindi) | previous: exam-fixed-91 (v1.1.0: prompt audit of Simple / Complex copy-paste prompts: single-part prompts now carry the [S..] markers + SEG line, leftover JSON wording replaced by the real tag lines, no-thinking-model and artifact guard, clean EV phrase rule, Complex scenario rule only where the subject allows it, language-aware part size by the language the AI WRITES in (one language per quiz): 25 English / 20 Hindi / 15 any other language, or 15 when the question language is set to two languages in one question; the language of the extracted notes does not matter) | previous: exam-fixed-90 (v1.0.0: PWA files (sw.js, manifest, icons), version system, update bar, version shown in footer Info; Summary prompt: removed New terms / Remember / Quick check, bullets explained more fully) | previous: exam-fixed-89 (stability audit: (1) safe storage helpers lsGet/lsSet/lsDel so a blocked or full localStorage can no longer crash the app at start (quiz-data saves keep their own error handling); (2) Exam Yatri limit is now 5 pages/images (EY_MAX_UNITS) and also applies to text without page markers (about 4000 characters = 1 page); (3) copy-paste flow: parts are always <= 25 questions, also for very short notes (no longer capped by the number of segments); (4) copy-paste / Self flow: max 300 questions per quiz, the number is set to 300 with a toast) | previous: exam-fixed-88 (any question count works again (no rounding to 25, no dropdown: the exam-fixed-87 changes are NOT in this build); max 25 questions per part, parts = ceil(total / 25), questions split as evenly as possible (60 = 20+20+20, 110 = 22 x 5); the notes are cut into consecutive pieces IN PROPORTION to each part's question count, so no part's area is under-covered) | previous: exam-fixed-86 (copy-paste flow with ChatGPT / Gemini / Claude, Simple and Complex: 25 questions per part; the notes are cut into the SAME number of consecutive pieces (100 questions = 4 parts = 4 quarters of the notes, 125 = 5 parts ...); part k gets ONLY piece k with its own segments, and the AI judges the importance inside its piece and gives important areas more questions (every area of the piece still gets at least 1 when the quota allows); equal pieces get equal question counts; Exam Yatri API flow untouched) | previous: exam-fixed-85 (copy-paste flow: up to 50 questions per AI reply (30 if bilingual) instead of 25, so a normal quiz is ONE prompt and the AI judges the weightage of the WHOLE notes itself; style line asks for previous-year-inspired exam-type questions) | previous: exam-fixed-84 (AI-first weightage: the app no longer judges importance (SEG_AI_FIRST = true; set false for the old keyword weighting): segments get a neutral starting quota by amount of text only (every area still guaranteed), HIGH/MEDIUM/LOW tags removed from the prompt, and the prompt makes the AI first judge each segment from previous-year papers / syllabus weightage / trend and then re-divide the part's questions (up to 60% may move; every segment keeps at least 1; totals fixed) | previous: exam-fixed-83 (Question distribution rebuilt for Simple / Complex with ChatGPT / Gemini / Claude: (1) importance is now continuous (distance from the notes' own average, generic + Hindi exam cues, per-100-words) instead of a forced 30/40/30 rank split; (2) quota = importance x amount of content, capped by what the text can give; (3) fewer questions than segments: NO random gaps any more - every page gets at least one question when the quota allows, otherwise pages are evenly spaced; unasked areas are attached to a neighbour so COMPLEX questions weave them in; (4) the segment plan now also runs for long notes (> 70000 chars, each part gets only its own segments) and for Self mode; (5) page-wise plan shown under the prompt buttons + console yqPlanReport() | previous: exam-fixed-82 (Simple-mode page order: when a SIMPLE prompt is copied / sent the app remembers it (localStorage yai_pmode, 24 h); the quiz that comes back from that prompt is arranged in book-page order (page 1 questions first, then page 2 ...; several pages = first page; no page = end; same page keeps the AI order) and saved with meta.mode='revision' + meta.order='page', so reopening / practice-again / share keep the same order; Complex and the whole Exam Yatri API flow are untouched: starting Exam Yatri only clears the marker) | previous: exam-fixed-81 (Prompt re-tune around the student journey: Summary = beginner-first (big-picture box, new-terms line, star on exam-likely bullets, quick-check question, top-5 box at the end, book examples kept); Simple = memorize-the-notes (every area covered, 1-2 questions per concept when the quota allows, important concepts first when it does not, notes' own examples / mnemonics / list items are tested, explanation re-teaches the line); Complex = real-exam practice (2-3 concepts per question, but the concept sets together touch every major section) | previous: exam-fixed-80 (Prompt audit of Complex / Simple / Summary: language rules now name the real tags (Q, A-D, CON) so bilingual CON no longer clashes with "concept"; type-plan numbers follow the real question numbers in parts 2+; no impossible "every paragraph" mandate; single EV line and PG always required; one CON length rule; difficulty mix by exam level; Simple mode ignores vignette/difficulty hints of the exam style; CLAT/CAT/GRE styles made self-contained and single-answer; no =END in follow-up parts; Summary: plain status line (no nested quotes), divider only between blocks, completeness over length, closing reminder after the text) | previous: exam-fixed-79 (Summary: after the FIRST message is sent the auto-script panel removes itself (no waiting for the reply, no auto next-batch); the student types "next" in the AI chat for each next batch; only the first prompt is handed to the script; Quiz/Create-questions flow untouched) | previous: exam-fixed-78 (Summary: language chips Hindi+English (default) / English / Hinglish; summary is now written in small BATCHES (3/4/5 pages per message, default 5): the auto-script (bridge v21) sends the next batch by itself after every reply; prompt rebuilt: batch plan, no Canvas/tools, unclear-OCR rule, no-drift rule, completeness over word count) | previous: exam-fixed-77 (readable guard: contrast audit on every screen/popup/theme so no text hides behind a colour; every popup now opens with its own different palette) | previous: exam-fixed-76 (audit + fixes: (1) "Max 100 questions" popup no longer shows by itself or in the Summary flow - programmatic checks only fix the number silently, the popup opens only on a real user edit / quiz Start; Exam Yatri 8-page toast hidden in Summary flow; (2) Summary card: broken \uD83C\uDFAF text in the "Make quiz from this text instead" button replaced by a real emoji; (3) Home "Last extracted text" now opens a chooser (Questions banao / Summarize karo / Cancel) instead of starting the quiz flow directly; (4) Extract buttons renamed "Questions banao" and "Summarize karo" (PDF and Images mode); (5) Summary prompt: new PRESENTATION rules (page heading with emoji, divider between pages, empty lines, short bold-keyword bullets, tables/numbered lists, separate Remember line) - content style and coverage rules unchanged; (6) starting a fresh PDF always resets the flow back to Quiz) | previous: exam-fixed-75 (Summary flow: Extract button split in two ("Extract text & create questions" = old flow, "Extract text & summarize it" = new); summary step 4 with Gemini/ChatGPT/Claude picker + Generate summary; bridge script v20 pastes the page-wise-summary prompt + text, sends it and then hides its own panel; saved texts menu got a 4th button "Summarize it") | previous: exam-fixed-74 (laptop-only volume +/- stack beside the speaker; per-question timer (resets to 0 on each new question, revisits continue their own time); result screen: total time + average time per question + time on each question in review) | previous: exam-fixed-73 (every quiz record now carries meta {file, range, createdAt, mode, exam, count, device, src}; shared/transferred quizzes keep the ORIGINAL date + PDF name + details on every device; old quizzes get meta backfilled) | previous: exam-fixed-72 (Durable saves: every quiz/text/practice-log is mirrored localStorage -> IndexedDB and auto-restored; received quiz is saved + verified before it starts (warning + backup file if the browser cannot store); resend never overwrites local progress; saved list shows timer, correct count, source device, attempt history) | previous: exam-fixed-71 (Receive popup: clean SVG icons for QR / Link / Code; link box accepts the full pasted link in any shape (https://…, encoded, with extra text, any domain), Paste button, Enter; 5-digit code also works in the Link box) | previous: exam-fixed-70 (audit: extra CSS guard so the keyboard ring can never show on phone/tablet) | previous: exam-fixed-69 (Laptop-only keyboard control: shortcuts + double-press-to-send + option highlight ring now run only on laptop/desktop; phones and tablets (Android/iPhone/iPad) never get them | previous: exam-fixed-68 (AI Mode prompt: asks for 2-3 relevant web images / labelled diagrams placed inside the matching sections (format unchanged) | previous: exam-fixed-67 (clean UI: removed the "Tap anywhere to start the music" text and the "Popup block hai" toast; blocked audio just starts on the student's next tap, silently | previous: exam-fixed-66 (FM: default = online FM when internet is on (last used station, else Vividh Bharati), offline Lo-fi when there is none; tab hidden -> FM only PAUSES (no teardown), tab back -> instant resume (<20 s away: same connection; longer: same audio element reconnects to live; 3+ min: released, direct reconnect of the exact stream, no station search); internet back -> failed FM retries | previous: exam-fixed-65 (full audit pass: no code changes beyond 62-64 (5 new palettes, short link pill + Copy, single reusable Google AI Mode tab, new explanation prompt); all scripts syntax-checked, no duplicate ids, tag counts balanced | previous: exam-fixed-64 (Google lookup: every [Google] tap reuses ONE named tab (window.open name, no noopener) instead of opening a new tab each time; popup-blocked toast; opener cleared; closed tab -> browser makes a new one | previous: exam-fixed-63 (QR share screen: short tidy link pill under the QR (host/…tail, never the full URL) with a Copy button beside it; tap the pill also copies; clipboard fallback; duplicate link icon button removed | previous: exam-fixed-62 (5 new palettes for site + quiz player: AMOLED black+gold, Synthwave neon, Pastel lilac night, Mocha sand, Arctic silver (11 -> 16 palettes; new glow layouts: diagonal + centered halo) | previous: exam-fixed-61 (Google lookup: [Google] chip button opens Google AI Mode directly (udm=50); new student prompt: Devanagari Hindi with English technical terms kept as-is (no bracket translations), fixed Ek line me + Matlab sections, 1-2 topic-fitting extra headings, 70-120 words total) | previous: exam-fixed-60 (retry audit: after the gateway itself failed (it already tried many AIs for up to 90 s) eyAsk retries only ONCE (was 5x), part-1 unreadable-reply re-ask 2x (was 3x), background auto-retries 3 (was 6)) | previous: exam-fixed-59 (8-unit limit now also checks the PDF page RANGE before extraction (same rule as images: more than 8 -> Exam Yatri off, Gemini on). Earlier: exam-fixed-58 (Exam Yatri limit: more than 8 extracted pages or more than 8 uploaded images -> Exam Yatri is greyed out and blocked (tap + Start), Gemini is auto-selected, a note explains why; Exam Yatri comes back automatically when the input shrinks to 8 or less, unless the student chose another site herself). Earlier: exam-fixed-57 (ALWAYS-SHOW-PAGE: one resolver for every mode (ChatGPT / Claude / Gemini / Exam Yatri API): evidence page -> segment page -> AI PG confirmed in notes -> content search of the notes -> AI PG -> notes page range; tolerant PG parsing ("PG 12", "**PG:** p.12", en-dash ranges); player shows Page N after the question mark in every mode). Earlier: exam-fixed-56 (Page number: Exam Yatri path no longer blanks the AI PG when evidence is not matched (last-resort keeps AI digits); player shows "Page N" after the question in every mode, also from srcPages). Earlier: exam-fixed-55 (Bridge script v19: no =END anywhere - part is complete when all =Q numbers are present; repair prompt no longer asks for =END; dead needsEnd code removed; version bumped so old scripts show "script purani hai"). Earlier: exam-fixed-54 (Exam Yatri API now has real Simple (line-by-line recall) and Complex (2-3 concepts mixed) prompts like the copy-paste flow; evidence max 10 words everywhere. Earlier: Audit: Start button locked while a quiz is being started (a double tap sent a 2nd full request and the Cancel button lost the live one); no automatic resend after the gateway itself already tried several AIs and failed (it paid twice); gateway 429 now says how long to wait; gateway stops upstream calls when the student cancels or leaves) | previous: exam-fixed-52 (API-call/token saver: 100-question quiz now needs 7 Exam Yatri calls instead of 10 (EY_PART_Q 15); part 1 no longer races 2 AIs (EY_RACE_FIRST=false); client resends failed calls once, never after a 504; 'already made' list trimmed to 20 stems (EY_EXCL_KEEP); top-up call skipped when a 40+ quiz is short by 2 or less (EY_TOPUP_GAP); /models list cached 6 h instead of fetched on every page load; main.ts v4: slow-model hedge window 12-40 s (was 5-15 s) and key-level time hedge off by default) | previous: exam-fixed-51 (Selection highlight rebuilt: the red overlay layer is now the ONLY highlight (no CSS ::highlight dependency, no browser-support gate); clipped to the scrolling quiz body, repositioned every frame (scroll / layout / palette change), auto-clears if the question is re-rendered) | previous: exam-fixed-50 (Quiz lookup: single word -> [Dictionary] + [Google]; 2+ words -> only [Google]; "Meaning" button renamed "Dictionary"; selection highlight is now palette-proof: red overlay + ::selection, so it shows on every background palette) | previous: exam-fixed-49 (Online OCR: max 20 pages / 20 images per run (PDF range and image upload both); Offline OCR: no limit at all; proxy (main.ts v3) rotates smoothly over any number of API keys) | previous: exam-fixed-48 (Online OCR now also for scanned PDF pages (text-layer pages still use the PDF text), max 30 pages / 30 images per run, cleaner UI, proxy tuned for 7 keys) | previous: exam-fixed-47 (Online OCR for images: OCR.space via Val Town proxy, auto ON for eng/hin/eng+hin, forced offline for Sanskrit and PDF, per-image fallback to Tesseract, lazy scheduler, cloud concurrency 3) | previous: exam-fixed-46 (FM: official AIR / Vividh Bharati streams from github.com/codito/akashvani added as DIRECT streams (National + Uttar Pradesh) - a station with a "direct" link plays that link first (no station-list search needed), the old search path stays only as a fallback; Online FM tab now has sections (AIR National / AIR Uttar Pradesh / Private FM); reconnect after a dropped HLS stream now retries the real stream URL instead of the blob: URL hls.js creates; probe timeout 12 s for direct HLS links) | previous: exam-fixed-45 (FM: fixed the 🔄 refresh button never appearing — it's now added/removed live by paintStatus (which runs on every stream state change) instead of only by paintMoodPop (which doesn't run when a stream quietly goes live). Loosened over-strict filters that were silently dropping Vividh Bharati/AIR/Bollywood stations: the station pool no longer requires the radio-browser "hindi" language tag (also merges in "bollywood"-tagged stations) and no longer excludes names containing "news" (AIR/Vividh Bharati legitimately carries news); same for the Radio Garden fallback search. Vividh Bharati's search query loosened from "vividh bharati hindi" to "vividh bharati". Renamed "Akashvani Lucknow/Varanasi" to "AIR Lucknow"/"AIR Varanasi" and fixed their search query/regex to match how these stations are actually named on radio-browser, Radio Garden and official NewsOnAir/Prasar Bharati listings (confirmed via PIB press releases + onlineradiofm.in/thenonstopradio.com: they're indexed as "AIR Lucknow" / "AIR Varanasi", not "Akashvani Lucknow/Varanasi") — the old query was searching for a name these directories don't use, which is why they never matched. Also: a playing station no longer auto-switches channel/variant on its own — a dropped stream only retries itself, never hunts for a different one; only a manual tap or the 🔄 refresh button changes station. FM list cleaned to Lucknow/Varanasi-only stations: removed Ishq FM, Hit 95, Radio One, Radio Nasha (not broadcast there)) | previous: exam-fixed-44 (Vividh Bharati fix: HLS (.m3u8) streams are now played with hls.js, official Vividh Bharati link added, looser name match) | previous: exam-fixed-43 (radio: 2 independent station sources at once - radio-browser + Radio Garden - plus built-in https links; each capped so none can block; | previous: exam-fixed-42 (radio: station list no longer waits for mirror discovery, 12 s per mirror, 120-station list saved on phone, built-in https Hindi streams, failure reason shown) | previous: exam-fixed-41 (FM radio engine = exact copy of exam-fixed-33 (known working); only the station list + tap-to-play tab kept from 39/40) | previous: exam-fixed-40 (FM radio hardened: chosen station first, same-name Hindi streams next, then 3 neighbours; fallback remembered 5 min; dead links skipped only when phone is online; no playlist URLs; seeds tried before list download) | previous: exam-fixed-39 (FM radio: news removed, 14 Hindi music stations with frequencies, nothing auto-fetches until you tap a station, failed station -> same-name Hindi streams -> next stations, working streams + bad streams remembered) | previous: exam-fixed-38 (FM radio for slow internet: station list downloads 1 mirror at a time + smaller, 2 stations tried at once with 8 s each, light streams first, failure reason shown) | previous: exam-fixed-37 (FM radio rebuilt clean: 10 Hindi FM + news chips, last-working station restarts instantly, tab-switch resumes the same station, 5 parallel probes / 5 s; removed mirror discovery + dead retry paths) | previous: exam-fixed-36-10 (FM radio = exact exam-fixed-33 method, optimized: no waiting for mirror discovery, 3 mirrors asked at once, station list saved on phone for instant start; + last-working station remembered, soft Hindi preference, 5 parallel probes / 6 s timeout) | previous: exam-fixed-36-8 (lookup rebuilt: Meaning = parallel dictionaries only (no Wikipedia/Wikidata), Google button opens a new tab, up to 5 words) | previous: exam-fixed-36-7 (lookup: drag handles to widen/shorten selected phrase; sources: retry + REST fallback + failure reason shown) | previous: exam-fixed-36-4 (home screen contrast/visual polish; lookup: no summary label, one sources footer; Wikipedia summary = 3-10 lines of whole sentences; languages limited to Auto/English/Hindi/Sanskrit; builds on exam-fixed-36-3) -->
 <html lang="en">
 <head>
@@ -2174,7 +2174,7 @@ html.pf-lite .pg-bar{box-shadow:none!important}
       <button class="menu-tab active" data-tab="quiz" id="sqTabQuiz" type="button">🧠 Quizzes</button>
       <button class="menu-tab" data-tab="text" id="sqTabText" type="button">📄 Texts</button>
       <button class="menu-tab" data-tab="samjho" id="sqTabSamjho" type="button">📖 Summaries</button>
-      <button class="menu-tab" data-tab="script" id="menuTabScript" type="button">🤖 Auto-script<span id="bridgeDot"> ⚠️</span></button>
+      <button class="menu-tab" data-tab="script" id="menuTabScript" type="button">🤖 V Script<span id="bridgeDot"> ⚠️</span></button>
       <button class="menu-tab" data-tab="clean" id="menuTabClean" type="button">🧹 Cleanup</button>
       <button class="menu-tab" data-tab="report" id="menuTabReport" type="button">🐞 Error Report<span id="errTabCount"></span></button>
     </div>
@@ -8140,7 +8140,7 @@ reviewJumpBtn.addEventListener('click', () => {
 });
 
 /* ---------- PWA: reliable service-worker update detection and safe activation ---------- */
-const APP_VERSION = '1.13.93';   // keep identical to VERSION in sw.js (see README.md)
+const APP_VERSION = '1.13.98';   // keep identical to VERSION in sw.js (see README.md)
 try { window.APP_VERSION = APP_VERSION; const _v = document.getElementById('appVerNum'); if (_v) _v.textContent = APP_VERSION; } catch (e) {}
 if ('serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
@@ -11658,9 +11658,13 @@ function ytParsePasted(raw) {
   tabPdf.addEventListener('click', () => setTab(false));
   tabYt.addEventListener('click', () => setTab(true));
   function refresh() {
-    const v = input.value.trim(), id = ytParseId(v), pasted = paste.value.trim().length >= 200;
+    const v = input.value.trim(), id = ytParseId(v), pLen = paste.value.trim().length, pasted = pLen >= 200;
     actions.style.display = (id || pasted) ? '' : 'none';
-    if (!getWait()) say(v && !id ? 'Ye YouTube video ka link nahi lag raha' : '', v && !id ? 'warn' : '');
+    if (getWait()) return;
+    // v1.13.98: a pasted transcript always wins over the link
+    if (pasted) say(v ? 'Transcript paste hai: sirf wahi use hoga, link ignore hoga.' : '', '');
+    else if (pLen) say('Transcript abhi bahut chhota hai (kam se kam 200 akshar chahiye).', 'warn');
+    else say(v && !id ? 'Ye YouTube video ka link nahi lag raha' : '', v && !id ? 'warn' : '');
   }
   input.addEventListener('input', refresh);
   paste.addEventListener('input', refresh);
@@ -11691,18 +11695,21 @@ function ytParsePasted(raw) {
   function start(flow) {
     if (extractBtn.disabled) { showToast('Extraction chal raha hai — thoda ruko'); return; }
     const pasted = paste.value.trim(), vid = ytParseId(input.value);
-    if (pasted.length >= 200) {
-      useTranscript(vid, vid ? 'YouTube ' + vid : 'YouTube transcript', ytChunkSegments(ytParsePasted(pasted), 0), flow);
+    if (pasted) {   // v1.13.98: pasted transcript present = the link is NEVER used (no tab, no saved-link text, no waiting job)
+      if (pasted.length < 200) { pasteWrap.open = true; say('Paste kiya transcript bahut chhota hai (kam se kam 200 akshar). Link tabhi use hoga jab transcript box khali ho.', 'warn'); return; }
+      if (getWait()) { lsDel(YT_WAIT_KEY); showWaiting(false); document.dispatchEvent(new Event('quizyt:cancel')); }   // an older link job must not answer later and replace this text
+      useTranscript(null, 'YouTube transcript', ytChunkSegments(ytParsePasted(pasted), 0), flow);
       return;
     }
     if (!vid) { say('Pehle YouTube video ka sahi link paste karo', 'warn'); return; }
+    const wt0 = getWait(); if (wt0 && Date.now() - wt0.ts < 8000) { say('YouTube tab khul raha hai, thoda ruko…'); return; }   // v1.13.96: a double tap must not open two tabs
     const saved = loadSavedTexts().find(r => r.key === 'yt|' + vid);
     if (saved && !saved.weak) { openRecord(saved.id, flow); showToast('Is video ka saved transcript khola (naya chahiye to saved text delete karo)'); return; }   // an incomplete one (weak) is fetched again instead
     const root = document.documentElement;
     if (root.getAttribute('data-quiz-yt') !== '1') {
       pasteWrap.open = true;
       say(root.getAttribute('data-quiz-bridge') === '1'
-        ? 'Auto Script purani hai. Menu se nayi script (5.36) copy karke update karo, phir page reload karo. Ya neeche transcript khud paste karo.'
+        ? 'Auto Script purani hai. Menu se nayi script (5.40) copy karke update karo, phir page reload karo. Ya neeche transcript khud paste karo.'
         : 'Link se transcript nikalne ke liye Auto Script chahiye (Menu se install karo, phir page reload). Ya neeche transcript khud paste karo.', 'warn');
       return;
     }
@@ -11749,10 +11756,10 @@ function ytParsePasted(raw) {
 </script>
 <script type="text/plain" id="bridgeScriptSrc">
 // ==UserScript==
-// @name         Quiz Auto Bridge
+// @name         V Script
 // @namespace    quiz-auto-bridge
-// @version      5.36
-// @description  Quiz app ke prompt parts AI site me auto-paste + auto-send. Persistent watcher: signup/consent/popup hone par bhi input box aane tak khud rukta hai.
+// @version      5.40
+// @description  V Script: Quiz app ke prompt parts AI site me auto-paste + auto-send, live timer ke saath. Persistent watcher: signup/consent/popup hone par bhi input box aane tak khud rukta hai.
 // @match        __APP_ORIGIN__/*
 // @match        https://gemini.google.com/*
 // @match        https://chatgpt.com/*
@@ -11769,6 +11776,9 @@ function ytParsePasted(raw) {
 // @grant        GM_addElement
 // @grant        GM_xmlhttpRequest
 // @connect      *
+// @connect      youtube.com
+// @connect      www.youtube.com
+// @connect      m.youtube.com
 // @grant        unsafeWindow
 // @noframes
 // @run-at       document-idle
@@ -11776,7 +11786,7 @@ function ytParsePasted(raw) {
 (function () {
   'use strict';
   const APP_ORIGIN = '__APP_ORIGIN__', APP_URL0 = '__APP_URL__';
-  const K_BUNDLE = 'qz_bundle', K_RESULT = 'qz_result', K_POS = 'qz_pos', K_MIN = 'qz_min', K_AT = 'qz_result_at', K_TAKEN = 'qz_result_taken', K_ALIVE = 'qz_app_alive', K_CLAIM = 'qz_claim', K_RUN = 'qz_run', K_HTML = 'qz_html', K_HTML_ID = 'qz_html_id', K_HTML_TAKEN = 'qz_html_taken', K_HTML_INDEX = 'qz_html_index', K_APPURL = 'qz_app_url', BRIDGE_V = '66', TAB = (() => { try { let x = sessionStorage.getItem('qz_bridge_tab_id'); if (!x) { x = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('qz_bridge_tab_id', x); } return x; } catch (e) { return Math.random().toString(36).slice(2) + Date.now().toString(36); } })();
+  const K_BUNDLE = 'qz_bundle', K_RESULT = 'qz_result', K_POS = 'qz_pos', K_MIN = 'qz_min', K_AT = 'qz_result_at', K_TAKEN = 'qz_result_taken', K_ALIVE = 'qz_app_alive', K_CLAIM = 'qz_claim', K_RUN = 'qz_run', K_HTML = 'qz_html', K_HTML_ID = 'qz_html_id', K_HTML_TAKEN = 'qz_html_taken', K_HTML_INDEX = 'qz_html_index', K_APPURL = 'qz_app_url', BRIDGE_V = '67', TAB = (() => { try { let x = sessionStorage.getItem('qz_bridge_tab_id'); if (!x) { x = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('qz_bridge_tab_id', x); } return x; } catch (e) { return Math.random().toString(36).slice(2) + Date.now().toString(36); } })();
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const buzz = ms => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); } catch (e) {} };
 
@@ -11899,7 +11909,7 @@ function ytParsePasted(raw) {
   const vis = e => !!(e && (e.offsetWidth || e.offsetHeight || e.getClientRects().length));
   /* v5.28 SMART SITE DETECTION: known selectors first; when the site changed its markup, the composer / Send button are found by PATTERN (what the element is and where it sits), never by class names. HEALTH remembers which way worked (for the panel + debugging). */
   const HEALTH = { in: '', send: '' };
-  function noteHealth(tag, how) { if (HEALTH[tag] === how) return; HEALTH[tag] = how; try { GM_setValue('qz_health', JSON.stringify({ site: SITE, host: H, v: '5.36', in: HEALTH.in, send: HEALTH.send, at: Date.now() })); } catch (e) {} }
+  function noteHealth(tag, how) { if (HEALTH[tag] === how) return; HEALTH[tag] = how; try { GM_setValue('qz_health', JSON.stringify({ site: SITE, host: H, v: '5.39', in: HEALTH.in, send: HEALTH.send, at: Date.now() })); } catch (e) {} }
   const SEND_LBL = /send|submit|enviar|envoyer|senden|invia|\u092d\u0947\u091c|\u9001\u4fe1|\u53d1\u9001|\u767c\u9001|\uc804\uc1a1|\u043e\u0442\u043f\u0440\u0430\u0432/i;
   const NOT_SEND = /voice|\bmic\b|microphone|dictat|record|listen|audio|speech|attach|upload|plus|add (file|photo)|tools?\b|model|menu|more|stop|cancel|regenerate|copy|share|search|think|reason|canvas|extended/i;
   function first(sels) {
@@ -12098,39 +12108,100 @@ function ytParsePasted(raw) {
     try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
   }
 
-  /* ---- floating panel: draggable, minimisable, step chips, blinking hints ---- */
-  function makePanel(chipLabels, title) {   // v5.30: the YouTube tab passes its own step names + title
-    const W = Math.min(300, window.innerWidth - 16);
-    const box = mk('div', 'position:fixed;left:8px;top:72px;z-index:2147483647;width:' + W + 'px;background:#14161f;color:#eceef5;font:13px/1.45 system-ui,-apple-system,sans-serif;border:1px solid #2c3150;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.55);overflow:hidden;box-sizing:border-box');
+  /* ---- floating panel (V Script v5.40): clean card layout, live timer beside the name, step bar, status card, tidy rows ----
+     makePanel(stepNames, title, kind, runId)
+       kind  = what this run makes ('Questions' / 'Summary' / 'YouTube transcript'): shown under the name and on the timer tooltip
+       runId = identity of the run: the timer keeps its value when this AI tab is reloaded in the middle of the same run */
+  function makePanel(chipLabels, title, kind, runId) {
+    const W = Math.min(320, window.innerWidth - 16);
+    const BG = '#0f1220', CARD = '#171b2e', LINE = '#272d48', TXT = '#eceef5', MUT = '#98a0bd', GOOD = '#4ade80', WARN = '#f5b942', IDLE = '#586082';
+    const box = mk('div', 'position:fixed;left:8px;top:72px;z-index:2147483647;width:' + W + 'px;background:' + BG + ';color:' + TXT + ';font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:1px solid ' + LINE + ';border-radius:16px;box-shadow:0 10px 32px rgba(0,0,0,.55);overflow:hidden;box-sizing:border-box');
     box.id = 'quizBridgePanel';
 
-    const head = mk('div', 'display:flex;align-items:center;gap:8px;padding:9px 10px;background:#1c2033;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none');
-    const gripEl = mk('span', 'font-size:17px;opacity:.75;line-height:1', '\u283F');
-    const titleEl = mk('span', 'font-weight:700;flex:1;font-size:13px', title || ('Quiz Auto Bridge \u00B7 ' + SITE_NAME));
-    const dotsEl = mk('span', 'display:none;align-items:center;gap:5px;padding:0 6px;cursor:pointer;flex:1;justify-content:center');   // v5.6: the small "dots" form of the panel
+    /* ---- header: grip | name + what is running | TIMER | (dots) | minimise | close ---- */
+    const head = mk('div', 'display:flex;align-items:center;gap:8px;padding:9px 10px;background:#141829;border-bottom:1px solid ' + LINE + ';cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none');
+    const gripEl = mk('span', 'font-size:16px;opacity:.55;line-height:1', '\u283F');
+    const titleEl = mk('div', 'flex:1;min-width:0;line-height:1.2');
+    titleEl.appendChild(mk('div', 'font-weight:800;font-size:13.5px;letter-spacing:.2px', title || 'V Script'));
+    titleEl.appendChild(mk('div', 'font-size:10.5px;color:' + MUT + ';margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', SITE_NAME + (kind ? ' \u00B7 ' + kind : '')));
+    const dotsEl = mk('span', 'display:none;align-items:center;gap:5px;padding:0 6px;cursor:pointer;flex:1;justify-content:center');   // the small "dots" form of the panel
     const dots = [0, 1, 2].map(() => { const d = mk('span', 'display:block;width:9px;height:9px;border-radius:50%;background:#ffd54a'); dotsEl.appendChild(d); return d; });
-    head.appendChild(gripEl); head.appendChild(titleEl); head.appendChild(dotsEl);
-    const hbtn = 'background:#2a3050;color:#fff;border:0;border-radius:8px;width:30px;height:28px;font-size:15px;cursor:pointer;padding:0;line-height:1';
+    const timerEl = mk('span', 'font:700 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:6px 9px;border-radius:999px;white-space:nowrap;font-variant-numeric:tabular-nums;flex:none', '\u23F1 00:00');
+    head.appendChild(gripEl); head.appendChild(titleEl); head.appendChild(dotsEl); head.appendChild(timerEl);
+    const hbtn = 'background:#232840;color:#fff;border:0;border-radius:8px;width:30px;height:28px;font-size:15px;cursor:pointer;padding:0;line-height:1;flex:none';
     const minB = mk('button', hbtn, '\u2013'); minB.title = 'Chhota / bada karo';
     const closeB = mk('button', hbtn, '\u2715'); closeB.title = 'Band karo'; closeB.style.display = 'none';
     head.appendChild(minB); head.appendChild(closeB);
     box.appendChild(head);
 
-    const body = mk('div', 'padding:10px 12px 12px');
-    const steps = mk('div', 'display:flex;gap:4px;margin-bottom:8px');
-    const chips = (chipLabels || ['\u2460 Paste', '\u2461 Send', '\u2462 Wait', '\u2463 Wapas']).map(t => {
-      const c = mk('div', 'flex:1;text-align:center;font-size:11px;padding:3px 0;border-radius:8px;background:#232840;color:#8d93ad;font-weight:600', t);
-      steps.appendChild(c); return c;
+    /* ---- live timer: runs while the work is on, pauses on stop / error, freezes green when finished ---- */
+    const T_KEY = 'qz_tmr';
+    let tAcc = 0, tRun = true, tDone = false, tT0 = performance.now(), tTick = 0, tId = null;
+    try {
+      if (runId) { const sv = JSON.parse(GM_getValue(T_KEY, 'null')); if (sv && sv.id === runId && typeof sv.acc === 'number') { tAcc = sv.acc; tDone = !!sv.done; tRun = !tDone; } }
+    } catch (e) {}
+    const tNow = () => tAcc + (tRun ? performance.now() - tT0 : 0);
+    const tFmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60, p = n => String(n).padStart(2, '0'); return (h ? h + ':' + p(m) : p(m)) + ':' + p(x); };
+    function tSave() { try { if (runId) GM_setValue(T_KEY, JSON.stringify({ id: runId, acc: Math.round(tNow()), done: tDone, at: Date.now() })); } catch (e) {} }
+    function tPaint() {
+      const t = tFmt(tNow());
+      timerEl.textContent = (tDone ? '\u2713 ' : (tRun ? '\u23F1 ' : '\u23F8 ')) + t;
+      timerEl.style.background = tDone ? 'rgba(74,222,128,.15)' : (tRun ? 'rgba(124,140,255,.16)' : 'rgba(245,185,66,.15)');
+      timerEl.style.color = tDone ? GOOD : (tRun ? '#b8c1ff' : WARN);
+      timerEl.title = (kind ? kind + ': ' : '') + (tDone ? 'total time laga ' : (tRun ? 'time chal raha hai ' : 'ruka hua ')) + t;
+    }
+    function tLoop() {
+      if (tId) return;
+      tId = setInterval(() => {
+        if (box.dataset.closed === '1' || !tRun) { clearInterval(tId); tId = null; return; }
+        tPaint(); if (++tTick % 5 === 0) tSave();
+      }, 1000);
+    }
+    function tStart() { if (tDone || tRun) return; tRun = true; tT0 = performance.now(); tPaint(); tLoop(); tSave(); }
+    function tPause() { if (!tRun) return; tAcc += performance.now() - tT0; tRun = false; tPaint(); tSave(); }
+    function tFinish() { if (tDone) return; if (tRun) { tAcc += performance.now() - tT0; tRun = false; } tDone = true; tPaint(); tSave(); }
+    tPaint(); if (tRun) tLoop();
+
+    /* ---- body ---- */
+    const body = mk('div', 'padding:12px;max-height:calc(100vh - 110px);overflow-y:auto');
+
+    // step bar: numbered circles joined by a line, current step lit
+    const labels = chipLabels || ['Paste', 'Send', 'Wait', 'Wapas'];
+    const stepWrap = mk('div', 'display:flex;margin-bottom:12px');
+    const steps = labels.map((t, i) => {
+      const it = mk('div', 'flex:1;display:flex;flex-direction:column;align-items:center;min-width:0');
+      const r = mk('div', 'display:flex;align-items:center;width:100%');
+      const l1 = mk('div', 'flex:1;height:2px;background:' + (i ? LINE : 'transparent'));
+      const circ = mk('div', 'width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;background:#232840;color:#8d93ad;flex:none;box-sizing:border-box', String(i + 1));
+      const l2 = mk('div', 'flex:1;height:2px;background:' + (i < labels.length - 1 ? LINE : 'transparent'));
+      r.appendChild(l1); r.appendChild(circ); r.appendChild(l2);
+      const lb = mk('div', 'font-size:10.5px;margin-top:4px;color:#8d93ad;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%', String(t).replace(/^[\u2460-\u2473]\s*/, ''));
+      it.appendChild(r); it.appendChild(lb); stepWrap.appendChild(it);
+      return { circ, l1, l2, lb };
     });
-    body.appendChild(steps);
-    const st = mk('div', 'font-size:14px;font-weight:700;line-height:1.4;padding:9px 10px;border-radius:10px;background:#1d2236;border:2px solid #2c3150', 'shuru ho raha hai...');
-    const subEl = mk('div', 'font-size:12px;color:#aab0c8;margin-top:7px;min-height:16px');
-    const trailEl = mk('div', 'font-size:12px;color:#d6dbf0;margin-top:7px;line-height:1.55;white-space:pre-line;word-break:break-word;display:none');   // v5.25: batch-wise status list
-    const barBg = mk('div', 'height:5px;border-radius:5px;background:#232840;margin-top:8px;overflow:hidden');
-    const barFill = mk('div', 'height:100%;width:0;background:' + ACC + ';transition:width .3s');
-    barBg.appendChild(barFill);
+    body.appendChild(stepWrap);
+
+    // status card: what is happening now (+ one quiet line of help)
+    const stBox = mk('div', 'padding:10px 12px;border-radius:12px;background:' + CARD + ';border:1px solid ' + LINE + ';border-left:3px solid ' + ACC);
+    const st = mk('div', 'font-size:13.5px;font-weight:700;line-height:1.4;word-break:break-word', 'shuru ho raha hai...');
+    const subEl = mk('div', 'font-size:12px;color:' + MUT + ';margin-top:4px;line-height:1.5;word-break:break-word;display:none');
+    stBox.appendChild(st); stBox.appendChild(subEl);
+    body.appendChild(stBox);
+
+    // progress
+    const barWrap = mk('div', 'display:none;align-items:center;gap:8px;margin-top:10px');
+    const barBg = mk('div', 'flex:1;height:6px;border-radius:6px;background:#232840;overflow:hidden');
+    const barFill = mk('div', 'height:100%;width:0;background:' + ACC + ';border-radius:6px;transition:width .3s,background .3s');
+    const barTxt = mk('span', 'font-size:11px;font-weight:700;color:' + MUT + ';min-width:32px;text-align:right;font-variant-numeric:tabular-nums');
+    barBg.appendChild(barFill); barWrap.appendChild(barBg); barWrap.appendChild(barTxt);
+    body.appendChild(barWrap);
+
+    // detail list (batch / part / log rows)
+    const trailEl = mk('div', 'margin-top:10px;border-radius:12px;background:' + CARD + ';border:1px solid ' + LINE + ';overflow:hidden;display:none;max-height:200px;overflow-y:auto');
+    body.appendChild(trailEl);
+
     const row = mk('div', 'margin-top:10px;display:flex;gap:6px;flex-wrap:wrap');
-    body.appendChild(st); body.appendChild(subEl); body.appendChild(trailEl); body.appendChild(barBg); body.appendChild(row);
+    body.appendChild(row);
     box.appendChild(body);
     document.body.appendChild(box);
     const keepAlive = setInterval(() => {   // SPA sites may re-render <body> and drop the panel: put it back unless the user closed it
@@ -12180,6 +12251,7 @@ function ytParsePasted(raw) {
     }
     const applyMin = () => {
       body.style.display = (min || dotOn) ? 'none' : '';
+      head.style.borderBottom = (min || dotOn) ? '0' : '1px solid ' + LINE;
       titleEl.style.display = gripEl.style.display = dotOn ? 'none' : '';
       dotsEl.style.display = dotOn ? 'flex' : 'none';
       closeB.style.display = (!dotOn && closeShown) ? '' : 'none';
@@ -12200,38 +12272,93 @@ function ytParsePasted(raw) {
       if (attAnim) { try { attAnim.cancel(); } catch (e) {} attAnim = null; }
       if (on) {
         try {
-          attAnim = st.animate(
-            [{ boxShadow: '0 0 0 0 rgba(255,213,74,.85)', borderColor: '#ffd54a' }, { boxShadow: '0 0 0 10px rgba(255,213,74,0)', borderColor: '#ff9f1a' }],
+          attAnim = stBox.animate(
+            [{ boxShadow: '0 0 0 0 rgba(255,213,74,.85)' }, { boxShadow: '0 0 0 9px rgba(255,213,74,0)' }],
             { duration: 900, iterations: Infinity }
           );
         } catch (e) {}
       }
     }
     function setStep(n, text, subText, opt) {
-      chips.forEach((c, i) => {
-        const done = i < n - 1, act = i === n - 1;
-        c.style.background = act ? ACC : (done ? '#1d3a31' : '#232840');
-        c.style.color = act ? '#0c0e14' : (done ? '#6fcf9f' : '#8d93ad');
+      const t = String(text == null ? '' : text);
+      // tone of the status card from its leading symbol
+      const tone = /^\s*\u2705/.test(t) ? 'ok' : (/^\s*(\u26A0|\u23F9|\u274C|\u26D4)/.test(t) ? 'warn' : 'info');
+      const col = tone === 'ok' ? GOOD : (tone === 'warn' ? WARN : ACC);
+      const last = labels.length;
+      steps.forEach((s, i) => {
+        const done = i < n - 1 || (n >= last && i === last - 1 && tone === 'ok'), act = i === n - 1 && !done;
+        s.circ.style.background = act ? ACC : (done ? '#173a2b' : '#232840');
+        s.circ.style.color = act ? '#0c0e14' : (done ? GOOD : '#8d93ad');
+        s.circ.textContent = done ? '\u2713' : String(i + 1);
+        s.lb.style.color = act ? TXT : (done ? '#7fd8a8' : '#8d93ad');
+        s.l1.style.background = i && (i <= n - 1) ? 'rgba(74,222,128,.55)' : (i ? LINE : 'transparent');
+        s.l2.style.background = i < last - 1 ? (i < n - 1 ? 'rgba(74,222,128,.55)' : LINE) : 'transparent';
       });
-      st.textContent = text;
-      subEl.textContent = subText || '';
+      st.textContent = t;
+      stBox.style.borderLeftColor = col;
+      subEl.textContent = subText || ''; subEl.style.display = subText ? '' : 'none';
       attention(!!(opt && opt.attention));
+      // timer: runs on steps 1..last-1, freezes green on the last step, pauses on a stop / error (step 0)
+      if (n >= last) tFinish(); else if (n === 0) tPause(); else tStart();
     }
-    function setProgress(done, total) { barFill.style.width = (total ? Math.round(done / total * 100) : 0) + '%'; }
+    function setProgress(done, total) {
+      const p = total ? Math.round(done / total * 100) : 0;
+      barWrap.style.display = total ? 'flex' : 'none';
+      barFill.style.width = p + '%'; barFill.style.background = p >= 100 ? GOOD : ACC; barTxt.textContent = p + '%';
+    }
     let btnAnims = [];
     function setButtons(list) {
       btnAnims.forEach(a => { try { a.cancel(); } catch (e) {} }); btnAnims = [];
       row.textContent = '';
+      row.style.display = list.length ? 'flex' : 'none';
       list.forEach(it => {
-        const b = mk(it.href ? 'a' : 'button', (it.href ? 'text-decoration:none;text-align:center;display:inline-block;' : '') + 'background:' + (it.primary ? ACC : '#2a3050') + ';color:' + (it.primary ? '#0c0e14' : '#fff') + ';border:0;border-radius:10px;padding:' + (it.wide ? '13px 12px' : '9px 12px') + ';font-size:' + (it.wide ? '15px' : '12px') + ';font-weight:700;cursor:pointer;' + (it.wide ? 'flex:1 1 100%' : ''), it.label);
+        const b = mk(it.href ? 'a' : 'button', (it.href ? 'text-decoration:none;text-align:center;display:inline-block;' : '') + 'background:' + (it.primary ? ACC : '#232840') + ';color:' + (it.primary ? '#0c0e14' : '#eceef5') + ';border:' + (it.primary ? '0' : '1px solid ' + LINE) + ';border-radius:10px;padding:' + (it.wide ? '13px 12px' : '9px 12px') + ';font-size:' + (it.wide ? '15px' : '12px') + ';font-weight:700;cursor:pointer;' + (it.wide ? 'flex:1 1 100%' : ''), it.label);
         if (it.href) { b.href = it.href; b.target = '_self'; } if (it.fn) b.addEventListener('click', it.fn); row.appendChild(b);
         if (it.blink) { try { btnAnims.push(b.animate([{ boxShadow: '0 0 0 0 rgba(124,140,255,.9)' }, { boxShadow: '0 0 0 12px rgba(124,140,255,0)' }], { duration: 1000, iterations: Infinity })); } catch (e) {} }
       });
     }
     function dot(state, tip) { if (state === dotState && (tip || '') === dotTip) return; dotState = state; dotTip = tip || ''; paintDots(); }
     function collapse(state, tip) { dotOn = true; dotState = state; dotTip = tip || ''; paintDots(); applyMin(); rePlace(); }
-    function setTrail(t) { trailEl.textContent = t || ''; trailEl.style.display = t ? '' : 'none'; }
-    return { setStep, setProgress, setButtons, setTrail, attention, dot, collapse, expand: expandNow, isDots: () => dotOn, isClosed: () => box.dataset.closed === '1', showClose: () => { closeShown = true; if (!dotOn) closeB.style.display = ''; }, remove: () => { clearHighlight(); box.dataset.closed = '1'; box.remove(); } };
+
+    /* detail list: every text line becomes a tidy row (icon + label + short note); a leading symbol picks the look */
+    const TAGS = [['\u2705', 'ok'], ['\u26A0', 'warn'], ['\u23F3', 'cur'], ['\u25AB', 'wait'], ['\uD83D\uDCCA', 'sum']];
+    const ROWS = { ok: [GOOD, '\u2713'], warn: [WARN, '!'], cur: [ACC, ''], wait: [IDLE, ''], note: [IDLE, ''] };
+    let rowAnims = [];
+    function setTrail(t) {
+      rowAnims.forEach(a => { try { a.cancel(); } catch (e) {} }); rowAnims = [];
+      trailEl.textContent = '';
+      const lines = String(t || '').split('\n').map(s => s.trim()).filter(Boolean);
+      if (!lines.length) { trailEl.style.display = 'none'; return; }
+      trailEl.style.display = '';
+      lines.forEach((ln, idx) => {
+        let kindR = 'note', txt = ln;
+        const hit = TAGS.find(x => ln.indexOf(x[0]) === 0);
+        if (hit) { kindR = hit[1]; txt = ln.slice(hit[0].length).replace(/^\uFE0F?\s*/, ''); }
+        if (kindR === 'sum') {   // summary strip with its own small bar, e.g. "Total: 20/50 questions"
+          const m = /(\d+)\s*\/\s*(\d+)/.exec(txt), pct = m && +m[2] ? Math.min(100, Math.round(+m[1] / +m[2] * 100)) : 0;
+          const s = mk('div', 'padding:9px 10px;background:#1b2036;border-bottom:1px solid ' + LINE);
+          s.appendChild(mk('div', 'font-size:12px;font-weight:700;color:' + TXT, txt));
+          if (m) { const bb = mk('div', 'height:4px;border-radius:4px;background:#232840;margin-top:6px;overflow:hidden'); bb.appendChild(mk('div', 'height:100%;border-radius:4px;width:' + pct + '%;background:' + (pct >= 100 ? GOOD : ACC))); s.appendChild(bb); }
+          trailEl.appendChild(s); return;
+        }
+        const parts = txt.split(' \u2014 '), label = parts[0], meta = parts.slice(1).join(' \u2014 ');
+        const cfg = ROWS[kindR];
+        const r = mk('div', 'display:flex;gap:9px;align-items:flex-start;padding:8px 10px;' + (idx ? 'border-top:1px solid ' + LINE : ''));
+        const ic = mk('div', 'flex:none;width:16px;height:16px;margin-top:1px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;box-sizing:border-box;' +
+          (kindR === 'note' || kindR === 'wait' ? 'border:2px solid ' + cfg[0] : (kindR === 'cur' ? 'background:' + cfg[0] + ';color:#0c0e14' : 'background:' + cfg[0] + ';color:#0c0e14')), cfg[1]);
+        if (kindR === 'cur') { try { rowAnims.push(ic.animate([{ opacity: .35, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1)' }, { opacity: .35, transform: 'scale(.8)' }], { duration: 1200, iterations: Infinity })); } catch (e) {} }
+        const tx = mk('div', 'flex:1;min-width:0');
+        const inline = meta && meta.length <= 16;
+        const top = mk('div', 'display:flex;gap:8px;align-items:baseline;justify-content:space-between');
+        top.appendChild(mk('div', 'font-size:12px;line-height:1.4;word-break:break-word;font-weight:' + (kindR === 'wait' || kindR === 'note' ? '500' : '650') + ';color:' + (kindR === 'wait' ? MUT : TXT), label));
+        if (inline) top.appendChild(mk('div', 'font-size:11px;white-space:nowrap;font-weight:600;color:' + (kindR === 'ok' ? GOOD : (kindR === 'warn' ? WARN : MUT)), meta));
+        tx.appendChild(top);
+        if (meta && !inline) tx.appendChild(mk('div', 'font-size:11px;line-height:1.45;margin-top:2px;word-break:break-word;color:' + (kindR === 'warn' ? WARN : MUT), meta));
+        r.appendChild(ic); r.appendChild(tx); trailEl.appendChild(r);
+      });
+      try { if (!/^\uD83D\uDCCA/m.test(String(t || ''))) trailEl.scrollTop = trailEl.scrollHeight; } catch (e) {}
+    }
+    return { setStep, setProgress, setButtons, setTrail, attention, dot, collapse, expand: expandNow, isDots: () => dotOn, isClosed: () => box.dataset.closed === '1', showClose: () => { closeShown = true; if (!dotOn) closeB.style.display = ''; }, remove: () => { clearHighlight(); box.dataset.closed = '1'; if (tId) { clearInterval(tId); tId = null; } tSave(); box.remove(); } };
   }
 
   /* ---- DOM helpers ---- */
@@ -13076,7 +13203,7 @@ function ytParsePasted(raw) {
 
   /* ---- main loop ---- */
   async function runBundleInner(bundle, resumeRun) {
-    const ui = makePanel();
+    const ui = makePanel(undefined, undefined, bundle.kind === 'summary' ? 'Summary' : 'Questions', (() => { try { return bkey(bundle); } catch (e) { return ''; } })());
     onLost = () => { ui.setStep(0, '\u2139\uFE0F Doosre tab ne ye quiz sambhal liya', 'Is tab me kuch karne ki zaroorat nahi: wahi tab answers Quiz GPT tak pahunchayega.'); ui.setButtons([]); ui.showClose(); };
     const copyText = (t) => {
       toClipboard(t);
@@ -13485,6 +13612,7 @@ function ytParsePasted(raw) {
       const ok = rows.map((r, k) => r.st === 'ok' ? k + 1 : 0).filter(Boolean), wn = rows.map((r, k) => r.st === 'warn' ? rows[k].t : '').filter(Boolean), cur = rows.filter(r => r.st === 'cur').map(r => r.t);
       out = ['\u2705 Mil gaye: ' + (ok.length ? ok.join(', ') : '-')].concat(wn, cur, ['\u25AB\uFE0F Baaki: ' + rows.filter(r => r.st === 'wait').length + ' batch']).join('\n');
     }
+    out = '\uD83D\uDCCA Batch: ' + rows.filter(r => r.st === 'ok' || r.st === 'warn').length + '/' + c.total + ' ho gaye\n' + out;
     try { c.ui.setTrail(out); } catch (e) {}
   }
   function setPhase(p) { if (!trailCtx || trailCtx.phase === p) return; trailCtx.phase = p; paintTrail(); }
@@ -13509,7 +13637,7 @@ function ytParsePasted(raw) {
     }
     if (c.final) out.push('\u23F3 Final check \u2014 ' + c.final);
     const got = c.rows.reduce((a, r) => a + (r && r.got || 0), 0), sec = Math.round((Date.now() - c.t0) / 1000);
-    out.unshift('\uD83D\uDCCA Total: ' + got + '/' + tot + ' questions \u00b7 ' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') + ' min');
+    out.unshift('\uD83D\uDCCA Total: ' + got + '/' + tot + ' questions');
     try { c.ui.setTrail(out.join('\n')); } catch (e) {}
     try { const now = Date.now(); if (now - (c.lastProg || 0) > 1500) { c.lastProg = now; const cr = c.cur >= 0 ? c.rows[c.cur] : null; GM_setValue('qz_prog', JSON.stringify({ i: c.cur >= 0 ? c.cur : c.P.length, P: c.P.length, got: got, tot: tot, ph: String((cr ? cr.phase : c.final) || '').slice(0, 80), ts: now })); } } catch (e) {}   // the Quiz GPT tab shows the same live numbers
   }
@@ -14241,7 +14369,7 @@ function ytParsePasted(raw) {
     }
   }
   async function runNotesResume(bundle) {   // v5.8: this AI tab was reloaded in the middle of a notes run
-    const ui = makePanel();
+    const ui = makePanel(undefined, undefined, 'Summary', bkey(bundle));
     ui.setStep(3, 'Notes dekh raha hoon', 'Page reload hua tha. Jahan the wahin se aage badh raha hoon.');
     await runNotes(bundle, ui, true);
   }
@@ -14414,7 +14542,7 @@ function ytParsePasted(raw) {
     } finally { capUI = null; }
   }
   async function watchOnly(bundle) {   // v5.6: this AI tab was reloaded / redirected after it sent the summary: go on watching without sending anything again
-    const ui = makePanel();
+    const ui = makePanel(undefined, undefined, 'Summary', bkey(bundle));
     ui.setStep(3, 'Summary dekh raha hoon', 'Page reload hua tha. Jawab dobara check ho raha hai; Copy dabate hi file Quiz GPT me khulegi.');
     ui.collapse('wait', 'Summary dekh raha hoon');
     await watchSummary(bundle, ui, 0, false);
@@ -14816,15 +14944,17 @@ function ytParsePasted(raw) {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pickup(); });
   }
   function ytDeliver(job, data) {
+    try { clearInterval(ytBeatIv); } catch (e) {}   // v5.38: the heartbeat of a finished / failed job stops
     let o = ''; try { o = new URL(job.appUrl).origin; } catch (e) {}
     try { GM_setValue(K_YTR, JSON.stringify(Object.assign({ id: job.id, o, ts: Date.now() }, data))); } catch (e) {}
     try { const j2 = ytGet(K_YT); if (j2 && j2.id === job.id) { j2.done = true; ytJobSave(j2); } } catch (e) {}   // v5.35: finished (or failed) = never run again by a reload of the same tab
   }
   /* v5.33: the YouTube / Gemini tab beats every 4 s while it works; the app tab uses it to tell "still working" from "tab closed / script never started" */
   let ytLiveMsg = '';   // what the panel of the working tab says right now (shown in the app tab too)
+  let ytBeatIv = 0;
   function ytBeat(job) {
     const t = () => { try { GM_setValue(K_YTH, JSON.stringify({ id: job.id, t: Date.now(), m: ytLiveMsg })); } catch (e) {} };
-    t(); return setInterval(t, 4000);
+    t(); try { clearInterval(ytBeatIv); } catch (e) {} ytBeatIv = setInterval(t, 4000); return ytBeatIv;
   }
   /* which job belongs to THIS tab: the one in the address, the one this tab already holds, or a fresh unclaimed one */
   function ytMyJob(stage) {
@@ -14833,8 +14963,10 @@ function ytParsePasted(raw) {
     const hm = location.hash.match(/qzyt=([A-Za-z0-9]+)/);
     const mine = j.claim === TAB;
     const fresh = stage === 'gemini' && !j.claim && Date.now() - (j.stageTs || j.ts) < 300000;   // YouTube: only the tab the app opened (its #qzyt= address) or the one that already holds the job; a second tab of the same video must not steal it
-    if (!(mine || (hm && hm[1] === j.id && !j.claim) || fresh)) return null;
-    if (stage === 'youtube' && !(new URLSearchParams(location.search).get('v') === j.vid || location.pathname.indexOf(j.vid) > -1)) return null;
+    const onVid = stage === 'youtube' && (new URLSearchParams(location.search).get('v') === j.vid || location.pathname.indexOf(j.vid) > -1);
+    const hashLost = onVid && !j.claim && Date.now() - (j.stageTs || j.ts) < 180000;   // v5.37: the mobile YouTube site can drop the #qzyt= part of the address; the first tab on THIS video right after the job was sent takes it (it is claimed at once, so a second tab cannot steal it)
+    if (!(mine || (hm && hm[1] === j.id && !j.claim) || fresh || hashLost)) return null;
+    if (stage === 'youtube' && !onVid) return null;
     j.claim = TAB; ytJobSave(j);
     return j;
   }
@@ -14849,12 +14981,59 @@ function ytParsePasted(raw) {
     };
   }
   const ytWin = () => (typeof unsafeWindow !== 'undefined' && unsafeWindow) || window;
+  /* v5.38: the player data is found in 3 independent ways: the page's own objects (needs unsafeWindow), the page's script text (works in every userscript manager / sandbox), and the watch page fetched again */
+  function ytExtractPR(text) {
+    let from = 0;
+    for (let n = 0; n < 6; n++) {
+      const k = text.indexOf('ytInitialPlayerResponse', from); if (k < 0) return null;
+      from = k + 20;
+      const i = text.indexOf('{', k); if (i < 0) return null;
+      if (i - k > 40) continue;   // the object must follow the name right away
+      let depth = 0, inStr = false, esc = false, end = -1;
+      for (let j = i; j < text.length; j++) {
+        const ch = text[j];
+        if (inStr) { if (esc) esc = false; else if (ch === '\\') esc = true; else if (ch === '"') inStr = false; continue; }
+        if (ch === '"') inStr = true;
+        else if (ch === '{') depth++;
+        else if (ch === '}') { depth--; if (depth === 0) { end = j; break; } }
+      }
+      if (end > 0) { try { const o = JSON.parse(text.slice(i, end + 1)); if (o && (o.videoDetails || o.playabilityStatus)) return o; } catch (e) {} }
+    }
+    return null;
+  }
+  let ytPRcache = null, ytPRscanAt = 0;
+  function ytPlayerFromDom(vid) {
+    if (ytPRcache && ytPRcache.videoDetails && ytPRcache.videoDetails.videoId === vid) return ytPRcache;
+    if (Date.now() - ytPRscanAt < 1500) return null;   // the page's scripts are big: look at most every 1.5 s
+    ytPRscanAt = Date.now();
+    try {
+      const list = document.scripts;
+      for (let i = 0; i < list.length; i++) {
+        const t = list[i].textContent;
+        if (!t || t.length < 500 || t.indexOf('ytInitialPlayerResponse') < 0) continue;
+        const r = ytExtractPR(t);
+        if (r && r.videoDetails && r.videoDetails.videoId === vid) return (ytPRcache = r);
+      }
+    } catch (e) {}
+    return null;
+  }
+  async function ytPlayerFromPage(vid) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
+    try {
+      const r = await fetch(location.origin + '/watch?v=' + encodeURIComponent(vid), { credentials: 'include', signal: c.signal });
+      if (!r.ok) return null;
+      const pr = ytExtractPR(await r.text());
+      return pr && pr.videoDetails && pr.videoDetails.videoId === vid ? pr : null;
+    } catch (e) { return null; }
+    finally { clearTimeout(t); }
+  }
   function ytPlayer(vid) {
     try {
       const p = ytWin().document.querySelector('#movie_player'), r = p && p.getPlayerResponse && p.getPlayerResponse();
       if (r && r.videoDetails && r.videoDetails.videoId === vid) return { p, r };
     } catch (e) {}
     try { const r = ytWin().ytInitialPlayerResponse; if (r && r.videoDetails && r.videoDetails.videoId === vid) return { p: null, r }; } catch (e) {}
+    const d = ytPlayerFromDom(vid); if (d) return { p: null, r: d };
     return null;
   }
   const ytLang = t => String(t.languageCode || '').toLowerCase().split('-')[0];
@@ -14876,38 +15055,73 @@ function ytParsePasted(raw) {
     });
     return out;
   }
-  async function ytFetchTrack(url) {
-    const c = new AbortController(), t = setTimeout(() => c.abort(), 20000);
+  async function ytFetchOne(url) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
     try { const r = await fetch(url, { credentials: 'include', signal: c.signal }); return r.ok ? ytParseJson3(await r.text()) : []; }
     catch (e) { return []; }
     finally { clearTimeout(t); }
   }
+  function ytGmGet(url) {   // v5.37: no CORS limit (the userscript manager does the request)
+    return new Promise(res => {
+      try {
+        if (typeof GM_xmlhttpRequest !== 'function') return res([]);
+        GM_xmlhttpRequest({ method: 'GET', url, timeout: 12000, onload: r => res(r.status >= 200 && r.status < 300 ? ytParseJson3(r.responseText || '') : []), onerror: () => res([]), ontimeout: () => res([]), onabort: () => res([]) });
+      } catch (e) { res([]); }
+    });
+  }
+  async function ytFetchTrack(url) {
+    let segs = [];
+    try {   // v5.37: on the mobile site (m.youtube.com) the caption link points to www.youtube.com = another origin; ask the page's OWN host first (same as desktop, where both are the same)
+      const u = new URL(url);
+      if (u.hostname !== location.hostname && /(^|\.)youtube\.com$/.test(u.hostname) && /(^|\.)youtube\.com$/.test(location.hostname)) {
+        u.hostname = location.hostname; segs = await ytFetchOne(u.href); if (segs.length) return segs;
+      }
+    } catch (e) {}
+    segs = await ytFetchOne(url); if (segs.length) return segs;
+    return await ytGmGet(url);
+  }
   /* ===== v5.30: every wait below is "until it is REALLY ready (or a limit), with the reason shown in the panel", never one blind check right at page open ===== */
-  const ytAdShowing = () => { try { const p = ytWin().document.querySelector('#movie_player'); return !!(p && p.classList.contains('ad-showing')); } catch (e) { return false; } };
+  const ytVideoEl = () => { try { return ytWin().document.querySelector('video') || document.querySelector('video'); } catch (e) { return null; } };
+  let ytPlayedByUs = false;   // the mobile site has no player object: the token step may start the <video> itself (muted); it is paused again at the end
+  const ytAdShowing = () => { try { const p = ytWin().document.querySelector('#movie_player, .html5-video-player'); return !!(p && p.classList.contains('ad-showing')); } catch (e) { return false; } };
   function ytSkipAd() {
-    try { const b = ytWin().document.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button-container button'); if (b) { b.click(); return true; } } catch (e) {}
+    try { const b = ytWin().document.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button-container button, .ytp-ad-skip-button-slot button'); if (b) { b.click(); return true; } } catch (e) {}
     return false;
   }
-  /* page + player + caption list: returns when the player really answers (or after 60 s). "No caption list" is only believed 8 s AFTER the player is ready. */
+  /* page + VIDEO + caption list. v5.38 order: the script is there at once, then it WAITS until the video itself has loaded (a video that is still loading is never touched), lets it settle 1.5 s, and only then looks for captions. A tab in the background does not load a video, so the clock stops while it is hidden. Every wait has a limit. "No caption list" is only believed 6 s AFTER everything is ready. */
   async function ytWaitReady(vid, aborted, say, log) {
-    const t0 = mono(); let got = null, apiAt = 0, adLogged = false;
-    while (!aborted() && mono() - t0 < 60000) {
-      const secs = Math.round((mono() - t0) / 1000);
+    let t0 = mono(), last = t0, hiddenMs = 0, got = null, fb = null, apiAt = 0, readyAt = 0, paused = false, adLogged = false, hidLogged = false, fetching = false;
+    while (!aborted() && mono() - t0 < 75000) {
+      const now = mono();
+      if (document.hidden && hiddenMs < 25000) {
+        hiddenMs += now - last; t0 += now - last; last = now;
+        if (!hidLogged) { hidLogged = true; log('\u23F8\uFE0F Tab peeche hai: video load ke liye ise samne lao (25 sec tak ruk kar aage badhega)'); }
+        say('\u2460 Is tab ko samne lao, video load hone ka wait\u2026'); await sleep(500); continue;
+      }
+      last = now;
+      const el = now - t0, secs = Math.round(el / 1000);
       if (ytAdShowing()) {
         if (!adLogged) { adLogged = true; log('\u25B6\uFE0F Ad chal raha hai: skip / khatam hone ka wait'); }
         ytSkipAd(); say('\u2460 Ad chal raha hai, wait\u2026 (' + secs + 's)'); await sleep(700); continue;
       }
-      got = ytPlayer(vid);
+      got = ytPlayer(vid) || fb;
+      if (!got && !fetching && el > 9000 && document.readyState === 'complete') {   // nothing found in the page itself: read the watch page once more
+        fetching = true; ytPlayerFromPage(vid).then(r => { if (r) fb = { p: null, r }; });
+      }
       const ps = got && got.r.playabilityStatus;
       if (ps && (ps.status === 'ERROR' || ps.status === 'UNPLAYABLE')) return { got, dead: String(ps.reason || ps.status) };
-      const doc = ytWin().document, pl = doc.querySelector('#movie_player');
-      const apiOk = !!(pl && typeof pl.getPlayerState === 'function') || (!pl && mono() - t0 > 12000);   // mobile site has no #movie_player
-      if (got && apiOk && doc.readyState === 'complete') {
+      const doc = ytWin().document, pl = doc.querySelector('#movie_player'), vd = ytVideoEl();
+      const vOk = !!(vd && (vd.readyState >= 2 || (vd.readyState >= 1 && el > 10000))) || el > 20000 || (document.hidden && hiddenMs >= 25000);   // video has data (or the limit passed: a blocked autoplay must not stop us)
+      const apiOk = vOk && (!pl || typeof pl.getPlayerState === 'function' || el > 12000);
+      if (got && apiOk && (doc.readyState === 'complete' || el > 30000)) {
+        if (!readyAt) { readyAt = now; log('\u2705 Video load ho gaya, thoda settle'); }
+        if (now - readyAt < 1500) { say('\u2460 Video load ho gaya, thoda ruk raha hoon\u2026'); await sleep(300); continue; }
+        if (!paused) { paused = true; try { if (got.p && got.p.pauseVideo) got.p.pauseVideo(); else if (vd && !vd.paused) vd.pause(); } catch (e) {} }   // v5.39: loaded: stop the sound / data use
         if (got.r.captions) return { got };   // caption list is there: nothing more to wait for
-        if (!apiAt) apiAt = mono();
-        if (mono() - apiAt > 6000) return { got };   // all loaded and still no list: the video really has none
+        if (!apiAt) apiAt = now;
+        if (now - apiAt > 6000) return { got };   // all loaded and still no list: the video really has none
         say('\u2460 Caption list ka wait\u2026 (' + secs + 's)');
-      } else say('\u2460 YouTube page / player load ho raha hai\u2026 (' + secs + 's)');
+      } else say('\u2460 YouTube page / video load ho raha hai\u2026 (' + secs + 's)');
       await sleep(400);
     }
     return { got };
@@ -14928,20 +15142,38 @@ function ytParsePasted(raw) {
     };
     let hit = find(); if (hit) return hit;
     for (let k = 0; k < 100 && ytAdShowing() && !aborted(); k++) { ytSkipAd(); await sleep(700); }   // the captions request only happens after an ad
-    try { if (player) { player.loadModule('captions'); player.playVideo(); } } catch (e) {}
+    try { if (player) { player.loadModule('captions'); player.playVideo(); } else { const v = ytVideoEl(); if (v) { v.muted = true; ytPlayedByUs = true; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } } } catch (e) {}
     await sleep(1500);
     const cc = document.querySelector('.ytp-subtitles-button, button.ytmClosedCaptioningButtonButton');
     if (cc && cc.getAttribute('aria-pressed') !== 'true') cc.click();
     for (let k = 0; k < 24 && !hit && !aborted(); k++) { await sleep(500); hit = find(); }
     return hit;
   }
+  /* v5.38: the "Show transcript" button and the "more" button of the description are found by their TEXT as well, so the mobile site (other element names than desktop) works too */
+  function ytTranscriptBtn() {
+    const d = document.querySelector('ytd-video-description-transcript-section-renderer button'); if (d) return d;
+    const re = /show transcript|transcript|ट्रांसक्रिप्ट|ट्रांसस्क्रिप्ट|प्रतिलेख/i, list = document.querySelectorAll('button, [role="button"], a');
+    for (let i = 0; i < list.length; i++) {
+      const e = list[i], t = String(e.getAttribute('aria-label') || e.innerText || e.textContent || '').trim();
+      if (t && t.length < 50 && re.test(t)) return e;
+    }
+    return null;
+  }
+  function ytClickMore() {
+    try {
+      const d = document.querySelector('ytd-watch-metadata #expand, #description-inline-expander #expand'); if (d) { d.click(); return true; }
+      const re = /^(\.{3}|\u2026)?\s*(more|और देखें|अधिक)\s*$/i, list = document.querySelectorAll('button, [role="button"], tp-yt-paper-button');
+      for (let i = 0; i < list.length; i++) { const t = String(list[i].innerText || list[i].textContent || '').trim(); if (t && t.length < 20 && re.test(t)) { list[i].click(); return true; } }
+    } catch (e) {}
+    return false;
+  }
   async function ytFromPanel(aborted) {   // last resort inside YouTube: open "Show transcript" and read it from the page
     const rows = () => [...document.querySelectorAll('ytd-transcript-segment-renderer, transcript-segment-view-model, ytm-transcript-segment-renderer')];
     if (!rows().length) {
       let btn = null;
       for (let k = 0; k < 16 && !btn && !aborted(); k++) {   // the description section loads late: wait for the button instead of giving up at once
-        if (k === 0 || k === 6) { const more = document.querySelector('ytd-watch-metadata #expand, #description-inline-expander #expand'); if (more) { more.click(); await sleep(700); } }
-        btn = document.querySelector('ytd-video-description-transcript-section-renderer button');
+        if (k === 0 || k === 6) { if (ytClickMore()) await sleep(700); }
+        btn = ytTranscriptBtn();
         if (!btn) await sleep(500);
       }
       if (!btn) return [];
@@ -14967,10 +15199,10 @@ function ytParsePasted(raw) {
     return segs[segs.length - 1][0] >= duration * 0.5 || ytChars(segs) >= duration * 3;
   }
   async function ytSide(job) {
-    const ui = makePanel(['\u2460 Page', '\u2461 Captions', '\u2462 Text', '\u2463 Wapas'], 'Quiz Auto Bridge \u00B7 YouTube');
+    const ui = makePanel(['Page', 'Captions', 'Text', 'Wapas'], null, 'YouTube transcript', job && job.id);
     const beat = ytBeat(job);
     let pl = null;   // the video player: never leave it playing after a failed run
-    const pauseIt = () => { try { if (pl) pl.pauseVideo(); } catch (e) {} };
+    const pauseIt = () => { try { if (pl) pl.pauseVideo(); else if (ytPlayedByUs) { const v = ytVideoEl(); if (v) v.pause(); } } catch (e) {} };
     const trail = []; let cur = 1, halt = false;
     const SUB = 'Is tab ko khula rakho, kaam hone par khud wapas bhej dega.';
     const log = t => { trail.push(t); ui.setTrail(trail.slice(-7).join('\n')); };
@@ -15012,10 +15244,11 @@ function ytParsePasted(raw) {
     if (aborted()) { cancelled(); return; }
     if (rd.dead) { fail('Ye video chal nahi sakti (' + rd.dead.slice(0, 90) + ')'); return; }
     const got = rd.got; pl = got && got.p;
-    if (!got) { if (retryPage('YouTube ka player load nahi hua.')) return; fail('YouTube page load nahi hua (net / login check karo), dobara try karo'); return; }
+    if (!got) { if (retryPage('YouTube ka player load nahi hua.')) return; toGemini('YouTube page load nahi hua.', '', 0); return; }
     if (got.r.videoDetails && (got.r.videoDetails.isLive || got.r.videoDetails.isUpcoming)) { fail('Ye live / upcoming video hai, iska transcript abhi nahi ban sakta'); return; }
     const details = (got && got.r.videoDetails) || {};
     const title = details.title || document.title.replace(/ - YouTube$/, ''), duration = Number(details.lengthSeconds) || 0;
+    ytCtx.title = title; ytCtx.duration = duration;
     log('\u2705 Page ready' + (title ? ': ' + title.slice(0, 40) : ''));
 
     /* 2. caption list */
@@ -15027,7 +15260,7 @@ function ytParsePasted(raw) {
 
     /* 3. the text: caption file -> player token (retried) -> transcript panel; keeps the fullest result, stops at the first complete one */
     step(3, '\u2462 Transcript nikal raha hoon\u2026'); ui.setProgress(2, 4);
-    let best = [];
+    let best = []; const tRun = mono();
     const take = (segs, how) => {
       if (!segs.length) return false;
       const full = ytEnough(segs, duration);
@@ -15040,7 +15273,7 @@ function ytParsePasted(raw) {
       const u = new URL(track.baseUrl, location.origin); u.searchParams.set('fmt', 'json3');
       say('\u2462 Caption file le raha hoon\u2026');
       ok = take(await ytFetchTrack(u.href), 'caption file');
-      for (let round = 1; !ok && round <= 3 && !aborted(); round++) {
+      for (let round = 1; !ok && round <= 3 && !aborted() && mono() - tRun < 120000; round++) {
         log('\uD83D\uDD04 YouTube ka token le raha hoon (' + round + '/3)');   // not an error: YouTube gives captions only with the player's own token
         say('\u2462 Player se token le raha hoon\u2026 (' + round + '/3)');
         const t = await ytTokenFromPlayer(got && got.p, job.vid, aborted);
@@ -15065,11 +15298,11 @@ function ytParsePasted(raw) {
       const joined = best.map(x => x[1]).join(' ');
       const hindi = (joined.match(/[ऀ-ॿ]/g) || []).length > joined.length * 0.2;
       ytDeliver(job, { ok: true, source: 'captions', title, duration, lang: track ? ytLang(track) : (hindi ? 'hi' : 'en'), auto: !!(track && track.kind === 'asr'), segments: best, warn: ok ? '' : 'transcript adhura lag raha hai, video ke aakhir tak nahi pahunchi' });
-      try { if (got && got.p) got.p.pauseVideo(); } catch (e) {}
+      pauseIt();
       ui.setProgress(4, 4);
       ui.setStep(4, '\u2705 Transcript mil gaya' + (ok ? '' : ' (adhura)'), 'Quiz GPT tab par wapas jao.');
       ui.setButtons([{ label: 'Ye tab band karo', primary: true, fn: () => window.close() }]); ui.showClose();
-      setTimeout(() => { try { window.close(); } catch (e) {} }, 2500);
+      setTimeout(() => { try { window.close(); } catch (e) {} setTimeout(() => { try { ui.setStep(4, '\u2705 Transcript mil gaya. Ye tab band kar do, Quiz GPT khud aage badhega', ''); } catch (e) {} }, 1200); }, 2500);   // v5.39: if the browser refuses to close it, say what to do
       return;
     }
     if (track && retryPage('Captions hain par YouTube ne nahi diye.')) return;
@@ -15123,7 +15356,7 @@ function ytParsePasted(raw) {
   }
   async function ytGeminiSide(job) {
     ytBeat(job);
-    const ui = makePanel();
+    const ui = makePanel(undefined, undefined, 'YouTube \u00B7 Gemini', job && job.id);
     const ss0 = ui.setStep; ui.setStep = (n, t, sub, o) => { ytLiveMsg = 'Gemini: ' + t; ss0(n, t, sub, o); };
     const fail = msg => {
       ytDeliver(job, { ok: false, error: msg });
@@ -15164,10 +15397,42 @@ function ytParsePasted(raw) {
     ui.setButtons([{ label: 'Ye tab band karo', primary: true, fn: () => window.close() }]); ui.showClose();
   }
 
+  /* v5.38: the YouTube tab starts as soon as its job is there. A brand-new tab can load faster than the script storage reaches it from the app tab, so it keeps looking for up to 30 s (and reacts to the change at once), shows that it is alive, and starts only ONCE. */
+  const ytCtx = { title: '', duration: 0 };   // what the YouTube tab already knows about the video (used by the Gemini fallback)
+  function ytScriptError(job, e) {   // v5.39: an unexpected script error is not the end: Gemini is tried ONCE, then a clear error
+    const msg = 'script error: ' + String(e && e.message || e).slice(0, 120);
+    try {
+      const j = ytGet(K_YT);
+      if (!j || j.id !== job.id || j.done || j.stage !== 'youtube' || j.gemTried) { ytDeliver(job, { ok: false, error: msg }); return; }
+      Object.assign(j, { stage: 'gemini', stageTs: Date.now(), claim: '', gemTried: 1, title: ytCtx.title || '', duration: ytCtx.duration || 0 });
+      ytJobSave(j);
+      setTimeout(() => { try { location.href = 'https://gemini.google.com/app#qzyt=' + j.id; } catch (e2) { ytDeliver(job, { ok: false, error: msg }); } }, 1500);
+    } catch (e2) { ytDeliver(job, { ok: false, error: msg }); }
+  }
+  function ytBoot() {
+    let started = false, busy = false;
+    const hint = /qzyt=/.test(location.hash);
+    const go = () => {
+      if (started) return true;
+      if (busy) return false;   // claiming the job writes the storage, which calls the change listener again: never start twice
+      let j = null; busy = true;
+      try { j = ytMyJob('youtube'); } finally { busy = false; }
+      if (!j) return false;
+      started = true;
+      ytSide(j).catch(e => { console.warn('[QuizBridge] yt', e); ytScriptError(j, e); });
+      return true;
+    };
+    if (go()) return;
+    if (hint) { try { flash('Quiz GPT script chal rahi hai, job ka wait\u2026', 3500); } catch (e) {} }
+    try { if (typeof GM_addValueChangeListener === 'function') GM_addValueChangeListener(K_YT, () => { go(); }); } catch (e) {}
+    const t0 = mono(), iv = setInterval(() => {
+      if (go()) { clearInterval(iv); return; }
+      if (mono() - t0 > 30000) { clearInterval(iv); if (hint) { try { flash('Quiz GPT: job nahi mila. Quiz GPT tab me dobara dabao.', 6000); } catch (e) {} } }
+    }, 500);
+  }
   // @match limits this script to YOUR app domain, YouTube and the 3 AI sites.
   if (/(^|\.)youtube\.com$/.test(location.hostname)) {
-    const j = ytMyJob('youtube');
-    if (j) ytSide(j).catch(e => { console.warn('[QuizBridge] yt', e); ytDeliver(j, { ok: false, error: 'script error: ' + String(e && e.message || e).slice(0, 120) }); });
+    ytBoot();
   }
   else if (/(^|\.)(gemini\.google\.com|chatgpt\.com|chat\.openai\.com|claude\.ai)$/.test(location.hostname)) {
     const yj = location.hostname === 'gemini.google.com' && !wasHardReload() ? ytMyJob('gemini') : null;
@@ -15236,14 +15501,14 @@ function ytParsePasted(raw) {
   const getSrc = () => document.getElementById('bridgeScriptSrc').textContent.replace(/__APP_ORIGIN__/g, location.origin).replace(/__APP_URL__/g, location.origin + location.pathname).trim() + '\n';
   document.getElementById('bridgeCopyBtn').addEventListener('click', async () => {
     if (!/^https?:/.test(location.origin)) { showToast('Script ke liye app ko http/https link se kholo (file se nahi)'); return; }
-    const ok = await copyToClipboard(getSrc(), 'quiz-auto-bridge.user.js');
+    const ok = await copyToClipboard(getSrc(), 'v-script.user.js');
     try { if (window.closeSavedMenuForWorkflow) window.closeSavedMenuForWorkflow(); else document.getElementById('savedQuizzesModal').classList.remove('show'); } catch (e) {}
     showToast(ok ? 'Script copy ho gayi — extension me New script me paste karo' : 'Copy nahi hua, script file download ho gayi');
   });
   document.getElementById('bridgeFileBtn').addEventListener('click', () => {
     if (!/^https?:/.test(location.origin)) { showToast('Script ke liye app ko http/https link se kholo (file se nahi)'); return; }
     const url = URL.createObjectURL(new Blob([getSrc()], { type: 'text/javascript;charset=utf-8' }));
-    const a = document.createElement('a'); a.href = url; a.download = 'quiz-auto-bridge.user.js';
+    const a = document.createElement('a'); a.href = url; a.download = 'v-script.user.js';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     try { if (window.closeSavedMenuForWorkflow) window.closeSavedMenuForWorkflow(); else document.getElementById('savedQuizzesModal').classList.remove('show'); } catch (e) {}
