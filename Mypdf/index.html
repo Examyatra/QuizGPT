@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vpdf"><meta name="theme-color" content="#1a1a2e">
 <script>try{var _t=localStorage.getItem("pa_theme");if(_t&&_t!="auto")document.documentElement.dataset.theme=_t}catch(e){}</script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" type="image/png" href="icon-192.png">
-<meta name="app-version" content="1.5.31">
+<meta name="app-version" content="1.5.33">
 <title>Vpdf</title>
 <style>
 /* ===== CSS TOKENS ===== */
@@ -3353,7 +3353,7 @@ if("launchQueue"in window)launchQueue.setConsumer(async p=>{if(p.files&&p.files[
 
 
 /* ===== VERSION + SAFE STORAGE ===== */
-const APP_VERSION="1.5.31",SCHEMA=2;  /* change APP_VERSION together with APP_VERSION in sw.js; bump SCHEMA only when the data format changes */
+const APP_VERSION="1.5.33",SCHEMA=2;  /* change APP_VERSION together with APP_VERSION in sw.js; bump SCHEMA only when the data format changes */
 let curFp="",curPfp="",SWV="",updating=false;
 const sid=id=>{let h=5381;for(const c of String(id))h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36).slice(0,6)};
 async function fpOf(f){try{const b=await new Blob([String(f.size),f.slice(0,262144),f.size>524288?f.slice(f.size-262144):new Blob()]).arrayBuffer();
@@ -4289,4 +4289,197 @@ var PHL=[];
     if(r&&typeof r.then==="function")return r.then(v=>{fin();return v},e=>{fin();throw e});fin();return r}}catch(x){}};
   ["draw","snap","pgDoctor","freezePen","recog","autoStraight","erase","lcFast","darken","dkConvert","dkSharpen"].forEach(n=>wS(n,40));
   ["flush","persist","syncOne","zipOf","draw1","tgSend","showLib","openFile"].forEach(wA)})();
-</script></body></html>
+</script>
+<!-- v1.5.33 — Floating Timer (stopwatch + countdown), audited + compact rewrite of v1.5.32. Self-contained: own CSS, own script, own localStorage keys (pa_ft_*). Remove this block + the README section to remove the feature. -->
+<style>
+/* pill: 28 px high, glass look, dimmed while idle so it never competes with the page; full brightness while touched / running a popup / finishing */
+#ft{position:fixed;left:0;top:0;z-index:262;display:none;align-items:center;gap:1px;height:28px;box-sizing:border-box;padding:0 3px 0 9px;border-radius:999px;background:color-mix(in srgb,var(--bar) 84%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--tx);border:1px solid var(--bd);box-shadow:0 2px 8px rgba(0,0,0,.2);font-family:system-ui,-apple-system,sans-serif;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;opacity:.8;transition:opacity .25s ease,box-shadow .2s ease}
+#ft.act,#ft.drag,#ft.open,#ft.done{opacity:1}
+#ft.drag{cursor:grabbing;box-shadow:0 6px 18px rgba(0,0,0,.32)}
+#ft .ft-t{font-size:13px;line-height:1;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:.1px;min-width:36px;text-align:center;padding-right:3px}
+#ft.run .ft-t{color:var(--ac)}
+#ft button{position:relative;width:22px;height:22px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:var(--tx);display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#ft button::after{content:"";position:absolute;inset:-3px}              /* bigger touch target than the 22 px circle */
+#ft button svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#ft .ft-go{background:var(--ac);color:#fff}
+#ft .ft-go svg{fill:currentColor;stroke:none}
+#ft.run .ft-go{background:#e5484d}
+#ft .ft-go:active{filter:brightness(.88)}
+#ft .ft-rs:active,#ft .ft-ar:active{background:var(--btn-hover)}
+#ft .ft-ar svg{transition:transform .18s ease}
+#ft.open .ft-ar svg{transform:rotate(180deg)}
+#ft.done{animation:ftflash .5s ease-in-out 4}
+@keyframes ftflash{0%,100%{box-shadow:0 2px 8px rgba(0,0,0,.2)}50%{box-shadow:0 0 0 5px rgba(229,72,77,.55),0 2px 8px rgba(0,0,0,.2)}}
+@media (prefers-reduced-motion:reduce){#ft.done{animation:none;box-shadow:0 0 0 4px rgba(229,72,77,.55)}#ft,#ft .ft-ar svg{transition:none}}
+/* popup: small, one column, no help text */
+#ftp{position:fixed;z-index:263;display:none;width:216px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box;padding:8px;border-radius:12px;background:var(--panel-bg);color:var(--tx);border:1px solid var(--panel-bd);box-shadow:var(--panel-shadow);font:12.5px/1.2 system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+#ftp button{font:inherit;color:var(--tx);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#ftp .ft-seg{display:flex;gap:2px;background:var(--btn-bg);border-radius:8px;padding:2px}
+#ftp .ft-seg button{flex:1;border:0;border-radius:6px;padding:6px 2px;background:transparent;font-weight:600}
+#ftp .ft-seg button.on{background:var(--ac);color:#fff}
+#ftp .ft-row{display:flex;align-items:center;gap:4px;margin-top:7px}
+#ftp .ft-in{width:44px;height:30px;box-sizing:border-box;padding:0 4px;border-radius:8px;border:1px solid var(--bd);background:var(--btn-bg);color:var(--tx);font:16px system-ui,-apple-system,sans-serif;text-align:center}   /* 16 px = iOS does not zoom the page on focus */
+#ftp .ft-in.bad{border-color:#e5484d;box-shadow:0 0 0 2px rgba(229,72,77,.35)}
+#ftp .ft-sep{font-weight:700;opacity:.6}
+#ftp .ft-set{flex:1;height:30px;border:0;border-radius:8px;background:var(--ac);color:#fff;font-weight:600}
+#ftp .ft-chip{flex:1;border:1px solid var(--bd);background:var(--btn-bg);border-radius:999px;padding:6px 0;font-size:12px}
+#ftp .ft-hd{display:flex;justify-content:space-between;align-items:center;margin:9px 0 4px;font-size:11px;font-weight:700;opacity:.7;letter-spacing:.3px;text-transform:uppercase}
+#ftp .ft-clr{border:0;background:transparent;opacity:.9;padding:2px 4px;font-size:11px;font-weight:600;color:var(--ac)}
+#ftp .ft-h{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;border:0;background:var(--btn-bg);border-radius:8px;padding:6px 8px;margin-bottom:3px;font-size:12px;text-align:left}
+#ftp .ft-h small{opacity:.6;font-size:10.5px;white-space:nowrap}
+#ftp .ft-none{opacity:.55;padding:2px 1px 4px}
+#ftp label{display:flex;align-items:center;gap:5px;cursor:pointer;flex:1}
+#ftp label input{width:15px;height:15px;margin:0}
+</style>
+<script>
+(function(){
+  "use strict";
+  const LS=(k,v)=>{try{if(v===undefined){const s=localStorage.getItem(k);return s==null?null:JSON.parse(s)}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+  const KS="pa_ft_state",KH="pa_ft_hist",KP="pa_ft_pos",KO="pa_ft_opt";
+  const MAXT=(999*60+59)*1000,now=Date.now,pad=n=>String(n).padStart(2,"0"),isN=v=>typeof v==="number"&&isFinite(v);
+  const clampT=v=>Math.min(MAXT,Math.max(1000,Math.round((isN(v)?v:300000)/1000)*1000));
+  const c01=v=>Math.min(1,Math.max(0,v));
+  /* ---- state: everything read from storage is validated, so an old or damaged value can never break the timer ---- */
+  const rs=LS(KS)||{};
+  let S={mode:rs.mode==="down"?"down":"up",target:clampT(rs.target),acc:isN(rs.acc)&&rs.acc>0?rs.acc:0,t0:isN(rs.t0)?Math.min(rs.t0,now()):null,done:!!rs.done,sid:isN(rs.sid)?rs.sid:0};
+  const rh=LS(KH);
+  let H=(Array.isArray(rh)?rh:[]).filter(r=>r&&isN(r.sid)&&(r.mode==="up"||r.mode==="down")&&isN(r.el)&&isN(r.ts)).map(r=>({sid:r.sid,mode:r.mode,target:clampT(r.target),el:r.el,end:r.end,ts:r.ts})).slice(0,5);
+  const ro=LS(KO)||{},O={vib:ro.vib!==false,snd:ro.snd===true};
+  let iv=0,AC=null,POS=null,dg=null,actT=0,doneT=0,lastRun=null,lastLen=0;
+  const save=()=>LS(KS,S);
+  const el=()=>Math.max(0,S.acc+(S.t0?now()-S.t0:0));                      /* wall-clock based: correct after sleep / reload */
+  const fmtS=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+":"+pad(m):pad(m))+":"+pad(s%60)};
+  const ago=t=>{const m=Math.round((now()-t)/6e4);return m<1?"now":m<60?m+"m ago":m<1440?Math.round(m/60)+"h ago":Math.round(m/1440)+"d ago"};
+  /* ---- DOM ---- */
+  const ICO={
+    play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>',
+    pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>',
+    reset:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
+    down:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'};
+  const ft=document.createElement("div");ft.id="ft";ft.setAttribute("role","group");ft.setAttribute("aria-label","Study timer");
+  ft.innerHTML='<span class="ft-t">00:00</span><button class="ft-go" type="button"></button><button class="ft-rs" type="button" aria-label="Reset" title="Reset">'+ICO.reset+'</button><button class="ft-ar" type="button" aria-label="History and settings" title="History and settings" aria-expanded="false">'+ICO.down+'</button>';
+  const pop=document.createElement("div");pop.id="ftp";
+  const sa=document.createElement("div");sa.setAttribute("aria-hidden","true");   /* probe: reads the device safe-area (notch / status bar) */
+  sa.style.cssText="position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)";
+  document.body.append(ft,pop,sa);
+  const T=ft.querySelector(".ft-t"),GO=ft.querySelector(".ft-go"),RS=ft.querySelector(".ft-rs"),AR=ft.querySelector(".ft-ar");
+  ft.addEventListener("contextmenu",e=>e.preventDefault());
+  /* ---- history: last 5, one entry per run (a finished run keeps its tick even if you press Reset afterwards) ---- */
+  function logRun(end){const e=el();if(e<1000)return;const r={sid:S.sid,mode:S.mode,target:S.target,el:e,end,ts:now()};H=H.filter(x=>x.sid!==r.sid);H.unshift(r);H=H.slice(0,5);LS(KH,H)}
+  /* ---- sound / vibration at the end of a countdown ---- */
+  function audio(){AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume().catch(()=>{});return AC}
+  function beep(){try{const c=audio(),t=c.currentTime;[0,.22].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.12,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.16);o.connect(g);g.connect(c.destination);o.start(t+d);o.stop(t+d+.18)})}catch(e){}}
+  function alarm(quiet){
+    ft.classList.remove("done");void ft.offsetWidth;ft.classList.add("done");clearTimeout(doneT);doneT=setTimeout(()=>ft.classList.remove("done"),2400);
+    if(quiet)return;                                                       /* finished long ago (tab was asleep): show the result, no late buzz */
+    if(O.vib){try{navigator.vibrate&&navigator.vibrate([150,90,150])}catch(e){}}
+    if(O.snd)beep();
+  }
+  /* ---- state machine ---- */
+  function sched(){                                                        /* wake exactly when the shown second changes (1 wake-up / s, no 200 ms polling) */
+    clearTimeout(iv);iv=0;if(!S.t0)return;
+    const e=el();let d;
+    if(S.mode==="down"){const r=S.target-e;d=Math.min(r,r-(Math.ceil(r/1000)-1)*1000)}else d=1000-e%1000;
+    iv=setTimeout(tick,Math.max(30,Math.min(1000,d))+8)}
+  function tick(){
+    clearTimeout(iv);iv=0;
+    if(!S.t0){render();return}
+    if(S.mode==="down"&&el()>=S.target){finish(el()-S.target>8000);return}
+    render();sched()}
+  function finish(quiet){S.acc=S.target;S.t0=null;S.done=true;logRun("done");save();clearTimeout(iv);iv=0;render();alarm(quiet);if(popOpen()){fillPop();place()}}
+  function start(){
+    if(S.done){S.acc=0;S.done=false}
+    if(S.acc===0)S.sid=now();
+    S.t0=now();save();
+    if(O.snd){try{audio()}catch(e){}}                                      /* the Start tap is the user gesture iOS needs to allow the end beep */
+    render();sched()}
+  function stop(){S.acc=S.mode==="down"?Math.min(el(),S.target):el();S.t0=null;logRun("stopped");save();clearTimeout(iv);iv=0;render();if(popOpen()){fillPop();place()}}
+  function reset(){if(!S.done&&(S.t0||S.acc>=1000))logRun("reset");S.acc=0;S.t0=null;S.done=false;save();clearTimeout(iv);iv=0;render();if(popOpen()){fillPop();place()}}
+  function setMode(m,target){
+    if(S.t0||S.acc)reset();
+    S.mode=m;if(target!=null)S.target=clampT(target);S.acc=0;S.t0=null;S.done=false;save();render();if(popOpen()){fillPop();place()}}
+  function render(){
+    const run=!!S.t0,sec=S.mode==="down"?Math.ceil(Math.max(0,S.target-el())/1000):Math.floor(el()/1000),txt=fmtS(sec);   /* countdown rounds UP: 05:00 stays 05:00 for the first second */
+    if(txt!==T.textContent){T.textContent=txt;if(txt.length!==lastLen){lastLen=txt.length;if(ft.style.display==="flex")applyPos()}}
+    ft.classList.toggle("run",run);
+    if(run!==lastRun){lastRun=run;GO.innerHTML=run?ICO.pause:ICO.play;GO.setAttribute("aria-label",run?"Pause":"Start");GO.title=run?"Pause":"Start"}
+    T.title=S.mode==="down"?"Timer":"Stopwatch"}
+  GO.onclick=()=>S.t0?stop():start();RS.onclick=reset;
+  /* ---- popup ---- */
+  const popOpen=()=>pop.style.display==="block";
+  function fillPop(){
+    const down=S.mode==="down",tm=Math.floor(S.target/6e4),ts=Math.floor(S.target/1000)%60;
+    let h='<div class="ft-seg"><button type="button" data-m="up" class="'+(down?"":"on")+'">Stopwatch</button><button type="button" data-m="down" class="'+(down?"on":"")+'">Timer</button></div>';
+    if(down){
+      h+='<div class="ft-row"><input id="ft-min" class="ft-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="'+tm+'" aria-label="Minutes" title="Minutes"><span class="ft-sep">:</span><input id="ft-sec" class="ft-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="'+pad(ts)+'" aria-label="Seconds" title="Seconds"><button class="ft-set" type="button">Set</button></div>';
+      h+='<div class="ft-row">'+[1,5,10,25,45].map(m=>'<button class="ft-chip" type="button" data-q="'+m+'">'+m+'m</button>').join("")+'</div>'}
+    h+='<div class="ft-hd"><span>Recent</span>'+(H.length?'<button class="ft-clr" type="button" data-clr="1">Clear</button>':"")+'</div>';
+    h+=H.length?H.map((r,i)=>{const d=r.mode==="down";return'<button class="ft-h" type="button" data-i="'+i+'"><span>'+(d?"Timer "+fmtS(Math.round(r.target/1000)):"Stopwatch")+" · "+fmtS(r.el/1000)+(r.end==="done"?" ✓":"")+'</span><small>'+ago(r.ts)+'</small></button>'}).join(""):'<div class="ft-none">No history yet</div>';
+    h+='<div class="ft-row" style="margin-top:8px"><label><input type="checkbox" id="ft-vib"'+(O.vib?" checked":"")+'> Vibrate</label><label><input type="checkbox" id="ft-snd"'+(O.snd?" checked":"")+'> Beep</label></div>';
+    pop.innerHTML=h}
+  function place(){
+    if(!popOpen())return;
+    const r=ft.getBoundingClientRect(),vw=innerWidth,vh=window.visualViewport?visualViewport.height:innerHeight,w=pop.offsetWidth,ph=pop.offsetHeight;
+    const l=Math.min(Math.max(8,r.right-w),vw-w-8);let t=r.bottom+6;
+    if(t+ph>vh-8)t=r.top-ph-6>8?r.top-ph-6:Math.max(8,vh-ph-8);
+    pop.style.left=l+"px";pop.style.top=t+"px"}
+  function openPop(){fillPop();pop.style.display="block";ft.classList.add("open");AR.setAttribute("aria-expanded","true");place()}
+  function closePop(){pop.style.display="none";ft.classList.remove("open");AR.setAttribute("aria-expanded","false")}
+  AR.onclick=e=>{e.stopPropagation();popOpen()?closePop():openPop()};
+  pop.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Escape")closePop();if(e.key==="Enter"&&e.target.classList.contains("ft-in")){const b=pop.querySelector(".ft-set");if(b)b.click()}});
+  pop.addEventListener("input",e=>{const t=e.target;if(t.classList.contains("ft-in")){const v=t.value.replace(/\D/g,"").slice(0,t.maxLength);if(v!==t.value)t.value=v}});
+  pop.addEventListener("focusin",e=>{if(e.target.classList.contains("ft-in"))setTimeout(()=>{try{e.target.select()}catch(x){}},0)});
+  pop.addEventListener("click",e=>{
+    const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.m){setMode(b.dataset.m);return}
+    if(b.classList.contains("ft-set")){
+      const mi=pop.querySelector("#ft-min"),si=pop.querySelector("#ft-sec"),ms=((parseInt(mi.value,10)||0)*60+Math.min(59,parseInt(si.value,10)||0))*1000;
+      if(ms<1000){[mi,si].forEach(x=>x.classList.add("bad"));setTimeout(()=>[mi,si].forEach(x=>x.classList.remove("bad")),700);return}   /* 00:00 is not a timer */
+      setMode("down",ms);closePop();return}
+    if(b.dataset.q){setMode("down",+b.dataset.q*6e4);closePop();return}
+    if(b.dataset.clr){H=[];LS(KH,H);fillPop();place();return}
+    if(b.dataset.i!=null){const r=H[+b.dataset.i];if(r){setMode(r.mode,r.mode==="down"?r.target:null);closePop()}}});
+  pop.addEventListener("change",e=>{
+    if(e.target.id==="ft-vib"){O.vib=e.target.checked;LS(KO,O);if(O.vib)try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}}
+    if(e.target.id==="ft-snd"){O.snd=e.target.checked;LS(KO,O);if(O.snd)beep()}});
+  document.addEventListener("pointerdown",e=>{if(popOpen()&&!pop.contains(e.target)&&!ft.contains(e.target))closePop()},true);
+  /* ---- position: kept as a fraction of the free screen area, so rotation / full screen / a different window keep it in the same relative place ---- */
+  const M=4,inset=()=>{const c=getComputedStyle(sa);return{t:parseFloat(c.paddingTop)||0,r:parseFloat(c.paddingRight)||0,b:parseFloat(c.paddingBottom)||0,l:parseFloat(c.paddingLeft)||0}};
+  function box(){const s=inset(),w=ft.offsetWidth,h=ft.offsetHeight,x0=s.l+M,y0=s.t+M;return{x0,y0,x1:Math.max(x0,innerWidth-s.r-w-M),y1:Math.max(y0,innerHeight-s.b-h-M)}}
+  function frac(l,t){const b=box();return{fx:c01(b.x1>b.x0?(l-b.x0)/(b.x1-b.x0):0),fy:c01(b.y1>b.y0?(t-b.y0)/(b.y1-b.y0):0)}}
+  function loadPos(){const p=LS(KP);if(!p)return;if(isN(p.fx)&&isN(p.fy)){POS={fx:c01(p.fx),fy:c01(p.fy)};return}
+    if(isN(p.l)&&isN(p.t)){POS=frac(p.l,p.t);LS(KP,POS)}}                    /* v1.5.32 saved pixels: converted once */
+  function applyPos(){
+    const b=box();let l,t;
+    if(POS){l=b.x0+POS.fx*(b.x1-b.x0);t=b.y0+POS.fy*(b.y1-b.y0)}
+    else{const bar=document.getElementById("bar");l=b.x0+.78*(b.x1-b.x0);t=bar&&bar.offsetHeight?bar.getBoundingClientRect().bottom+6:b.y0+2}   /* default: top right area, just under the toolbar */
+    ft.style.left=Math.round(Math.min(b.x1,Math.max(b.x0,l)))+"px";ft.style.top=Math.round(Math.min(b.y1,Math.max(b.y0,t)))+"px"}
+  const touch=()=>{ft.classList.add("act");clearTimeout(actT);actT=setTimeout(()=>ft.classList.remove("act"),2500)};
+  ft.addEventListener("pointerdown",e=>{
+    touch();if(e.target.closest("button")||(e.pointerType==="mouse"&&e.button!==0))return;
+    dg={id:e.pointerId,ox:e.clientX-ft.offsetLeft,oy:e.clientY-ft.offsetTop,x:e.clientX,y:e.clientY,on:false};
+    try{ft.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+  ft.addEventListener("pointermove",e=>{
+    if(!dg||e.pointerId!==dg.id)return;
+    if(!dg.on){if(Math.hypot(e.clientX-dg.x,e.clientY-dg.y)<4)return;dg.on=true;ft.classList.add("drag")}
+    const b=box();ft.style.left=Math.min(b.x1,Math.max(b.x0,e.clientX-dg.ox))+"px";ft.style.top=Math.min(b.y1,Math.max(b.y0,e.clientY-dg.oy))+"px";place()});
+  const up=e=>{if(!dg||(e&&e.pointerId!==dg.id))return;if(dg.on){POS=frac(parseFloat(ft.style.left)||0,parseFloat(ft.style.top)||0);LS(KP,POS)}ft.classList.remove("drag");dg=null};
+  ft.addEventListener("pointerup",up);ft.addEventListener("pointercancel",up);
+  /* ---- shown only while a PDF is open (watches #doc[hidden]; no polling) ---- */
+  function vis(){
+    const d=document.getElementById("doc"),on=!!(d&&!d.hidden),was=ft.style.display==="flex";
+    if(on===was)return;
+    if(!on){ft.style.display="none";closePop();return}
+    ft.style.display="flex";if(!POS)loadPos();applyPos();render()}
+  const dEl=document.getElementById("doc");if(dEl)new MutationObserver(vis).observe(dEl,{attributes:true,attributeFilter:["hidden"]});
+  const relayout=()=>{if(ft.style.display==="flex"){applyPos();place()}};
+  addEventListener("resize",relayout);addEventListener("orientationchange",()=>setTimeout(relayout,250));
+  ["fullscreenchange","webkitfullscreenchange"].forEach(ev=>document.addEventListener(ev,()=>requestAnimationFrame(relayout)));
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
+  addEventListener("pageshow",()=>tick());
+  /* ---- start-up: carry on after a reload (or finish, if the countdown ended meanwhile) ---- */
+  if(S.t0){if(S.mode==="down"&&el()>=S.target)finish(true);else sched()}
+  render();vis();
+})();
+</script>
+</body></html>
