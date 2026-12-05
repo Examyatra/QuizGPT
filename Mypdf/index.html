@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vpdf"><meta name="theme-color" content="#1a1a2e">
 <script>try{var _t=localStorage.getItem("pa_theme");if(_t&&_t!="auto")document.documentElement.dataset.theme=_t}catch(e){}</script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" type="image/png" href="icon-192.png">
-<meta name="app-version" content="1.5.33">
+<meta name="app-version" content="1.5.36">
 <title>Vpdf</title>
 <style>
 /* ===== CSS TOKENS ===== */
@@ -1500,17 +1500,44 @@ async function darken(page,vp,c){
 
 /* ===== INDEXEDDB ===== */
 const DB_VER=6;
+let DBD=null,IDB_SUSPECT=true,IDB_OKT=0,HEALP=null,IDBF=0;   /* v1.5.36: DBD = newest open connection; IDB_SUSPECT = "we just came back, the connection may be dead"; HEALP = the reconnect in progress; IDBF = silent backup retries after a database error */
 let DB=openDB();
-function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open("pa",DB_VER);
+function openDB(){return new Promise((res,rej)=>{let fin=0;const to=setTimeout(()=>{if(!fin){fin=1;rej(new Error("IndexedDB open timeout"))}},1e4);   /* v1.5.36: opening can hang too (iOS) -> give up after 10 s and try again */
+  let r;try{r=indexedDB.open("pa",DB_VER)}catch(e){fin=1;clearTimeout(to);rej(e);return}
   r.onupgradeneeded=()=>{const d=r.result;[["docs",{keyPath:"id"}],["imgs"],["bk",{keyPath:"id"}],["th"],["meta"]].forEach(([n,o])=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)})}; /* add-only — never delete */
-  r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{Promise.resolve().then(()=>persist(true)).catch(()=>{}).then(()=>{try{d.close()}catch(e){}location.reload()})};d.onclose=()=>{DB=openDB()};res(d)};r.onerror=()=>rej(r.error)})}
+  r.onsuccess=()=>{const d=r.result;if(fin){try{d.close()}catch(e){}return}fin=1;clearTimeout(to);DBD=d;d.onversionchange=()=>{Promise.resolve().then(()=>persist(true)).catch(()=>{}).then(()=>{try{d.close()}catch(e){}location.reload()})};d.onclose=()=>{if(DBD===d)DB=openDB()};res(d)};
+  r.onerror=()=>{if(fin)return;fin=1;clearTimeout(to);rej(r.error)}})}
 /* every IndexedDB call: reopens a dead connection, never hangs forever (abort + 20 s timeout) */
-const idb=async(store,m,f,retry)=>{let d;try{d=await DB}catch(e){DB=openDB();d=await DB}
-  return new Promise((res,rej)=>{let fin=0;const to=setTimeout(()=>{if(!fin){fin=1;rej(new Error("IndexedDB timeout"))}},2e4);
+const idb1=async(store,m,f,retry)=>{let d;try{d=await DB}catch(e){DB=openDB();d=await DB}
+  return new Promise((res,rej)=>{let fin=0;const to=setTimeout(()=>{if(!fin){fin=1;IDB_SUSPECT=true;rej(new Error("IndexedDB timeout"))}},2e4);
     try{const t=d.transaction(store,m),o=f(t.objectStore(store));
       t.oncomplete=()=>{fin=1;clearTimeout(to);res(o&&o.result)};
       t.onerror=t.onabort=()=>{fin=1;clearTimeout(to);rej(t.error||new Error("IndexedDB aborted"))}}
-    catch(e){fin=1;clearTimeout(to);if(!retry&&e&&e.name=="InvalidStateError"){DB=openDB();idb(store,m,f,1).then(res,rej)}else rej(e)}})};
+    catch(e){fin=1;clearTimeout(to);if(!retry&&e&&e.name=="InvalidStateError"){DB=openDB();idb1(store,m,f,1).then(res,rej)}else rej(e)}})};
+/* v1.5.36 — SELF-HEALING DATABASE. Why "Telegram backup is failing: IndexedDB timeout" appeared after coming back from another app: when you leave, the backup starts writing
+   to the database at the very moment iPadOS freezes the page. On return the old database connection can be left half-dead: its transactions never finish (no error, they just
+   hang) and every new one queues behind them until the 20 s timeout. The old code kept using that same dead connection, so it failed again and again.
+   Now: (1) idbProbe = a tiny read-write test on the stores the backup uses, answered within a few seconds when the connection is healthy; (2) idbHeal = open a NEW connection,
+   close the old one, test again (up to 3 times); (3) idb() = on a timeout / lost connection, heal once and repeat the same operation (put / get / delete are safe to repeat);
+   (4) on every return to the app the connection is tested BEFORE the backup starts. Nothing is deleted or rewritten by any of this. */
+const idb=async(store,m,f,retry)=>{
+  try{return await idb1(store,m,f,retry)}
+  catch(e){const k=((e&&e.name)||"")+" "+((e&&e.message)||"");
+    if(retry||!/IndexedDB (open )?timeout|connection|closing|InvalidState|UnknownError|backing store/i.test(k))throw e;
+    if(!(await idbHeal("op:"+k.slice(0,60))))throw e;
+    return idb1(store,m,f,1)}};
+function idbProbe(ms){return new Promise(res=>{let fin=0;const end=v=>{if(!fin){fin=1;clearTimeout(to);res(v)}},to=setTimeout(()=>end(false),ms);
+  (async()=>{try{const d=await DB,t=d.transaction(["docs","bk"],"readwrite");t.objectStore("docs").get("__probe");t.objectStore("bk").get("__probe");
+    t.oncomplete=()=>end(true);t.onerror=t.onabort=()=>end(false)}catch(e){end(false)}})()})}
+function idbHeal(why){if(HEALP)return HEALP;
+  HEALP=(async()=>{try{errLog("idb-heal",String(why||"").slice(0,100))}catch(e){}
+    for(let k=0;k<3;k++){const old=DB;DB=openDB();DB.catch(()=>{});old.then(d=>{try{d.close()}catch(e){}},()=>{});
+      if(await idbProbe(4500+k*2500)){IDB_SUSPECT=false;IDB_OKT=Date.now();return true}
+      await new Promise(r=>setTimeout(r,700*(k+1)))}
+    return false})().finally(()=>{HEALP=null});return HEALP}
+async function idbEnsure(){if(!IDB_SUSPECT&&Date.now()-IDB_OKT<2e4)return true;
+  if(await idbProbe(3500)){IDB_SUSPECT=false;IDB_OKT=Date.now();return true}
+  return idbHeal("not answering after returning to the app")}
 const tx=(m,f)=>idb("docs",m,f);
 const itx=(m,f)=>idb("imgs",m,f);
 const btx=(m,f)=>idb("bk",m,f);
@@ -1841,10 +1868,10 @@ function bind(ink,p,i){
   /* v1.4.85 — Draw & hold. While the stroke is down, if the Pencil rests (moves < 6 px) for HOLD_MS and the stroke looks like a line / circle / ellipse /
      rectangle, the stroke is replaced LIVE by the perfect shape (sn = {orig: the real stroke}). A snapped line keeps following the Pencil tip (it stays straight,
      and clicks to 0 / 45 / 90 degrees); other shapes stay fixed. Lifting commits; a degenerate result falls back to the stroke as drawn. */
-  let hT=0,hX=0,hY=0,sn=null;const HOLD_MS=520;
+  let hT=0,hX=0,hY=0,sn=null;const HOLD_MS=450,REST_PX=9;   /* v1.5.35: 450 ms (was 520) and a 9 px rest circle (was 6): the hand always trembles a little while "holding", that must not count as moving */
   const armHold=()=>{clearTimeout(hT);hT=0;if(!shapeOn||!down||!cur||sn||(cur.t!=="pen"&&cur.t!=="hl"))return;hT=setTimeout(holdFire,HOLD_MS)};
   const holdFire=()=>{hT=0;if(!shapeOn||!down||!cur||sn||(cur.t!=="pen"&&cur.t!=="hl")||tool!==cur.t)return;
-    let r=null;try{r=recog(cur)}catch(_){r=null}
+    let r=null;try{r=recog(restTrim(cur,REST_PX))}catch(_){r=null}   /* v1.5.35: the shake while resting is cut off first */
     if(!r)return;sn={orig:cur,mv:0};cur=r;pred=[];lastRaw=null;liveDraw()};
   const sampleOk=x=>{const cx=x.clientX,cy=x.clientY;if(!isFinite(cx)||!isFinite(cy)||(cx===0&&cy===0))return false;
     if(x.pointerId!==undefined&&x.pointerId!==pid)return false;
@@ -1952,7 +1979,7 @@ function bind(ink,p,i){
         if(tool=="pen"&&e.pointerType!="pen"){const a=MSM_A;q2[0]=l[0]+(q2[0]-l[0])*a;q2[1]=l[1]+(q2[1]-l[1])*a}
         cur.p.push(q2)}
       lastMv=Date.now();
-      if(shapeOn&&!sn){const dx=e.clientX-hX,dy=e.clientY-hY;if(dx*dx+dy*dy>36){hX=e.clientX;hY=e.clientY;armHold()}}   /* moved: restart the hold timer; jitter < 6 px does not */
+      if(shapeOn&&!sn){const dx=e.clientX-hX,dy=e.clientY-hY;if(dx*dx+dy*dy>REST_PX*REST_PX){hX=e.clientX;hY=e.clientY;armHold()}}   /* moved: restart the hold timer; jitter inside the rest circle does not */
       pred=[];if(tool=="pen"&&e.pointerType=="pen"){try{if(typeof e.getPredictedEvents==="function"){const hp=cur.p[0].length>2;const tip=cur.p[cur.p.length-1],lim=26/zoom;for(const x of(e.getPredictedEvents()||[]).slice(0,2)){if(!isFinite(x.clientX)||!isFinite(x.clientY)||(x.clientX===0&&x.clientY===0))break;const q3=pt(x);if(Math.hypot(q3[0]-tip[0],q3[1]-tip[1])>lim)break;if(hp)q3.push(lastMul||1);pred.push(q3)}}}catch(_){pred=[]}}}else cur.p[1]=q;
     liveDraw()};
   ink.onpointerup=ink.onpointercancel=e=>{if(!down)return;if(e&&cur&&e.pointerId!==pid)return;down=false;clearTimeout(hT);hT=0;pred=[];R=null;
@@ -2598,7 +2625,8 @@ async function syncOne(r){
   p.es.push({f:fn+".json",d,k:Object.keys(ch)});p.ids.push(...nw);b.imgs.push(...nw);p.bytes+=add;p.dirty=1;await bPut(b);
 }
 async function autoSync(){await persist();flush(0)}
-addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeout(ina);flush(0,1)}else{clearTimeout(flT);flT=setTimeout(()=>flush(0),6000)}});   /* leaving the app: send what is pending right away (retried later if the phone suspends the app) */
+addEventListener("visibilitychange",()=>{if(document.hidden){IDB_SUSPECT=true;clearTimeout(ina);if(!LOCKN)flush(0,1)}else{IDB_SUSPECT=true;idbEnsure().then(ok=>{if(ok&&tgFailing()&&Date.now()-(tgStat().et||0)>6e4){clearTimeout(flT);flT=setTimeout(()=>flush(0),2500)}}).catch(()=>{});clearTimeout(flT);flT=setTimeout(()=>flush(0),6000)}});
+addEventListener("pageshow",()=>{IDB_SUSPECT=true;idbEnsure().catch(()=>{})});   /* leaving the app: send what is pending right away (retried later if the phone suspends the app) */
 /* app settings (signature, pen presets, colors, theme) travel inside every backup zip — never the Telegram token */
 const SETK=k=>k=="pa_sig"||k=="pa_presets"||k=="pa_cust"||k=="pa_colrm"||k=="pa_toolorder"||k=="pa_theme"||k=="pa_pinv"||k.startsWith("pa_pen_");
 const appSettings=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SETK(k))o[k]=localStorage.getItem(k)}}catch(e){}return o};
@@ -2641,6 +2669,7 @@ function flush(manual,force,full){if(!manual&&!force&&(Date.now()-lastInk<8000||
   const hold=()=>{if(manual||document.hidden)return false;let b=false;try{b=inkIsDown()||Date.now()-lastInk<4000||!!PEN_DOWN}catch(e){}if(b){clearTimeout(flT);flT=setTimeout(()=>flush(0),8000)}return b};
   if(hold())return;
   try{
+    await idbEnsure();   /* v1.5.36: dead connection after coming back from another app -> fixed here, before anything is read or written */
     if(pdf&&docId)await persist();
     if(full){for(const r of (await dbAll())||[])await bPut({id:r.id,name:r.name,last:{},imgs:[],parts:[{n:1,es:[],ids:[],bytes:0,dirty:0}]})}   /* full backup: rebuild every notebook's backup from scratch and send it all */
     let fe=null;   /* v1.5.09: first non-network error — every other notebook / part is still processed, then it is reported + retried */
@@ -2661,8 +2690,12 @@ function flush(manual,force,full){if(!manual&&!force&&(Date.now()-lastInk<8000||
       for(const[b,p]of out){done(p);await bPut(b)}n=out.length}
     if(n){if(!manual)autoSaved();try{localStorage.setItem("pa_lastbackup",Date.now())}catch(e){}$("#bn").hidden=true;if(tg){tgNote(1);bkN=0}if(!pdf)await showLib();st(tg?`✈️ ${n} backup file(s) sent to Telegram`:"🛟 Backup saved on this device")}
     else if(manual)st(tg?"✈️ Telegram backup is up to date — nothing new to send":"🛟 Nothing new to back up");
-    if(fe)throw fe
+    if(fe)throw fe;
+    IDBF=0
   }catch(e){const msg=(e&&e.message)||String(e);
+    if(/IndexedDB|database|backing store|connection to/i.test(msg)&&IDBF<3){IDBF++;try{errLog("idb-retry",msg)}catch(x){}   /* v1.5.36: not a Telegram problem -> reconnect and try again by itself; no red banner unless 3 tries in a row fail */
+      if(manual)st("🔄 Database connection was stale — reconnecting…");
+      await idbHeal(msg);clearTimeout(flT);flT=setTimeout(()=>flush(manual?1:0),manual?400:2500*IDBF);return}
     if(TG()){if(!document.hidden)tgNote(0,msg);if(!pdf){showLib();checkBackup()}st("❌ Telegram backup failed: "+msg)}else if(manual)st("❌ Backup failed: "+msg);
     if(!manual)bkRetry(msg);if(manual)alert("❌ Backup failed\n\n"+msg+"\n\nYour notes are still safe on this device, and the app will retry automatically.")}
 })}
@@ -2974,7 +3007,8 @@ const LIM=45e6,INACT=12e4,EVERY=9e5;   /* Telegram: send 2 min after the last ed
 let busy=Promise.resolve(),LOCKN=0;const lock=f=>busy=busy.catch(()=>{}).then(()=>{LOCKN++;return Promise.resolve().then(f).finally(()=>{LOCKN--})});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 async function checkBackup(){const t=TG(),bad=t&&tgFailing();if(t&&!bad)return;const docs=(await dbAll())||[];if(!docs.some(r=>r.n>0))return;$("#bnt").textContent=bad?"⚠️ Telegram backup is failing: "+tgStat().err:"✈️ Telegram backup isn't set up — your notes exist only on this device";$("#bnb").textContent=bad?"Fix":"Set up";$("#bn").hidden=false}
-$("#bnb").onclick=()=>{$("#bn").hidden=true;$("#tg").click();smView("tg")};$("#bnx").onclick=()=>$("#bn").hidden=true;
+$("#bnb").onclick=()=>{if(TG()&&tgFailing()&&/IndexedDB|database|backing store|connection to/i.test(tgStat().err||"")){$("#bnt").textContent="🔄 Reconnecting and retrying…";IDBF=0;idbHeal("Fix button").then(()=>flush(1)).then(()=>{if(tgFailing())checkBackup();else $("#bn").hidden=true}).catch(()=>checkBackup());return}   /* v1.5.36: a database problem is fixed right here, no trip to Settings */
+  $("#bn").hidden=true;$("#tg").click();smView("tg")};$("#bnx").onclick=()=>$("#bn").hidden=true;
 
 
 /* ===== PRO FEATURES JS ===== */
@@ -3027,6 +3061,14 @@ function autoStraight(o){const P=o.p,n=P?P.length:0;if(n<6)return null;
     md=Math.max(md,Math.abs(dy*(P[j][0]-a[0])-dx*(P[j][1]-a[1]))/cl)}
   if(cl<.93*Lp||md>Math.max(3,.07*cl)||back>.08*n)return null;
   return{t:o.t==="hl"?"hl":"line",c:o.c,w:o.w,...(oa(o)!=null?{a:o.a}:{}),p:[[a[0],a[1]],lineFix(a,[b[0],b[1]])]}}
+/* v1.5.35 — restTrim: while you hold the Pencil still, the hand / digitizer keeps sending tiny moves; they were added to the stroke, made the path "longer than the
+   chord" and the straight-line test then said "not straight" (the random 20-30 % failures). All trailing points inside the rest circle (REST_PX around the final
+   position) are now collapsed into ONE point (the resting position) before the shape is recognised. The saved stroke is not touched, only the copy that is analysed. */
+function restTrim(o,RP){const P=o.p,n=P?P.length:0;if(n<6)return o;
+  const L=P[n-1],rr=(RP||9)/((typeof zoom==="number"&&zoom>0)?zoom:1);let k=n-1;
+  while(k>0&&Math.hypot(P[k-1][0]-L[0],P[k-1][1]-L[1])<=rr)k--;
+  if(k>=n-2||k<1)return o;
+  return{...o,p:P.slice(0,k).concat([L])}}
 function recog(o){const P=o.p;if(!P||P.length<5)return null;
   for(const q of P)if(!isFinite(q[0])||!isFinite(q[1]))return null;
   let Lp=0;const cum=[0];for(let j=1;j<P.length;j++){Lp+=Math.hypot(P[j][0]-P[j-1][0],P[j][1]-P[j-1][1]);cum.push(Lp)}
@@ -3036,9 +3078,12 @@ function recog(o){const P=o.p;if(!P||P.length<5)return null;
   const a=P[0],b=P[P.length-1],cl=Math.hypot(a[0]-b[0],a[1]-b[1]),hl=o.t==="hl",mk=(t,p)=>({t:hl?"hl":t,c:o.c,w:o.w,...(oa(o)!=null?{a:o.a}:{}),p});
   /* ---- straight line: the line runs from the START point to the END point of the stroke; whatever the hand did in between (waves, dips, bumps) is ignored.
          Accepted when the path is mostly "on its way" from start to end (chord >= 85 % of the path) and never strays more than 10 % of the chord. ---- */
-  if(cl>=24&&cl>=.85*Lp){let md=0,back=0;const dx=b[0]-a[0],dy=b[1]-a[1];
-    for(let j=0;j<R.length;j++){md=Math.max(md,Math.abs(dy*(R[j][0]-a[0])-dx*(R[j][1]-a[1]))/cl);if(j&&((R[j][0]-R[j-1][0])*dx+(R[j][1]-R[j-1][1])*dy)<-.5*cl/R.length)back++}
-    if(md<=Math.max(3,cl*.10)&&back<=.12*R.length)return mk("line",[[a[0],a[1]],lineFix(a,b)]);return null}
+  /* v1.5.35: chord >= 78 % of the path (was 85 %), and the sideways error is judged on the 95th percentile (a tiny hook at the start / a flick at the end no longer
+     decides) with a hard cap of 16 % of the chord for the single worst point (the old rule: worst point <= 10 %). */
+  if(cl>=24&&cl>=.78*Lp){let back=0;const dx=b[0]-a[0],dy=b[1]-a[1],dv=[];
+    for(let j=0;j<R.length;j++){dv.push(Math.abs(dy*(R[j][0]-a[0])-dx*(R[j][1]-a[1]))/cl);if(j&&((R[j][0]-R[j-1][0])*dx+(R[j][1]-R[j-1][1])*dy)<-.5*cl/R.length)back++}
+    const ds=dv.slice().sort((u,v)=>u-v),p95=ds[Math.floor(.95*(ds.length-1))],md=ds[ds.length-1];
+    if(p95<=Math.max(3,cl*.10)&&md<=Math.max(4.5,cl*.16)&&back<=.12*R.length)return mk("line",[[a[0],a[1]],lineFix(a,b)]);return null}
   if(hl)return null;
   /* ---- closed shapes: ends meet (or overlap), big enough, not a flat sliver ---- */
   if(dg<28||cl>.28*dg||Math.min(bw,bh)<10||Math.min(bw,bh)<.12*Math.max(bw,bh))return null;
@@ -3353,7 +3398,7 @@ if("launchQueue"in window)launchQueue.setConsumer(async p=>{if(p.files&&p.files[
 
 
 /* ===== VERSION + SAFE STORAGE ===== */
-const APP_VERSION="1.5.33",SCHEMA=2;  /* change APP_VERSION together with APP_VERSION in sw.js; bump SCHEMA only when the data format changes */
+const APP_VERSION="1.5.36",SCHEMA=2;  /* change APP_VERSION together with APP_VERSION in sw.js; bump SCHEMA only when the data format changes */
 let curFp="",curPfp="",SWV="",updating=false;
 const sid=id=>{let h=5381;for(const c of String(id))h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36).slice(0,6)};
 async function fpOf(f){try{const b=await new Blob([String(f.size),f.slice(0,262144),f.size>524288?f.slice(f.size-262144):new Blob()]).arrayBuffer();
@@ -4290,7 +4335,7 @@ var PHL=[];
   ["draw","snap","pgDoctor","freezePen","recog","autoStraight","erase","lcFast","darken","dkConvert","dkSharpen"].forEach(n=>wS(n,40));
   ["flush","persist","syncOne","zipOf","draw1","tgSend","showLib","openFile"].forEach(wA)})();
 </script>
-<!-- v1.5.33 — Floating Timer (stopwatch + countdown), audited + compact rewrite of v1.5.32. Self-contained: own CSS, own script, own localStorage keys (pa_ft_*). Remove this block + the README section to remove the feature. -->
+<!-- v1.5.34 — Floating Timer (stopwatch + countdown): v1.5.33 + Total time row + inline "Are you sure?" on Clear. Self-contained: own CSS, own script, own localStorage keys (pa_ft_*). Remove this block + the README section to remove the feature. -->
 <style>
 /* pill: 28 px high, glass look, dimmed while idle so it never competes with the page; full brightness while touched / running a popup / finishing */
 #ft{position:fixed;left:0;top:0;z-index:262;display:none;align-items:center;gap:1px;height:28px;box-sizing:border-box;padding:0 3px 0 9px;border-radius:999px;background:color-mix(in srgb,var(--bar) 84%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--tx);border:1px solid var(--bd);box-shadow:0 2px 8px rgba(0,0,0,.2);font-family:system-ui,-apple-system,sans-serif;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;opacity:.8;transition:opacity .25s ease,box-shadow .2s ease}
@@ -4328,6 +4373,12 @@ var PHL=[];
 #ftp .ft-h{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;border:0;background:var(--btn-bg);border-radius:8px;padding:6px 8px;margin-bottom:3px;font-size:12px;text-align:left}
 #ftp .ft-h small{opacity:.6;font-size:10.5px;white-space:nowrap}
 #ftp .ft-none{opacity:.55;padding:2px 1px 4px}
+#ftp .ft-ask{display:flex;align-items:center;gap:4px;margin:0 0 4px;padding:4px 4px 4px 8px;border-radius:8px;background:color-mix(in srgb,#e5484d 18%,var(--btn-bg));font-size:12px;font-weight:600}
+#ftp .ft-ask span{flex:1}
+#ftp .ft-ask button{border:0;border-radius:6px;padding:5px 10px;background:var(--btn-bg);font-weight:600}
+#ftp .ft-ask .ft-yes{background:#e5484d;color:#fff}
+#ftp .ft-tot{display:flex;justify-content:space-between;align-items:center;margin-top:7px;padding:7px 8px;border-radius:8px;background:var(--btn-bg);font-size:12px;font-weight:600}
+#ftp .ft-tot b{color:var(--ac);font-size:14px;font-variant-numeric:tabular-nums}
 #ftp label{display:flex;align-items:center;gap:5px;cursor:pointer;flex:1}
 #ftp label input{width:15px;height:15px;margin:0}
 </style>
@@ -4335,7 +4386,7 @@ var PHL=[];
 (function(){
   "use strict";
   const LS=(k,v)=>{try{if(v===undefined){const s=localStorage.getItem(k);return s==null?null:JSON.parse(s)}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
-  const KS="pa_ft_state",KH="pa_ft_hist",KP="pa_ft_pos",KO="pa_ft_opt";
+  const KS="pa_ft_state",KH="pa_ft_hist",KP="pa_ft_pos",KO="pa_ft_opt",KT="pa_ft_total";
   const MAXT=(999*60+59)*1000,now=Date.now,pad=n=>String(n).padStart(2,"0"),isN=v=>typeof v==="number"&&isFinite(v);
   const clampT=v=>Math.min(MAXT,Math.max(1000,Math.round((isN(v)?v:300000)/1000)*1000));
   const c01=v=>Math.min(1,Math.max(0,v));
@@ -4344,8 +4395,10 @@ var PHL=[];
   let S={mode:rs.mode==="down"?"down":"up",target:clampT(rs.target),acc:isN(rs.acc)&&rs.acc>0?rs.acc:0,t0:isN(rs.t0)?Math.min(rs.t0,now()):null,done:!!rs.done,sid:isN(rs.sid)?rs.sid:0};
   const rh=LS(KH);
   let H=(Array.isArray(rh)?rh:[]).filter(r=>r&&isN(r.sid)&&(r.mode==="up"||r.mode==="down")&&isN(r.el)&&isN(r.ts)).map(r=>({sid:r.sid,mode:r.mode,target:clampT(r.target),el:r.el,end:r.end,ts:r.ts})).slice(0,5);
+  const rt=LS(KT)||{};
+  let TOT={sum:isN(rt.sum)&&rt.sum>0?rt.sum:0,sid:isN(rt.sid)?rt.sid:0,last:isN(rt.last)&&rt.last>0?rt.last:0};   /* total studied time over all runs; survives the 5-entry history limit */
   const ro=LS(KO)||{},O={vib:ro.vib!==false,snd:ro.snd===true};
-  let iv=0,AC=null,POS=null,dg=null,actT=0,doneT=0,lastRun=null,lastLen=0;
+  let iv=0,AC=null,POS=null,dg=null,actT=0,doneT=0,lastRun=null,lastLen=0,CF=false,cfT=0;
   const save=()=>LS(KS,S);
   const el=()=>Math.max(0,S.acc+(S.t0?now()-S.t0:0));                      /* wall-clock based: correct after sleep / reload */
   const fmtS=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+":"+pad(m):pad(m))+":"+pad(s%60)};
@@ -4365,7 +4418,9 @@ var PHL=[];
   const T=ft.querySelector(".ft-t"),GO=ft.querySelector(".ft-go"),RS=ft.querySelector(".ft-rs"),AR=ft.querySelector(".ft-ar");
   ft.addEventListener("contextmenu",e=>e.preventDefault());
   /* ---- history: last 5, one entry per run (a finished run keeps its tick even if you press Reset afterwards) ---- */
-  function logRun(end){const e=el();if(e<1000)return;const r={sid:S.sid,mode:S.mode,target:S.target,el:e,end,ts:now()};H=H.filter(x=>x.sid!==r.sid);H.unshift(r);H=H.slice(0,5);LS(KH,H)}
+  function logRun(end){const e=el();if(e<1000)return;const r={sid:S.sid,mode:S.mode,target:S.target,el:e,end,ts:now()};H=H.filter(x=>x.sid!==r.sid);H.unshift(r);H=H.slice(0,5);LS(KH,H);
+    TOT.sum+=Math.max(0,e-(TOT.sid===S.sid?TOT.last:0));TOT.sid=S.sid;TOT.last=e;LS(KT,TOT)}   /* same run logged again (pause then resume) adds only the new part */
+  const totMs=()=>TOT.sum+(S.t0?Math.max(0,el()-(TOT.sid===S.sid?TOT.last:0)):0);              /* + the run going on right now */
   /* ---- sound / vibration at the end of a countdown ---- */
   function audio(){AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume().catch(()=>{});return AC}
   function beep(){try{const c=audio(),t=c.currentTime;[0,.22].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.12,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.16);o.connect(g);g.connect(c.destination);o.start(t+d);o.stop(t+d+.18)})}catch(e){}}
@@ -4403,18 +4458,23 @@ var PHL=[];
     if(txt!==T.textContent){T.textContent=txt;if(txt.length!==lastLen){lastLen=txt.length;if(ft.style.display==="flex")applyPos()}}
     ft.classList.toggle("run",run);
     if(run!==lastRun){lastRun=run;GO.innerHTML=run?ICO.pause:ICO.play;GO.setAttribute("aria-label",run?"Pause":"Start");GO.title=run?"Pause":"Start"}
-    T.title=S.mode==="down"?"Timer":"Stopwatch"}
+    T.title=S.mode==="down"?"Timer":"Stopwatch";
+    if(popOpen()){const q=pop.querySelector("#ft-tot");if(q)q.textContent=fmtS(totMs()/1000)}}
   GO.onclick=()=>S.t0?stop():start();RS.onclick=reset;
   /* ---- popup ---- */
   const popOpen=()=>pop.style.display==="block";
+  function cfOff(){CF=false;clearTimeout(cfT);cfT=0}
   function fillPop(){
     const down=S.mode==="down",tm=Math.floor(S.target/6e4),ts=Math.floor(S.target/1000)%60;
     let h='<div class="ft-seg"><button type="button" data-m="up" class="'+(down?"":"on")+'">Stopwatch</button><button type="button" data-m="down" class="'+(down?"on":"")+'">Timer</button></div>';
     if(down){
       h+='<div class="ft-row"><input id="ft-min" class="ft-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="'+tm+'" aria-label="Minutes" title="Minutes"><span class="ft-sep">:</span><input id="ft-sec" class="ft-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="'+pad(ts)+'" aria-label="Seconds" title="Seconds"><button class="ft-set" type="button">Set</button></div>';
       h+='<div class="ft-row">'+[1,5,10,25,45].map(m=>'<button class="ft-chip" type="button" data-q="'+m+'">'+m+'m</button>').join("")+'</div>'}
-    h+='<div class="ft-hd"><span>Recent</span>'+(H.length?'<button class="ft-clr" type="button" data-clr="1">Clear</button>':"")+'</div>';
+    const has=H.length>0||totMs()>=1000;
+    h+='<div class="ft-hd"><span>Recent</span>'+(has&&!CF?'<button class="ft-clr" type="button" data-clr="1">Clear</button>':"")+'</div>';
+    if(CF&&has)h+='<div class="ft-ask"><span>Are you sure?</span><button class="ft-yes" type="button" data-yes="1">Yes</button><button type="button" data-no="1">No</button></div>';
     h+=H.length?H.map((r,i)=>{const d=r.mode==="down";return'<button class="ft-h" type="button" data-i="'+i+'"><span>'+(d?"Timer "+fmtS(Math.round(r.target/1000)):"Stopwatch")+" · "+fmtS(r.el/1000)+(r.end==="done"?" ✓":"")+'</span><small>'+ago(r.ts)+'</small></button>'}).join(""):'<div class="ft-none">No history yet</div>';
+    h+='<div class="ft-tot"><span>Total time</span><b id="ft-tot">'+fmtS(totMs()/1000)+'</b></div>';
     h+='<div class="ft-row" style="margin-top:8px"><label><input type="checkbox" id="ft-vib"'+(O.vib?" checked":"")+'> Vibrate</label><label><input type="checkbox" id="ft-snd"'+(O.snd?" checked":"")+'> Beep</label></div>';
     pop.innerHTML=h}
   function place(){
@@ -4423,8 +4483,8 @@ var PHL=[];
     const l=Math.min(Math.max(8,r.right-w),vw-w-8);let t=r.bottom+6;
     if(t+ph>vh-8)t=r.top-ph-6>8?r.top-ph-6:Math.max(8,vh-ph-8);
     pop.style.left=l+"px";pop.style.top=t+"px"}
-  function openPop(){fillPop();pop.style.display="block";ft.classList.add("open");AR.setAttribute("aria-expanded","true");place()}
-  function closePop(){pop.style.display="none";ft.classList.remove("open");AR.setAttribute("aria-expanded","false")}
+  function openPop(){cfOff();fillPop();pop.style.display="block";ft.classList.add("open");AR.setAttribute("aria-expanded","true");place()}
+  function closePop(){cfOff();pop.style.display="none";ft.classList.remove("open");AR.setAttribute("aria-expanded","false")}
   AR.onclick=e=>{e.stopPropagation();popOpen()?closePop():openPop()};
   pop.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Escape")closePop();if(e.key==="Enter"&&e.target.classList.contains("ft-in")){const b=pop.querySelector(".ft-set");if(b)b.click()}});
   pop.addEventListener("input",e=>{const t=e.target;if(t.classList.contains("ft-in")){const v=t.value.replace(/\D/g,"").slice(0,t.maxLength);if(v!==t.value)t.value=v}});
@@ -4437,7 +4497,9 @@ var PHL=[];
       if(ms<1000){[mi,si].forEach(x=>x.classList.add("bad"));setTimeout(()=>[mi,si].forEach(x=>x.classList.remove("bad")),700);return}   /* 00:00 is not a timer */
       setMode("down",ms);closePop();return}
     if(b.dataset.q){setMode("down",+b.dataset.q*6e4);closePop();return}
-    if(b.dataset.clr){H=[];LS(KH,H);fillPop();place();return}
+    if(b.dataset.clr){CF=true;clearTimeout(cfT);cfT=setTimeout(()=>{CF=false;if(popOpen()){fillPop();place()}},6000);fillPop();place();return}   /* first tap only asks */
+    if(b.dataset.no){cfOff();fillPop();place();return}
+    if(b.dataset.yes){cfOff();H=[];LS(KH,H);TOT={sum:0,sid:S.sid,last:(S.t0||S.acc>0)?el():0};LS(KT,TOT);fillPop();place();return}   /* history + total deleted; a run in progress counts again only from now */
     if(b.dataset.i!=null){const r=H[+b.dataset.i];if(r){setMode(r.mode,r.mode==="down"?r.target:null);closePop()}}});
   pop.addEventListener("change",e=>{
     if(e.target.id==="ft-vib"){O.vib=e.target.checked;LS(KO,O);if(O.vib)try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}}
