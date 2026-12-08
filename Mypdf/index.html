@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vpdf"><meta name="theme-color" content="#1a1a2e">
 <script>try{var _t=localStorage.getItem("pa_theme");if(_t&&_t!="auto")document.documentElement.dataset.theme=_t}catch(e){}</script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" type="image/png" href="icon-192.png">
-<meta name="app-version" content="1.5.36">
+<meta name="app-version" content="1.5.37">
 <title>Vpdf</title>
 <style>
 /* ===== CSS TOKENS ===== */
@@ -3398,7 +3398,7 @@ if("launchQueue"in window)launchQueue.setConsumer(async p=>{if(p.files&&p.files[
 
 
 /* ===== VERSION + SAFE STORAGE ===== */
-const APP_VERSION="1.5.36",SCHEMA=2;  /* change APP_VERSION together with APP_VERSION in sw.js; bump SCHEMA only when the data format changes */
+const APP_VERSION="1.5.37",SCHEMA=2;  /* change APP_VERSION together with APP_VERSION in sw.js; bump SCHEMA only when the data format changes */
 let curFp="",curPfp="",SWV="",updating=false;
 const sid=id=>{let h=5381;for(const c of String(id))h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36).slice(0,6)};
 async function fpOf(f){try{const b=await new Blob([String(f.size),f.slice(0,262144),f.size>524288?f.slice(f.size-262144):new Blob()]).arrayBuffer();
@@ -4370,7 +4370,7 @@ var PHL=[];
 #ftp .ft-chip{flex:1;border:1px solid var(--bd);background:var(--btn-bg);border-radius:999px;padding:6px 0;font-size:12px}
 #ftp .ft-hd{display:flex;justify-content:space-between;align-items:center;margin:9px 0 4px;font-size:11px;font-weight:700;opacity:.7;letter-spacing:.3px;text-transform:uppercase}
 #ftp .ft-clr{border:0;background:transparent;opacity:.9;padding:2px 4px;font-size:11px;font-weight:600;color:var(--ac)}
-#ftp .ft-h{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;border:0;background:var(--btn-bg);border-radius:8px;padding:6px 8px;margin-bottom:3px;font-size:12px;text-align:left}
+#ftp .ft-h{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;border:0;background:var(--btn-bg);border-radius:8px;padding:6px 8px;margin-bottom:3px;font-size:12px;text-align:left;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #ftp .ft-h small{opacity:.6;font-size:10.5px;white-space:nowrap}
 #ftp .ft-none{opacity:.55;padding:2px 1px 4px}
 #ftp .ft-ask{display:flex;align-items:center;gap:4px;margin:0 0 4px;padding:4px 4px 4px 8px;border-radius:8px;background:color-mix(in srgb,#e5484d 18%,var(--btn-bg));font-size:12px;font-weight:600}
@@ -4392,13 +4392,13 @@ var PHL=[];
   const c01=v=>Math.min(1,Math.max(0,v));
   /* ---- state: everything read from storage is validated, so an old or damaged value can never break the timer ---- */
   const rs=LS(KS)||{};
-  let S={mode:rs.mode==="down"?"down":"up",target:clampT(rs.target),acc:isN(rs.acc)&&rs.acc>0?rs.acc:0,t0:isN(rs.t0)?Math.min(rs.t0,now()):null,done:!!rs.done,sid:isN(rs.sid)?rs.sid:0};
+  let S={mode:rs.mode==="down"?"down":"up",target:clampT(rs.target),acc:isN(rs.acc)&&rs.acc>0?rs.acc:0,t0:isN(rs.t0)?Math.min(rs.t0,now()):null,done:!!rs.done,sid:isN(rs.sid)?rs.sid:0,cut:isN(rs.cut)&&rs.cut>0?rs.cut:0};   /* cut = part of the current run that was deleted / cleared */
   const rh=LS(KH);
   let H=(Array.isArray(rh)?rh:[]).filter(r=>r&&isN(r.sid)&&(r.mode==="up"||r.mode==="down")&&isN(r.el)&&isN(r.ts)).map(r=>({sid:r.sid,mode:r.mode,target:clampT(r.target),el:r.el,end:r.end,ts:r.ts})).slice(0,5);
   const rt=LS(KT)||{};
   let TOT={sum:isN(rt.sum)&&rt.sum>0?rt.sum:0,sid:isN(rt.sid)?rt.sid:0,last:isN(rt.last)&&rt.last>0?rt.last:0};   /* total studied time over all runs; survives the 5-entry history limit */
   const ro=LS(KO)||{},O={vib:ro.vib!==false,snd:ro.snd===true};
-  let iv=0,AC=null,POS=null,dg=null,actT=0,doneT=0,lastRun=null,lastLen=0,CF=false,cfT=0;
+  let iv=0,AC=null,POS=null,dg=null,actT=0,doneT=0,lastRun=null,lastLen=0,CF=false,cfT=0,DEL=null,lpT=0,lpX=0,lpY=0,lpHit=false;
   const save=()=>LS(KS,S);
   const el=()=>Math.max(0,S.acc+(S.t0?now()-S.t0:0));                      /* wall-clock based: correct after sleep / reload */
   const fmtS=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+":"+pad(m):pad(m))+":"+pad(s%60)};
@@ -4418,9 +4418,9 @@ var PHL=[];
   const T=ft.querySelector(".ft-t"),GO=ft.querySelector(".ft-go"),RS=ft.querySelector(".ft-rs"),AR=ft.querySelector(".ft-ar");
   ft.addEventListener("contextmenu",e=>e.preventDefault());
   /* ---- history: last 5, one entry per run (a finished run keeps its tick even if you press Reset afterwards) ---- */
-  function logRun(end){const e=el();if(e<1000)return;const r={sid:S.sid,mode:S.mode,target:S.target,el:e,end,ts:now()};H=H.filter(x=>x.sid!==r.sid);H.unshift(r);H=H.slice(0,5);LS(KH,H);
+  function logRun(end){const e=el()-S.cut;if(e<1000)return;const r={sid:S.sid,mode:S.mode,target:S.target,el:e,end,ts:now()};H=H.filter(x=>x.sid!==r.sid);H.unshift(r);H=H.slice(0,5);LS(KH,H);
     TOT.sum+=Math.max(0,e-(TOT.sid===S.sid?TOT.last:0));TOT.sid=S.sid;TOT.last=e;LS(KT,TOT)}   /* same run logged again (pause then resume) adds only the new part */
-  const totMs=()=>TOT.sum+(S.t0?Math.max(0,el()-(TOT.sid===S.sid?TOT.last:0)):0);              /* + the run going on right now */
+  const totMs=()=>TOT.sum+(S.t0?Math.max(0,el()-S.cut-(TOT.sid===S.sid?TOT.last:0)):0);              /* + the run going on right now */
   /* ---- sound / vibration at the end of a countdown ---- */
   function audio(){AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume().catch(()=>{});return AC}
   function beep(){try{const c=audio(),t=c.currentTime;[0,.22].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.12,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.16);o.connect(g);g.connect(c.destination);o.start(t+d);o.stop(t+d+.18)})}catch(e){}}
@@ -4444,7 +4444,7 @@ var PHL=[];
   function finish(quiet){S.acc=S.target;S.t0=null;S.done=true;logRun("done");save();clearTimeout(iv);iv=0;render();alarm(quiet);if(popOpen()){fillPop();place()}}
   function start(){
     if(S.done){S.acc=0;S.done=false}
-    if(S.acc===0)S.sid=now();
+    if(S.acc===0){S.sid=now();S.cut=0}
     S.t0=now();save();
     if(O.snd){try{audio()}catch(e){}}                                      /* the Start tap is the user gesture iOS needs to allow the end beep */
     render();sched()}
@@ -4463,7 +4463,14 @@ var PHL=[];
   GO.onclick=()=>S.t0?stop():start();RS.onclick=reset;
   /* ---- popup ---- */
   const popOpen=()=>pop.style.display==="block";
-  function cfOff(){CF=false;clearTimeout(cfT);cfT=0}
+  function cfOff(){CF=false;DEL=null;clearTimeout(cfT);cfT=0;clearTimeout(lpT)}
+  /* ---- long-press (or right-click) a Recent entry = ask to delete only that one ---- */
+  function askDel(sid){cfOff();DEL=sid;cfT=setTimeout(()=>{DEL=null;if(popOpen()){fillPop();place()}},6000);try{O.vib&&navigator.vibrate&&navigator.vibrate(30)}catch(e){}fillPop();place()}
+  function delRun(sid){
+    const r=H.find(x=>x.sid===sid);if(!r)return;
+    H=H.filter(x=>x.sid!==sid);LS(KH,H);TOT.sum=Math.max(0,TOT.sum-r.el);
+    if(sid===S.sid){S.cut=el();TOT.sid=sid;TOT.last=0;save()}          /* current run: Reset / Pause must not bring the deleted time back */
+    LS(KT,TOT)}
   function fillPop(){
     const down=S.mode==="down",tm=Math.floor(S.target/6e4),ts=Math.floor(S.target/1000)%60;
     let h='<div class="ft-seg"><button type="button" data-m="up" class="'+(down?"":"on")+'">Stopwatch</button><button type="button" data-m="down" class="'+(down?"on":"")+'">Timer</button></div>';
@@ -4473,7 +4480,7 @@ var PHL=[];
     const has=H.length>0||totMs()>=1000;
     h+='<div class="ft-hd"><span>Recent</span>'+(has&&!CF?'<button class="ft-clr" type="button" data-clr="1">Clear</button>':"")+'</div>';
     if(CF&&has)h+='<div class="ft-ask"><span>Are you sure?</span><button class="ft-yes" type="button" data-yes="1">Yes</button><button type="button" data-no="1">No</button></div>';
-    h+=H.length?H.map((r,i)=>{const d=r.mode==="down";return'<button class="ft-h" type="button" data-i="'+i+'"><span>'+(d?"Timer "+fmtS(Math.round(r.target/1000)):"Stopwatch")+" · "+fmtS(r.el/1000)+(r.end==="done"?" ✓":"")+'</span><small>'+ago(r.ts)+'</small></button>'}).join(""):'<div class="ft-none">No history yet</div>';
+    h+=H.length?H.map((r,i)=>{const d=r.mode==="down";if(r.sid===DEL)return'<div class="ft-ask"><span>Delete '+fmtS(r.el/1000)+'?</span><button class="ft-yes" type="button" data-del="1">Delete</button><button type="button" data-no="1">No</button></div>';return'<button class="ft-h" type="button" data-i="'+i+'"><span>'+(d?"Timer "+fmtS(Math.round(r.target/1000)):"Stopwatch")+" · "+fmtS(r.el/1000)+(r.end==="done"?" ✓":"")+'</span><small>'+ago(r.ts)+'</small></button>'}).join(""):'<div class="ft-none">No history yet</div>';
     h+='<div class="ft-tot"><span>Total time</span><b id="ft-tot">'+fmtS(totMs()/1000)+'</b></div>';
     h+='<div class="ft-row" style="margin-top:8px"><label><input type="checkbox" id="ft-vib"'+(O.vib?" checked":"")+'> Vibrate</label><label><input type="checkbox" id="ft-snd"'+(O.snd?" checked":"")+'> Beep</label></div>';
     pop.innerHTML=h}
@@ -4490,17 +4497,30 @@ var PHL=[];
   pop.addEventListener("input",e=>{const t=e.target;if(t.classList.contains("ft-in")){const v=t.value.replace(/\D/g,"").slice(0,t.maxLength);if(v!==t.value)t.value=v}});
   pop.addEventListener("focusin",e=>{if(e.target.classList.contains("ft-in"))setTimeout(()=>{try{e.target.select()}catch(x){}},0)});
   pop.addEventListener("click",e=>{
+    if(lpHit){lpHit=false;return}                                          /* the release after a long-press is not a tap */
     const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.del){const sid=DEL;cfOff();delRun(sid);fillPop();place();return}
     if(b.dataset.m){setMode(b.dataset.m);return}
     if(b.classList.contains("ft-set")){
       const mi=pop.querySelector("#ft-min"),si=pop.querySelector("#ft-sec"),ms=((parseInt(mi.value,10)||0)*60+Math.min(59,parseInt(si.value,10)||0))*1000;
       if(ms<1000){[mi,si].forEach(x=>x.classList.add("bad"));setTimeout(()=>[mi,si].forEach(x=>x.classList.remove("bad")),700);return}   /* 00:00 is not a timer */
       setMode("down",ms);closePop();return}
     if(b.dataset.q){setMode("down",+b.dataset.q*6e4);closePop();return}
-    if(b.dataset.clr){CF=true;clearTimeout(cfT);cfT=setTimeout(()=>{CF=false;if(popOpen()){fillPop();place()}},6000);fillPop();place();return}   /* first tap only asks */
+    if(b.dataset.clr){cfOff();CF=true;cfT=setTimeout(()=>{CF=false;if(popOpen()){fillPop();place()}},6000);fillPop();place();return}   /* first tap only asks */
     if(b.dataset.no){cfOff();fillPop();place();return}
-    if(b.dataset.yes){cfOff();H=[];LS(KH,H);TOT={sum:0,sid:S.sid,last:(S.t0||S.acc>0)?el():0};LS(KT,TOT);fillPop();place();return}   /* history + total deleted; a run in progress counts again only from now */
+    if(b.dataset.yes){cfOff();H=[];LS(KH,H);S.cut=(S.t0||S.acc>0)?el():0;save();TOT={sum:0,sid:S.sid,last:0};LS(KT,TOT);fillPop();place();return}   /* history + total deleted; a run in progress counts again only from now */
     if(b.dataset.i!=null){const r=H[+b.dataset.i];if(r){setMode(r.mode,r.mode==="down"?r.target:null);closePop()}}});
+  pop.addEventListener("pointerdown",e=>{
+    lpHit=false;clearTimeout(lpT);
+    const b=e.target.closest(".ft-h");if(!b||e.button>0)return;
+    const r=H[+b.dataset.i];if(!r)return;
+    lpX=e.clientX;lpY=e.clientY;lpT=setTimeout(()=>{lpHit=true;askDel(r.sid)},500)});
+  pop.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-lpX,e.clientY-lpY)>8)clearTimeout(lpT)});   /* scrolling is not a long-press */
+  ["pointerup","pointercancel","pointerleave","scroll"].forEach(ev=>pop.addEventListener(ev,()=>clearTimeout(lpT)));
+  pop.addEventListener("contextmenu",e=>{
+    if(e.target.classList.contains("ft-in"))return;
+    e.preventDefault();const b=e.target.closest(".ft-h"),r=b&&H[+b.dataset.i];
+    if(r){clearTimeout(lpT);lpHit=e.button!==2;askDel(r.sid)}});
   pop.addEventListener("change",e=>{
     if(e.target.id==="ft-vib"){O.vib=e.target.checked;LS(KO,O);if(O.vib)try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}}
     if(e.target.id==="ft-snd"){O.snd=e.target.checked;LS(KO,O);if(O.snd)beep()}});
