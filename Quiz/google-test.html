@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Google AI Mode test</title>
+<style>body{font:16px sans-serif;margin:16px;color-scheme:light dark}a{display:block;border:1px solid #888;border-radius:10px;padding:14px;margin:10px 0}</style>
+<h3>हर link दबाएँ, देखें answer आया या blank, फिर Back करें</h3><div id="l"></div>
+<script>
+  const googleUrl = t => {
+    t = t.trim(); if (t.length > 300) t = t.slice(0, 300).replace(/\s+\S*$/, '');   // keep the URL short enough for Google (long Hindi text is ~9 bytes/char once encoded)
+    const n = t.trim().split(/\s+/).length;
+    const style = 'Ek student ko ye topic seedha aur sahi samjhao. Language ka rule (bahut zaroori): jawab देवनागरी Hindi me likho, lekin saare technical terms, scientific/medical/exam words, names aur jo words students English me hi padhte hain (jaise iris, cornea, angle, pressure, nerve, formula) unhe English me hi rehne do. Un English words ke saath Hindi translation ya bracket BILKUL mat likho. Jode wale words (के, का, में, से, है, होता है, बीच, ज़्यादा) Hindi me ho. Sahi example: "Iris और cornea के बीच का angle". Galat example: "Iris (पुतली का रंगीन हिस्सा) aur cornea (कॉर्निया) ke beech ka angle". Roman Hinglish ya brackets me translation mat use karo. '
+      + 'Format ke rules: (1) Pehle heading "## 🎯 Ek line me" aur uske neeche poori baat 1 simple line me. (2) Fir "## 📖 Matlab" ke neeche 3-4 chhote bullets, har bullet 1 line (10-12 words max). (3) Fir is topic ke hisaab se sirf 1-2 sabse kaam ke headings chuno jo isi topic me fit hon, jaise Types, Causes, Symptoms, Formula, Steps, Difference, Uses, Important Facts, Date/Year, Examples. Jo heading topic me fit na ho use BILKUL mat likho, zabardasti koi section mat bharo. '
+      + 'Images zaroor dikhao: web se 2-3 relevant images / labelled diagrams (jaise structure, process, graph, map, chart, figure) answer ke BEECH me, un sections ke theek paas jahan wo concept aata hai, taaki theory aur diagram dono saath dekh kar concept clear ho. Sirf kaam ki, saaf, labelled diagram wali images lo; random photo, logo ya decorative image nahi. Agar topic aisa hai jisme diagram ki zarurat hi nahi (jaise sirf date ya naam), to images mat do. '
+      + 'Lambai: pura answer kul 70-120 words ka ho, na bahut chhota na bahut bada. Lambe paragraph, intro, conclusion, aur extra tips mat likho. '
+      + 'Sahi hona sabse zaroori hai: koi bhi fact galat ya adhura nahi hona chahiye, jo pakka nahi pata wo mat likho.';
+    const q = n <= 5
+      ? '\"' + t + '\" kya hai? ' + style
+      : 'Is statement ka matlab samjhao: \"' + t + '\". ' + style;
+    return 'https://www.google.com/search?udm=50&aep=11&q=' + encodeURIComponent(q);   // udm=50 = Google AI Mode (direct)
+  };
+const full = new URL(googleUrl('introduction')).searchParams.get('q'), e = encodeURIComponent, G = 'https://www.google.com/search?';
+const mid = '"introduction" kya hai? Simple Hindi me chhote points me samjhao, technical words English me rakho.';
+[['1. सिर्फ एक शब्द', G+'udm=50&q=introduction'],
+ ['2. छोटा prompt', G+'udm=50&q='+e(mid)],
+ ['3. पूरा prompt (पुराना link)', G+'udm=50&q='+e(full)],
+ ['4. पूरा prompt + aep=11 (2.02.80)', G+'udm=50&aep=11&q='+e(full)],
+ ['5. पूरा prompt, आपके चलने वाले link जैसा', G+'q='+e(full)+'&udm=50&source=lnms&aep=1'],
+ ['6. पूरा prompt, All tab', G+'q='+e(full)]
+].forEach(([name, url]) => { const x = document.createElement('a'); x.href = url; x.target = '_blank'; x.textContent = name + ' (' + url.length + ' characters)'; document.getElementById('l').appendChild(x); });
+</script>
