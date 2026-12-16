@@ -2,7 +2,7 @@
  * VERSION must always equal APP_VERSION in index.html (run: python3 check_version.py).
  * Changing this file (the VERSION line) is what makes browsers install an update.
  */
-const VERSION = '2.02.88';
+const VERSION = '2.02.95';
 
 const SHELL_CACHE = 'quizgpt-shell-v' + VERSION;   // app files: replaced on every version
 const LIB_CACHE = 'quizgpt-libs-v1';               // CDN libraries + fonts: kept across versions
@@ -13,6 +13,34 @@ const SHELL_FILES = [
   './manifest.webmanifest',
   './fonts/NotoSans-Latin-Devanagari.ttf',
   './fonts/NotoSans-Latin-Devanagari-CIDToGID.bin',
+  './fonts/hand/amita-devanagari-400.woff2',
+  './fonts/hand/amita-devanagari-700.woff2',
+  './fonts/hand/amita-latin-400.woff2',
+  './fonts/hand/amita-latin-700.woff2',
+  './fonts/hand/caveat-latin-400.woff2',
+  './fonts/hand/caveat-latin-700.woff2',
+  './fonts/hand/dancing-script-latin-400.woff2',
+  './fonts/hand/dancing-script-latin-700.woff2',
+  './fonts/hand/indie-flower-latin-400.woff2',
+  './fonts/hand/kalam-devanagari-400.woff2',
+  './fonts/hand/kalam-devanagari-700.woff2',
+  './fonts/hand/kalam-latin-400.woff2',
+  './fonts/hand/kalam-latin-700.woff2',
+  './fonts/hand/patrick-hand-latin-400.woff2',
+  './fonts/hand/architects-daughter-latin-400.woff2',
+  './fonts/hand/handlee-latin-400.woff2',
+  './fonts/hand/gloria-hallelujah-latin-400.woff2',
+  './fonts/hand/permanent-marker-latin-400.woff2',
+  './fonts/hand/shadows-into-light-latin-400.woff2',
+  './fonts/hand/neucha-latin-400.woff2',
+  './fonts/hand/coming-soon-latin-400.woff2',
+  './fonts/hand/mynerve-latin-400.woff2',
+  './fonts/hand/playpen-sans-deva-latin-400.woff2',
+  './fonts/hand/playpen-sans-deva-latin-700.woff2',
+  './fonts/hand/playpen-sans-deva-devanagari-400.woff2',
+  './fonts/hand/playpen-sans-deva-devanagari-700.woff2',
+  './fonts/hand/dekko-latin-400.woff2',
+  './fonts/hand/dekko-devanagari-400.woff2',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-192.png',
