@@ -8454,7 +8454,7 @@ reviewJumpBtn.addEventListener('click', () => {
 });
 
 /* ---------- PWA: reliable service-worker update detection and safe activation ---------- */
-const APP_VERSION = '2.02.170';   // keep identical to VERSION in sw.js (see README.md)
+const APP_VERSION = '2.02.172';   // keep identical to VERSION in sw.js (see README.md)
 try { window.APP_VERSION = APP_VERSION; const _v = document.getElementById('appVerNum'); if (_v) _v.textContent = APP_VERSION; } catch (e) {}
 if ('serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
@@ -12407,10 +12407,11 @@ header{box-shadow:none!important}
     if (/iPhone|iPod/.test(ua) || (/Android/i.test(ua) && Math.min(screen.width, screen.height) < 600)) return;
     var tablet = ipad || /Android/i.test(ua), D = document, R = D.documentElement;
     var COLORS = ['#ff2d55', '#ff9500', '#ffd60a', '#30d158', '#0a84ff', '#bf5af2'];
-    var S = { color: COLORS[0], width: 5, hold: 1.5, mode: 'trail', anim: 'trace', fx: 'glow', finger: false };
+    var S = { color: COLORS[0], width: 5, hold: 1.5, mode: 'trail', anim: 'trace', fx: 'glow', finger: false, track: false, tstyle: 'comet', tsize: 5 };
+    var PC = /Windows NT/.test(ua) && matchMedia('(any-pointer: fine)').matches, trailSync = function () {};   // mouse trail: Windows with a mouse / touchpad only
     var bits = [], last = 0, fingers = {}, on = false, strokes = [], live = null, liveId = null, penUp = 0, pan = null, glide = 0, raf = 0, cv, cx, btn, pop;
     function el(tag, id, parent) { var e = D.createElement(tag); if (id) e.id = id; if (parent) parent.appendChild(e); return e; }
-    function save() { window.parent.postMessage({ qglaser: S }, '*'); }
+    function save() { apply(); window.parent.postMessage({ qglaser: S }, '*'); }
     function bars() { return ['ps', 'pv'].map(function (i) { var e = D.getElementById(i); return e && e.parentElement !== D.body ? e.parentElement : null; }); }
     function isUi(t) {
       if (!t || !t.closest) return false;
@@ -12540,7 +12541,7 @@ header{box-shadow:none!important}
       pan = null;
     }
     function down(e) {
-      if (!on || isUi(e.target)) return;
+      if (!penMode() || isUi(e.target)) return;
       var touch = e.pointerType === 'touch', draws = !touch || S.finger || !tablet;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       e.preventDefault(); e.stopPropagation(); if (pop) shut();
@@ -12564,7 +12565,7 @@ header{box-shadow:none!important}
       pan = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), t0: performance.now(), axis: '', node: null, total: 0, v: 0, at: e.target };
     }
     function moved(e) {
-      if (!on) return;
+      if (!penMode()) return;
       if (fingers[e.pointerId]) { fingers[e.pointerId].x = e.clientX; fingers[e.pointerId].y = e.clientY; }
       if (e.pointerId === liveId) {
         e.preventDefault(); e.stopPropagation();
@@ -12587,17 +12588,20 @@ header{box-shadow:none!important}
       if (!p.node || performance.now() - p.t > 80 || e.type === 'pointercancel') return;
       (function run() { if (Math.abs(v) < 0.5) return; move(p.node, p.axis, v); v *= 0.95; glide = requestAnimationFrame(run); })();
     }
-    function hold(e) { if (on && e.cancelable && !isUi(e.target)) e.preventDefault(); }   // stops native scroll, zoom and text loupe on the notes
-    function set(v) {
-      on = v; R.classList.toggle('qg-lz-on', on); btn.classList.toggle('on', on); btn.lastChild.setAttribute('aria-pressed', String(on));
-      if (!on) { strokes = []; bits = []; live = null; liveId = null; fingers = {}; stopPan(); kick(); }
+    function hold(e) { if (penMode() && e.cancelable && !isUi(e.target)) e.preventDefault(); }   // stops native scroll, zoom and text loupe on the notes
+    function penMode() { return on && !(PC && S.track); }   // one laser button, two workflows: Mouse setting on = trail, off = pen
+    function apply() {
+      R.classList.toggle('qg-lz-on', penMode()); btn.classList.toggle('on', on); btn.lastChild.setAttribute('aria-pressed', String(on));
+      if (!penMode()) { strokes = []; bits = []; live = null; liveId = null; fingers = {}; stopPan(); kick(); }
+      trailSync();
     }
+    function set(v) { on = v; apply(); }
     function shut() { if (pop) { pop.remove(); pop = null; } }
     function open() {
       if (pop) { shut(); return; }
       pop = el('div', 'qg-lz-pop', R); pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Laser pen settings');
       function row(title) { var r = el('div', '', pop); r.className = 'r'; el('span', '', r).textContent = title; return r; }
-      function paint() { [].forEach.call(pop.querySelectorAll('[data-k]'), function (b) { b.setAttribute('aria-pressed', String(String(S[b.dataset.k]) === b.dataset.v)); }); dot.style.cssText = 'width:' + S.width * 2 + 'px;height:' + S.width * 2 + 'px;background:' + S.color + ';box-shadow:0 0 0 ' + S.width / 1.5 + 'px ' + S.color + '44'; }
+      function paint() { pop.classList.toggle('m', PC && S.track); [].forEach.call(pop.querySelectorAll('[data-k]'), function (b) { b.setAttribute('aria-pressed', String(String(S[b.dataset.k]) === b.dataset.v)); }); dot.style.cssText = 'width:' + S.width * 2 + 'px;height:' + S.width * 2 + 'px;background:' + S.color + ';box-shadow:0 0 0 ' + S.width / 1.5 + 'px ' + S.color + '44'; }
       function choice(box, k, v, text, label) { var b = el('button', '', box); b.type = 'button'; b.textContent = text; b.setAttribute('aria-label', label); b.dataset.k = k; b.dataset.v = String(v); b.onclick = function () { S[k] = v; btn.style.setProperty('--lz', S.color); paint(); save(); }; return b; }
       function slider(title, k, min, max, step, unit) {
         var r = row(title), i = el('input', '', r), o = el('em', '', r); i.type = 'range'; i.min = min; i.max = max; i.step = step; i.value = S[k]; i.setAttribute('aria-label', title); o.textContent = S[k] + unit;
@@ -12610,10 +12614,66 @@ header{box-shadow:none!important}
       var an = row('Erase'); an.className = 'r g'; choice(an, 'anim', 'trace', 'From start', 'Wipe from the start'); choice(an, 'anim', 'fade', 'Fade', 'Fade away'); choice(an, 'anim', 'shrink', 'Shrink', 'Get thinner'); choice(an, 'anim', 'comet', 'Comet', 'Comet tail');
       var fx = row('Effect'); choice(fx, 'fx', 'glow', 'Glow', 'Glow and ripple'); choice(fx, 'fx', 'spark', 'Sparks', 'Sparks'); choice(fx, 'fx', 'off', 'Off', 'No effects');
       var m = row('Style'); choice(m, 'mode', 'trail', 'Line', 'Line trail'); choice(m, 'mode', 'dot', 'Dot', 'Dot only');
+      if (PC) {
+        var mt = row('Mouse'); choice(mt, 'track', true, 'On', 'Mouse trail on'); choice(mt, 'track', false, 'Off', 'Mouse trail off');
+        var ts = row('Trail type'); ts.className = 'r g tr';
+        [['comet', 'Comet'], ['dot', 'Dot'], ['line', 'Underline'], ['marker', 'Marker'], ['ruler', 'Ruler']].forEach(function (x) { choice(ts, 'tstyle', x[0], x[1], x[1] + ' trail'); });
+        slider('Trail size', 'tsize', 3, 10, 1, '');
+        ts.classList.add('ms'); pop.lastChild.classList.add('ms');
+      }
       if (tablet) { var f = row('Input'); choice(f, 'finger', false, 'Pencil only', 'Pencil only'); choice(f, 'finger', true, 'Finger too', 'Pencil and finger'); el('p', '', pop).textContent = 'Finger too: one finger draws, two fingers scroll'; }
       paint();
       var b = btn.getBoundingClientRect(); pop.style.top = (b.bottom + 10) + 'px'; pop.style.left = Math.max(8, Math.min(b.left - 100, innerWidth - pop.offsetWidth - 8)) + 'px';
       pop.style.maxHeight = (innerHeight - b.bottom - 20) + 'px';
+    }
+    function mouseTrail() {   // its own canvas and passive listeners: never blocks a click, selection or scroll
+      var c = el('canvas', 'qg-tr-c', R), g = c.getContext('2d'), pts = [], m = null, h = null, id = 0, was = 0;
+      function fit() { var d = window.devicePixelRatio || 1; c.width = Math.round(innerWidth * d); c.height = Math.round(innerHeight * d); wake(); }
+      function wake() { if (!id) id = requestAnimationFrame(frame); }
+      function hide() { m = h = null; pts = []; wake(); }
+      function frame() {
+        id = 0;
+        var now = performance.now(), dt = was ? Math.min(50, now - was) : 16, d = window.devicePixelRatio || 1; was = now;
+        g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight);
+        if (!on || !S.track || !m) { was = 0; return; }
+        var k = 1 - Math.exp(-dt / 30);   // light smoothing removes hand tremble
+        if (!h) h = { x: m.x, y: m.y };
+        var moving = Math.abs(m.x - h.x) + Math.abs(m.y - h.y) > 0.5;
+        if (moving) { h.x += (m.x - h.x) * k; h.y += (m.y - h.y) * k; pts.push({ x: h.x, y: h.y, t: now }); }
+        var life = S.tstyle === 'marker' ? 900 : 280;
+        while (pts.length && now - pts[0].t > life) pts.shift();
+        var bs = bars(), top = bs[0] ? bs[0].getBoundingClientRect().bottom : 0, bot = bs[1] ? bs[1].getBoundingClientRect().top : innerHeight;
+        var z = S.tsize, col = S.color, n = pts.length;
+        g.save(); g.beginPath(); g.rect(0, top, innerWidth, Math.max(0, bot - top)); g.clip();
+        g.fillStyle = g.strokeStyle = col; g.lineCap = g.lineJoin = 'round';
+        function disc(r, a) { g.globalAlpha = a; g.beginPath(); g.arc(h.x, h.y, r, 0, 6.2832); g.fill(); }
+        if (S.tstyle === 'comet') {
+          for (var i = 1; i < n; i++) { var f = i / n; g.globalAlpha = 0.08 + 0.6 * f; g.lineWidth = Math.max(1, z * 1.3 * f); g.beginPath(); g.moveTo(pts[i - 1].x, pts[i - 1].y); g.lineTo(pts[i].x, pts[i].y); g.stroke(); }
+          disc(z * 1.4, 0.18); disc(z * 0.65, 0.85);
+        } else if (S.tstyle === 'dot') {
+          disc(z * 2.6, 0.12); disc(z * 1.6, 0.2); disc(z * 0.7, 0.9);
+        } else if (S.tstyle === 'line') {   // short straight underline below the pointer
+          var y = h.y + 12 + z, w = z * 14, gr = g.createLinearGradient(h.x - w, 0, h.x + w, 0);
+          gr.addColorStop(0, col + '00'); gr.addColorStop(0.5, col); gr.addColorStop(1, col + '00');
+          g.globalAlpha = 0.9; g.fillStyle = gr; g.fillRect(h.x - w, y, w * 2, Math.max(2, z * 0.6));
+        } else if (S.tstyle === 'marker') {
+          if (n > 1) { g.globalAlpha = 0.26; g.lineWidth = z * 3; g.beginPath(); g.moveTo(pts[0].x, pts[0].y); for (var j = 1; j < n; j++) g.lineTo(pts[j].x, pts[j].y); g.stroke(); }
+          disc(z * 1.5, 0.22);
+        } else {   // reading ruler: a soft band across the line being read
+          g.globalAlpha = 0.13; g.fillRect(0, h.y - z * 3, innerWidth, z * 6);
+          g.globalAlpha = 0.45; g.fillRect(0, h.y + z * 3, innerWidth, 1.5);
+        }
+        g.restore();
+        if (moving || pts.length) wake(); else was = 0;   // at rest: one still picture, no CPU use
+      }
+      addEventListener('pointermove', function (e) {
+        if (!on || !S.track) return;
+        if (e.pointerType !== 'mouse' || e.buttons || isUi(e.target)) { hide(); return; }
+        m = { x: e.clientX, y: e.clientY }; wake();
+      }, { capture: true, passive: true });
+      R.addEventListener('mouseleave', hide); addEventListener('blur', hide); addEventListener('resize', fit);
+      trailSync = function () { btn.classList.toggle('trk', S.track); if (!on) { m = h = null; pts = []; } wake(); };
+      fit();
     }
     function build() {
       var ps = D.getElementById('ps') || D.querySelector('select'); if (!ps || D.getElementById('qg-lz')) return;
@@ -12633,6 +12693,7 @@ header{box-shadow:none!important}
         + '#qg-lz-pop .c button{flex:none;width:34px;height:34px;padding:0;border-radius:50%}#qg-lz-pop .c button[aria-pressed=true]{box-shadow:0 0 0 2px #18181d,0 0 0 4px #fff}'
         + '#qg-lz-pop input{flex:1;min-width:0;accent-color:#0a84ff}#qg-lz-pop em{width:38px;flex:none;font-style:normal;text-align:right}'
         + '#qg-lz-pop .g{display:grid;grid-template-columns:72px 1fr 1fr}#qg-lz-pop .g>span{grid-row:span 2}'
+        + '#qg-lz-pop:not(.m) .ms{display:none}#qg-lz-pop .tr>span{grid-row:span 3}#qg-tr-c{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147483644}#qg-lz.trk{box-shadow:0 0 0 2px var(--lz)}'
         + '#qg-lz-pop p{margin:10px 0 0;color:#999;font-size:12px}'
         + '#qg-lz-prev{display:flex;align-items:center;justify-content:center;height:44px;margin-top:10px;border-radius:9px;background:#000}#qg-lz-prev i{display:block;border-radius:50%}';
       btn = D.createElement('span'); btn.id = 'qg-lz';
@@ -12649,14 +12710,15 @@ header{box-shadow:none!important}
       addEventListener('pointermove', moved, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
       addEventListener('touchstart', hold, { capture: true, passive: false }); addEventListener('touchmove', hold, { capture: true, passive: false });
       ['contextmenu', 'selectstart', 'dragstart'].forEach(function (n) { addEventListener(n, hold, true); });
-      addEventListener('click', function (e) { if (on && !isUi(e.target)) { e.preventDefault(); e.stopPropagation(); } }, true);
+      addEventListener('click', function (e) { if (penMode() && !isUi(e.target)) { e.preventDefault(); e.stopPropagation(); } }, true);
       addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); }, true);
       function wipe() { strokes = live ? [live] : []; bits = []; kick(); }
       ps.addEventListener('change', wipe); addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#pv,#nx')) wipe(); }, true);
       addEventListener('message', function (e) {
         if (e.source !== window.parent || !e.data || !e.data.qglaserSet) return;
-        var n = e.data.qglaserSet; Object.keys(S).forEach(function (k) { if (typeof n[k] === typeof S[k]) S[k] = n[k]; }); btn.style.setProperty('--lz', S.color);
+        var n = e.data.qglaserSet; Object.keys(S).forEach(function (k) { if (typeof n[k] === typeof S[k]) S[k] = n[k]; }); btn.style.setProperty('--lz', S.color); apply();
       });
+      if (PC) mouseTrail();
       window.parent.postMessage({ qglaser: 'get' }, '*');
     }
     if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', build); else build();
