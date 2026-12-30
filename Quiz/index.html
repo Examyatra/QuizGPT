@@ -1389,6 +1389,13 @@ html.kb-laptop #quizCard .vol-stack{display:flex}
 #moodPop .mp-tabs{display:flex;gap:4px;padding:3px;background:rgba(255,255,255,.06);border-radius:12px;margin-bottom:10px}
 #moodPop .mp-tab{flex:1;border:1px solid transparent;background:transparent;color:var(--ink-faint);padding:8px 2px;border-radius:9px;font-size:.76rem;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
 #moodPop .mp-tab.sel{border-color:var(--teal);color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+#moodPop .mp-find{width:100%;box-sizing:border-box;margin:0 0 8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}
+#moodPop .mp-cats{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
+#moodPop .mp-cats button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:5px 10px;font:inherit;font-size:.72rem;cursor:pointer}
+#moodPop .mp-cats button.sel{border-color:var(--teal);color:var(--teal)}
+#moodPop .mp-cell{position:relative;display:grid}
+#moodPop .mp-cell .mp-chip{padding-right:28px}
+#moodPop .mp-star{position:absolute;top:2px;right:2px;width:28px;height:28px;border:0;background:transparent;color:var(--teal);cursor:pointer;font-size:1rem}
 #moodPop .mp-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #moodPop .mp-chip{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink);padding:8px 9px;border-radius:11px;font-family:inherit;font-size:.8rem;cursor:pointer;min-width:0}
 #moodPop .mp-chip:hover{background:rgba(255,255,255,.09)}
@@ -8454,7 +8461,7 @@ reviewJumpBtn.addEventListener('click', () => {
 });
 
 /* ---------- PWA: reliable service-worker update detection and safe activation ---------- */
-const APP_VERSION = '2.02.172';   // keep identical to VERSION in sw.js (see README.md)
+const APP_VERSION = '2.02.179';   // keep identical to VERSION in sw.js (see README.md)
 try { window.APP_VERSION = APP_VERSION; const _v = document.getElementById('appVerNum'); if (_v) _v.textContent = APP_VERSION; } catch (e) {}
 if ('serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
@@ -8690,6 +8697,83 @@ const MOODS = [
   { id: 'pad',       ico: '☁️', name: 'Calm Ambient',       hint: 'dreamy pads',    grp: 2 },
   { id: 'zen',       ico: '🔔', name: 'Zen Bowls',          hint: 'meditation',     grp: 2 }
 ];
+/* ---- WEB STREAMS: links copied from radio websites (DevTools > Network > Media > Request URL).
+   One line per channel. 2nd, 3rd... link = backup (all are tried together, first that plays wins).
+   Only https links work. To add a channel: copy a line, change id/name/links. ---- */
+const FM_WEB = [   // [id, icon, name, category, link, name pattern for backup search]
+  ['mirchidel', '🔥', 'Mirchi 98.3 Delhi', '⭐ Web · Delhi FM', 'https://stream.zeno.fm/wgaznsmt92quv', '\\bmirchi\\b'],
+  ['bigfm', '🎤', 'Big FM 92.7', '⭐ Web · Delhi FM', 'https://stream.zeno.fm/dbstwo3dvhhtv', '\\bbig ?(fm|92)'],
+  ['blove', '💘', 'Bollywood Love', '⭐ Web · Bollywood', 'https://drive.uber.radio/uber/bollywoodlove/icecast.audio', ''],
+  ['bnow', '🏆', 'Bollywood Now', '⭐ Web · Bollywood', 'https://drive.uber.radio/uber/bollywoodnow/icecast.audio', ''],
+  ['b2010', '🎧', 'Bollywood 2010s', '⭐ Web · Bollywood', 'https://drive.uber.radio/uber/bollywood2010s/icecast.audio', ''],
+  ['b2000', '🎶', 'Bollywood 2000s', '⭐ Web · Bollywood', 'https://drive.uber.radio/uber/bollywood2000s/icecast.audio', ''],
+  ['bdance', '💃', 'Bollywood Dance', '⭐ Web · Bollywood', 'https://drive.uber.radio/uber/bollywooddance/icecast.audio', ''],
+  ['arijit', '🎙️', 'Arijit Singh', '⭐ Web · Bollywood', 'https://drive.uber.radio/uber/bollywoodaruitsingh/icecast.audio', ''],
+  ['shreya', '🌸', 'Shreya Ghoshal', '⭐ Web · Bollywood', 'https://drive.uber.radio/uber/bollywoodshreyaghosal/icecast.audio', ''],
+  ['sonu', '🎵', 'Sonu Nigam', '⭐ Web · Bollywood', 'https://streaming.exclusive.radio/uber/bollywoodsonunigam/icecast.audio', ''],
+  ['alka', '🎼', 'Alka Yagnik', '⭐ Web · Bollywood', 'https://drive.uber.radio/uber/bollywoodalkayagnik/icecast.audio', ''],
+  ['mirchihin', '🔥', 'Radio Mirchi Hindi', '⭐ Web · Bollywood', 'https://eu8.fastcast4u.com/proxy/clyedupq/stream', '\\bmirchi\\b'],
+  ['desi2000', '📻', 'Desi Hits 2000s', '⭐ Web · Bollywood', 'https://www.desizoneradio.com/relay2', 'desi ?hits ?2000'],
+  ['dildil', '💞', 'Hungama Dil Se', '⭐ Web · Bollywood', 'https://stream.zeno.fm/143d7gty24zuv', ''],
+  ['gaane', '🎻', 'Gaane Purane', '⭐ Web · Old Songs', 'https://stream.zeno.fm/6n6ewddtad0uv', ''],
+  ['rafi', '🎶', 'Mohammed Rafi', '⭐ Web · Old Songs', 'https://stream.zeno.fm/6yqvumgfxtzuv', ''],
+  ['kishore', '🎤', 'Kishore Kumar', '⭐ Web · Old Songs', 'https://stream.zeno.fm/0ghtfp8ztm0uv', ''],
+  ['lata', '🌸', 'Lata Mangeshkar', '⭐ Web · Old Songs', 'https://stream.zeno.fm/87xam8pf7tzuv', ''],
+  ['mukesh', '🎙️', 'Mukesh', '⭐ Web · Old Songs', 'https://stream.zeno.fm/t39watus1p8uv', ''],
+  ['sanu', '🎵', 'Kumar Sanu', '⭐ Web · Old Songs', 'https://stream-164.zeno.fm/shxt7qxapy8uv', ''],
+  ['sixty', '🕰️', '60s Forever', '⭐ Web · Old Songs', 'https://stream.zeno.fm/btrks671ynhvv', ''],
+  ['evergreen', '🌿', 'Goldy Evergreen', '⭐ Web · Old Songs', 'https://stream.zeno.fm/n2fd0edh9k8uv', ''],
+  ['retro', '📼', 'Retro Bollywood', '⭐ Web · Old Songs', 'https://stream.zeno.fm/v2zfmxef798uv', ''],
+];
+MOODS.splice(MOODS.findIndex(x => x.grp === 1), 0, ...FM_WEB.map(([id, ico, name, sec, link, pat]) => ({ id: 'w_' + id, ico, name, grp: 1, sec, url: 'fm:w_' + id, q: name, re: new RegExp(pat || name, 'i'), direct: [link], pin: true })));
+/* extra direct links for channels already in the list (tried first; the old search stays as the backup) */
+const FM_LINKS = { h_big: ['https://stream.zeno.fm/dbstwo3dvhhtv'], h_mirchi: ['https://stream.zeno.fm/wgaznsmt92quv'], h_ishq: ['https://drive.uber.radio/uber/bollywoodlove/icecast.audio'] };
+MOODS.forEach(x => { if (FM_LINKS[x.id]) x.direct = FM_LINKS[x.id]; });
+const isAir = m => /^AIR/.test(m.sec || '');
+/* ---- ONLINE WEBSITES: every working Indian Hindi / Bollywood station in the open radio-browser.info directory,
+   grouped by network. Same station with several links = backups. Saved on the phone, refreshed every 6 h. ---- */
+const FW_KEY = 'yai_fw_list_v1';
+const FW_GROUPS = [
+  ['Radio Mirchi', /mirchi/i], ['Big FM', /\bbig ?(fm|92)/i], ['Red FM', /\bred ?fm/i], ['Radio City', /radio ?city/i],
+  ['Fever · Nasha · One', /fever|nasha|radio ?one\b/i], ['Hungama', /hungama/i], ['AIR · Akashvani', /\bair\b|akashvani|vividh|fm ?(gold|rainbow)/i],
+  ['Old Songs', /old|retro|evergreen|purane|rafi|kishore|lata|classic|[6-9]0s/i], ['Delhi', /delhi/i], ['More Hindi', /./]
+];
+let fwAt = 0, fwBusy = false, fwFailed = false;
+function fwApply(rows) {
+  const map = new Map();
+  rows.forEach(x => {
+    const url = x.url_resolved || '', name = String(x.name || '').replace(/[<>&"']/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    const k = name.toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g, '');
+    if (!k || !/^https:/i.test(url)) return;
+    const s = map.get(k) || { k, name, state: String(x.state || ''), links: [] };
+    if (s.links.length < 3 && !s.links.includes(url)) s.links.push(url);
+    map.set(k, s);
+  });
+  if (!map.size) return false;
+  const items = [...map.values()].map(s => {
+    const g = FW_GROUPS.findIndex(a => a[1].test(a[0] === 'Delhi' ? s.name + ' ' + s.state : s.name));
+    return { g, id: 'fw_' + s.k, ico: '📻', name: s.name, grp: 1, sec: '🌐 Online Websites · ' + FW_GROUPS[g][0], url: 'fm:fw_' + s.k, q: s.name,
+      re: new RegExp('^\\s*' + s.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), direct: s.links, web: true };
+  }).sort((a, b) => a.g - b.g);
+  for (let i = MOODS.length - 1; i >= 0; i--) if (MOODS[i].web) MOODS.splice(i, 1);
+  MOODS.splice(MOODS.findIndex(x => x.grp === 1 && !x.pin), 0, ...items);
+  return true;
+}
+try { const c = JSON.parse(localStorage.getItem(FW_KEY) || 'null'); if (c && fwApply(c.rows)) fwAt = c.at; } catch (e) {}
+async function fwRefresh() {
+  if (fwBusy || fwFailed || Date.now() - fwAt < 6 * 3600000) return;
+  fwBusy = true;
+  try {
+    const qs = ['language=hindi', 'tag=bollywood', 'tag=hindi', 'state=delhi', 'name=mirchi', 'name=big%20fm', 'name=red%20fm', 'name=radio%20city', 'name=fever', 'name=nasha', 'name=hungama', 'name=ishq', 'name=vividh'];
+    const res = [];
+    for (const q of qs) res.push(...await fmFetch('/json/stations/search?countrycode=IN&' + q + '&hidebroken=true&order=clickcount&reverse=true&limit=200'));   // one at a time: kind to the free API
+    const rows = res.filter(fmGood).map(x => ({ url_resolved: x.url_resolved, name: x.name, state: x.state }));
+    if (fwApply(rows)) { fwAt = Date.now(); try { localStorage.setItem(FW_KEY, JSON.stringify({ at: fwAt, rows })); } catch (e) {} }
+    else fwFailed = true;
+  } catch (e) { fwFailed = true; }
+  fwBusy = false;
+  if (moodPop.classList.contains('open')) paintMoodPop();
+}
 const OFF_IDS = MOODS.filter(x => x.grp === 2).map(x => x.id);
 /* Every quiz start = Lo-fi Chill first (unless the person muted the music); after that the person picks any track. */
 let lastOff = lsGet('yai_off_last') || '';
@@ -9039,8 +9123,8 @@ function paintStatus() {
   else if (m.id === 'off') { title = 'Music off'; sub = 'Quiz music is switched off.'; ico = '🔕'; }
   else if (m.url) {
     if (streamFailed[m.url]) { const o = MOODS.find(x => x.id === offlineFor()); title = 'No live FM found'; sub = '⚠️ Playing offline music instead' + (o ? ': ' + o.name : '.') + (fmWhy ? ' (' + fmWhy + ')' : ''); ico = '📡'; }
-    else if (needTap) { title = m.name; sub = m.direct ? 'Akashvani (AIR) · Live FM' : 'Live FM radio'; }   // browser is waiting for the first touch: no instruction text, the next tap anywhere starts it silently
-    else if (streamState === 'live') { title = streamName || m.name; sub = m.direct ? '● LIVE · Akashvani (AIR)' : '● LIVE · Hindi FM radio'; ico = '📻'; }
+    else if (needTap) { title = m.name; sub = isAir(m) ? 'Akashvani (AIR) · Live FM' : 'Live FM radio'; }   // browser is waiting for the first touch: no instruction text, the next tap anywhere starts it silently
+    else if (streamState === 'live') { title = streamName || m.name; sub = isAir(m) ? '● LIVE · Akashvani (AIR)' : '● LIVE · Hindi FM radio'; ico = '📻'; }
     else { title = 'Finding a live FM…'; sub = '⏳ ' + (streamName || 'Checking Hindi stations — the first live one plays automatically.'); ico = '📡'; }
   } else { title = m.name; sub = '🎵 Offline music · works without internet'; }
   const T = document.getElementById('mpTitle'), S = document.getElementById('moodStatus'), I = document.getElementById('mpIco');
@@ -9425,17 +9509,61 @@ function setMoodVol(v) {
 }
 /* dropdown UI */
 const moodPop = document.createElement('div'); moodPop.id = 'moodPop';
+/* Online FM tab: category filter + favourites + recently played */
+let fmCat = '', fmQ = '';
+const FM_CATS = [['fav', '★ Favourites'], ['bolly', 'Bollywood'], ['old', 'Purane gaane'], ['fm', 'Private FM'], ['air', 'Akashvani'], ['more', 'Aur stations']];
+const fmStore = k => { try { const a = JSON.parse(localStorage.getItem(k)); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+const fmCatOf = x => { const s = x.sec || ''; return /Online Websites/.test(s) ? 'more' : /^AIR/.test(s) ? 'air' : /Old/.test(s) ? 'old' : /Private|Delhi FM/.test(s) ? 'fm' : /Bollywood/.test(s) ? 'bolly' : 'more'; };
+function fmList(chip) {
+  const list = moodPop.querySelector('#mpList'); if (!list) return;
+  const all = MOODS.filter(x => x.grp === 1), fav = fmStore('yai_fm_fav'), q = fmQ.trim().toLowerCase();
+  const byId = ids => ids.map(id => all.find(x => x.id === id)).filter(Boolean);
+  const cat = fmCat || (byId(fav).length ? 'fav' : 'bolly');
+  const sec = (title, a) => a.length ? `<div class="mp-sec">${title}</div><div class="mp-grid">${a.map(x => `<div class="mp-cell">${chip(x)}<button type="button" class="mp-star" data-fav="${x.id}" aria-pressed="${fav.includes(x.id)}" aria-label="Favourite">${fav.includes(x.id) ? '★' : '☆'}</button></div>`).join('')}</div>` : '';
+  moodPop.querySelector('.mp-cats').innerHTML = FM_CATS.map(([k, l]) => `<button type="button" data-cat="${k}" class="${!q && k === cat ? 'sel' : ''}">${l}</button>`).join('');
+  let html = '';
+  if (q) html = sec('Search result', all.filter(x => (x.name + ' ' + (x.hint || '') + ' ' + (x.sec || '')).toLowerCase().includes(q)));
+  else if (cat === 'fav') html = sec('Favourites', byId(fav)) + sec('Recently played', byId(fmStore('yai_fm_recent')));
+  else { const g = {}; all.filter(x => fmCatOf(x) === cat).forEach(x => (g[x.sec] = g[x.sec] || []).push(x)); html = Object.keys(g).map(k => sec(k.replace(/^(⭐|🌐)\s*/u, ''), g[k])).join(''); }
+  list.innerHTML = html || `<div class="mp-help">${q ? 'Koi station nahi mila.' : cat === 'fav' ? 'Abhi koi favourite nahi. Kisi station par ☆ dabayein.' : 'List load ho rahi hai ya khali hai.'}</div>`;
+}
+function moodPick(id) {
+  const x = MOODS.find(y => y.id === id); if (!x) return;
+  uiTab = ''; moodId = x.id; needTap = false; streamFailed = {}; lsDel('yai_mute');
+  if (x.url) { streamStop(); lsSet('yai_fm_last', x.id); lsSet('yai_fm_recent', JSON.stringify([x.id, ...fmStore('yai_fm_recent').filter(v => v !== x.id)].slice(0, 6))); } else setOff(x.id);
+  const top = moodPop.scrollTop; paintMoodPop(); moodPop.scrollTop = top; ambSync();
+}
 function paintMoodPop() {
   const m = MOODS.find(x => x.id === moodId) || MOODS[0];
   const tab = uiTab || (m.id === 'off' ? 'mute' : (m.url ? 'online' : 'offline'));
   const chip = (x, cls) => `<button type="button" class="mp-chip${cls || ''}${x.id === moodId ? ' sel' : ''}" data-m="${x.id}"><span class="mp-i">${x.ico}</span><span class="mp-t">${x.name}</span>${x.hint ? `<small>${x.hint}</small>` : ''}</button>`;
   let body;
   if (tab === 'offline') body = `<div class="mp-grid">${MOODS.filter(x => x.grp === 2).map(x => chip(x)).join('')}</div>`;
-  else if (tab === 'online') body = (() => { const secs = []; MOODS.filter(x => x.grp === 1).forEach(x => { const k = x.sec || ''; let g = secs.find(y => y.k === k); if (!g) secs.push(g = { k, a: [] }); g.a.push(x); }); return secs.map(g => (g.k ? `<div class="mp-sec">${g.k}</div>` : '') + `<div class="mp-grid">${g.a.map(x => chip(x)).join('')}</div>`).join(''); })() + `<div class="mp-help">📶 Uses internet data. Tap a station to play it. If it is off-air, another live Hindi FM plays automatically. If none is live, offline music plays.</div>`;
+  else if (tab === 'online') body = `<div class="mp-cats"></div><div id="mpList"></div><div class="mp-help">📶 Internet data use hota hai. ☆ dabakar station ko Favourites me rakhein. Station band ho to dusra live Hindi FM apne aap chalta hai.</div>`;
   else body = `<div class="mp-help">🔕 Quiz music is off. Tap <b>Offline</b> or <b>Online FM</b> to turn it on.</div>`;
   moodPop.innerHTML = `<div class="mp-now"><span class="mp-ico" id="mpIco">🎧</span><div><b id="mpTitle"></b><small id="moodStatus"></small></div></div>` +
     `<div class="mp-tabs">${[['offline', '🎵 Offline'], ['online', '📻 Online FM'], ['mute', '🔕 Off']].map(([k, l]) => `<button type="button" class="mp-tab${k === tab ? ' sel' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>` +
     body + `<div class="mood-vol">🔈<input type="range" id="moodVol" min="0" max="1" step="0.05" value="${moodVol}" aria-label="Volume">🔊</div>`;
+  if (tab === 'online') {
+    fwRefresh();
+    const find = document.createElement('input'); find.type = 'search'; find.placeholder = fwBusy ? 'Channel list load ho rahi hai…' : '🔎 Channel search (mirchi, delhi, old…)';
+    find.className = 'mp-find'; find.value = fmQ;
+    moodPop.querySelector('.mp-tabs').after(find);
+    find.addEventListener('click', ev => ev.stopPropagation());
+    find.addEventListener('keydown', ev => ev.stopPropagation());   // typing here must not trigger app shortcuts
+    find.addEventListener('input', () => { fmQ = find.value; fmList(chip); });
+    moodPop.querySelector('.mp-cats').addEventListener('click', ev => {
+      ev.stopPropagation(); const b = ev.target.closest('[data-cat]'); if (!b) return;
+      fmCat = b.dataset.cat; fmQ = find.value = ''; fmList(chip);
+    });
+    moodPop.querySelector('#mpList').addEventListener('click', ev => {
+      ev.stopPropagation();
+      const star = ev.target.closest('[data-fav]');
+      if (star) { const id = star.dataset.fav, a = fmStore('yai_fm_fav'); lsSet('yai_fm_fav', JSON.stringify(a.includes(id) ? a.filter(v => v !== id) : [id, ...a])); fmList(chip); return; }
+      const b = ev.target.closest('.mp-chip'); if (b) moodPick(b.dataset.m);
+    });
+    fmList(chip);
+  }
   moodPop.querySelectorAll('.mp-tab').forEach(b => b.addEventListener('click', ev => {
     ev.stopPropagation(); const k = b.dataset.tab;
     needTap = false; streamFailed = {};
@@ -9444,12 +9572,7 @@ function paintMoodPop() {
     else { uiTab = ''; moodId = 'off'; lsSet('yai_mute', '1'); }
     paintMoodPop(); ambSync();
   }));
-  moodPop.querySelectorAll('.mp-chip').forEach(b => b.addEventListener('click', ev => {
-    ev.stopPropagation(); const x = MOODS.find(y => y.id === b.dataset.m); if (!x) return;
-    uiTab = ''; moodId = x.id; needTap = false; streamFailed = {}; lsDel('yai_mute');
-    if (x.url) { streamStop(); try { localStorage.setItem('yai_fm_last', x.id); } catch (e) {} } else setOff(x.id);
-    paintMoodPop(); ambSync();
-  }));
+  if (tab === 'offline') moodPop.querySelectorAll('.mp-chip').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); moodPick(b.dataset.m); }));
   moodPop.querySelector('#moodVol').addEventListener('input', e => setMoodVol(parseFloat(e.target.value)));
   paintStatus();
 }
