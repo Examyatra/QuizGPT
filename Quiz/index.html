@@ -8463,7 +8463,7 @@ reviewJumpBtn.addEventListener('click', () => {
 });
 
 /* ---------- PWA: reliable service-worker update detection and safe activation ---------- */
-const APP_VERSION = '2.02.184';   // keep identical to VERSION in sw.js (see README.md)
+const APP_VERSION = '2.02.187';   // keep identical to VERSION in sw.js (see README.md)
 try { window.APP_VERSION = APP_VERSION; const _v = document.getElementById('appVerNum'); if (_v) _v.textContent = APP_VERSION; } catch (e) {}
 if ('serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
@@ -12405,9 +12405,10 @@ header{box-shadow:none!important}
     function pageSel() { return $('ps') || document.querySelector('select'); }
     function mark() { var l = $('qz-plist'), ps = pageSel(); if (!l || !ps) return; [].forEach.call(l.children, function (b, i) { b.style.background = i === ps.selectedIndex ? '#2b4a7a' : 'transparent'; }); }
     function shut() { var l = $('qz-plist'); if (l) l.remove(); }
+    function under(n) { var bar = n.parentElement; while (bar && bar.parentElement && bar.parentElement !== document.body && bar.offsetHeight < 45) bar = bar.parentElement; var z = parseFloat(document.documentElement.style.zoom) || 1, h = bar ? bar.offsetHeight * z : 0; return h > 20 && h < innerHeight * 0.3 ? h : Math.max(50, Math.min(n.getBoundingClientRect().bottom, innerHeight * 0.2)); }
     function place() {   // sit exactly under the page box, also after A- / A+
       var l = $('qz-plist'), ps = pageSel(); if (!l || !ps) return; unzoom(l);
-      var r = ps.getBoundingClientRect(); l.style.left = r.left + 'px'; l.style.top = (r.bottom + 4) + 'px'; l.style.width = r.width + 'px'; l.style.maxHeight = Math.max(160, innerHeight - r.bottom - 16) + 'px';
+      var r = ps.getBoundingClientRect(); l.style.left = r.left + 'px'; var y = under(ps); l.style.top = (y + 4) + 'px'; l.style.width = r.width + 'px'; l.style.maxHeight = Math.max(160, innerHeight - y - 16) + 'px';
     }
     /* v2.02.133 one look for every menu: UI font, 15px rows, same panel and selected colour */
     var UI = 'system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif';
@@ -12417,8 +12418,8 @@ header{box-shadow:none!important}
       var l = $('qz-plist'); if (l) [].forEach.call(l.children, function (b) { ui(b); b.style.height = 'auto'; b.style.lineHeight = '1.35'; });
       var m = $('qz-fmenu'), f = $('qz-fbtn'); if (!m || !f) return;
       unzoom(m);
-      var r = f.getBoundingClientRect(), w = 260;
-      m.style.cssText += ';margin:0;right:auto;width:' + w + 'px;box-sizing:border-box;padding:6px;border-radius:12px;top:' + (r.bottom + 4) + 'px;left:' + Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px;max-height:' + Math.max(160, innerHeight - r.bottom - 16) + 'px';
+      var r = f.getBoundingClientRect(), w = 260, y = under($('ps') || f);
+      m.style.cssText += ';margin:0;right:auto;width:' + w + 'px;box-sizing:border-box;padding:6px;border-radius:12px;top:' + (y + 4) + 'px;left:' + Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px;max-height:' + Math.max(160, innerHeight - y - 16) + 'px';
       [].forEach.call(m.querySelectorAll('*'), ui);
       [].forEach.call(m.querySelectorAll('button'), function (b) { b.style.height = 'auto'; b.style.lineHeight = '1.35'; b.style.padding = '8px 12px'; b.style.borderRadius = '8px'; b.style.setProperty('font-size', '15px', 'important'); if (b.style.background.indexOf('43, 43, 52') > -1) b.style.background = '#2b4a7a'; });
     }
@@ -12693,6 +12694,7 @@ header{box-shadow:none!important}
       if (!penMode() || isUi(e.target)) return;
       var touch = e.pointerType === 'touch', draws = !touch || S.finger || !tablet;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (touch && ipad && !S.finger) { if (pop) shut(); return; }   // the system scrolls this finger
       e.preventDefault(); e.stopPropagation(); if (pop) shut();
       if (touch) {
         if (e.isPrimary) fingers = {};   // first finger of a new touch: forget anything left over
@@ -12737,17 +12739,23 @@ header{box-shadow:none!important}
       if (!p.node || performance.now() - p.t > 80 || e.type === 'pointercancel') return;
       (function run() { if (Math.abs(v) < 0.5) return; move(p.node, p.axis, v); v *= 0.95; glide = requestAnimationFrame(run); })();
     }
-    function hold(e) { if (penMode() && e.cancelable && !isUi(e.target)) e.preventDefault(); }   // stops native scroll, zoom and text loupe on the notes
+    function ownScroll(e) {   // iPad, Pencil only: fingers keep the system's own scroll (momentum, bounce); only the Pencil is held back
+      return ipad && !S.finger && !(live && live.pen) && !!e.changedTouches && [].every.call(e.changedTouches, function (t) { return t.touchType === 'direct'; });
+    }
+    function hold(e) { if (penMode() && e.cancelable && !isUi(e.target) && !ownScroll(e)) e.preventDefault(); }   // stops native scroll, zoom and text loupe on the notes
     function penMode() { return on && !(PC && S.track); }   // one laser button, two workflows: Mouse setting on = trail, off = pen
     function apply() {
       R.classList.toggle('qg-lz-on', penMode()); btn.classList.toggle('on', on); btn.lastChild.setAttribute('aria-pressed', String(on));
       if (!penMode()) { strokes = []; bits = []; live = null; liveId = null; fingers = {}; stopPan(); kick(); }
+      ['touchstart', 'touchmove'].forEach(function (n) { if (penMode()) addEventListener(n, hold, { capture: true, passive: false }); else removeEventListener(n, hold, true); });
       trailSync();
     }
     function set(v) { on = v; apply(); }
     function shut() { if (pop) { pop.remove(); pop = null; } }
     function open() {
       if (pop) { shut(); return; }
+      var pl = D.getElementById('qz-plist'), fm = D.getElementById('qz-fmenu'), fb = D.getElementById('qz-fbtn');
+      if (pl) pl.remove(); if (fm && fb && fm.getClientRects().length) fb.click();
       pop = el('div', 'qg-lz-pop', R); pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Laser pen settings');
       function row(title) { var r = el('div', '', pop); r.className = 'r'; el('span', '', r).textContent = title; return r; }
       function paint() { pop.classList.toggle('a', S.auto); pop.classList.toggle('m', PC && S.track); [].forEach.call(pop.querySelectorAll('[data-k]'), function (b) { b.setAttribute('aria-pressed', String(String(S[b.dataset.k]) === b.dataset.v)); }); dot.style.cssText = 'width:' + S.width * 2 + 'px;height:' + S.width * 2 + 'px;background:' + S.color + ';box-shadow:0 0 0 ' + S.width / 1.5 + 'px ' + S.color + '44'; }
@@ -12778,10 +12786,9 @@ header{box-shadow:none!important}
     }
     function place() {   // under the button, and always fully inside the screen
       if (!pop) return;
-      var b = btn.getBoundingClientRect(), top = b.bottom + 10;   // always below the button; a long popup scrolls inside
+      var b = btn.getBoundingClientRect(), bar = btn.parentElement, z = parseFloat(R.style.zoom) || 1, h = bar ? bar.offsetHeight * z : 0;
+      var top = (h > 20 && h < innerHeight * 0.3 ? h : Math.max(50, Math.min(b.bottom, innerHeight * 0.2))) + 6;   // header height: the same at every scroll position
       pop.style.top = top + 'px'; pop.style.maxHeight = Math.max(160, innerHeight - top - 8) + 'px';
-      var over = pop.getBoundingClientRect().bottom - (innerHeight - 8);   // some browsers measure zoomed boxes differently: trust what is really on screen
-      if (over > 0) pop.style.maxHeight = Math.max(160, parseFloat(pop.style.maxHeight) - over) + 'px';
       pop.style.left = Math.max(8, Math.min(b.left - 100, innerWidth - pop.offsetWidth - 8)) + 'px';
     }
     function mouseTrail() {   // its own canvas and passive listeners: never blocks a click, selection or scroll
@@ -12868,7 +12875,6 @@ header{box-shadow:none!important}
       addEventListener('resize', function () { size(); shut(); kick(); });
       addEventListener('pointerdown', function (e) { if (pop && !(e.target.closest && e.target.closest('#qg-lz-pop,#qg-lz'))) shut(); down(e); }, true);
       addEventListener('pointermove', moved, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
-      addEventListener('touchstart', hold, { capture: true, passive: false }); addEventListener('touchmove', hold, { capture: true, passive: false });
       ['contextmenu', 'selectstart', 'dragstart'].forEach(function (n) { addEventListener(n, hold, true); });
       addEventListener('click', function (e) { if (penMode() && !isUi(e.target)) { e.preventDefault(); e.stopPropagation(); } }, true);
       addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); }, true);
