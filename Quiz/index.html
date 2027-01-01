@@ -1390,9 +1390,11 @@ html.kb-laptop #quizCard .vol-stack{display:flex}
 #moodPop .mp-tab{flex:1;border:1px solid transparent;background:transparent;color:var(--ink-faint);padding:8px 2px;border-radius:9px;font-size:.76rem;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
 #moodPop .mp-tab.sel{border-color:var(--teal);color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
 #moodPop .mp-find{width:100%;box-sizing:border-box;margin:0 0 8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}
-#moodPop .mp-cats{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
-#moodPop .mp-cats button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:5px 10px;font:inherit;font-size:.72rem;cursor:pointer}
+#moodPop .mp-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:4px;margin-bottom:4px}
+#moodPop .mp-cats button{display:flex;justify-content:space-between;align-items:center;gap:4px;text-align:left;border:1px solid var(--line);background:transparent;color:inherit;border-radius:9px;padding:7px 9px;font:inherit;font-size:.72rem;cursor:pointer}
+#moodPop .mp-cats button small{opacity:.6}
 #moodPop .mp-cats button.sel{border-color:var(--teal);color:var(--teal)}
+#moodPop .mp-st{display:block;font-style:normal;font-size:.64rem;padding:1px 10px}#moodPop .mp-st.ok{color:#30d158}#moodPop .mp-st.no{color:#ff6b6b}
 #moodPop .mp-cell{position:relative;display:grid}
 #moodPop .mp-cell .mp-chip{padding-right:28px}
 #moodPop .mp-star{position:absolute;top:2px;right:2px;width:28px;height:28px;border:0;background:transparent;color:var(--teal);cursor:pointer;font-size:1rem}
@@ -8461,7 +8463,7 @@ reviewJumpBtn.addEventListener('click', () => {
 });
 
 /* ---------- PWA: reliable service-worker update detection and safe activation ---------- */
-const APP_VERSION = '2.02.179';   // keep identical to VERSION in sw.js (see README.md)
+const APP_VERSION = '2.02.181';   // keep identical to VERSION in sw.js (see README.md)
 try { window.APP_VERSION = APP_VERSION; const _v = document.getElementById('appVerNum'); if (_v) _v.textContent = APP_VERSION; } catch (e) {}
 if ('serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
@@ -9366,9 +9368,9 @@ function streamStart(key, onlyUrl, soft) {   // soft = onlyUrl is a remembered g
   streamStop(); streamState = 'loading'; streamUrl = key; streamName = onlyUrl ? streamName : ''; fmWhy = ''; fmSrc = { rb: false, rg: false }; let fmTried = 0;
   const token = streamToken, m = MOODS.find(x => x.url === key) || {};
   paintStatus();
-  const failAll = () => { streamFailed[key] = 1; fmWhy = (!fmSrc.rb && !fmSrc.rg && fmTried < 6) ? 'could not reach any station list - internet slow or blocked' : 'tried ' + fmTried + ' streams, none started in time'; streamStop(); paintStatus(); ambSync(); };
+  const failAll = () => { streamFailed[key] = 1; if (!onlyUrl && (fmSrc.rb || fmSrc.rg || fmTried >= 6)) fmMark(m, false); fmWhy = (!fmSrc.rb && !fmSrc.rg && fmTried < 6) ? 'could not reach any station list - internet slow or blocked' : 'tried ' + fmTried + ' streams, none started in time'; streamStop(); paintStatus(); ambSync(); };
   (async () => {
-    let cands = [], r = null;
+    let cands = [], r = null, other = false;
     if (!onlyUrl && m.direct && m.direct.length) {   // official AIR stream (github.com/codito/akashvani) -> played DIRECTLY, no station-list search first
       const dc = m.direct.map(u => ({ url: u, name: m.name, id: '', to: 12000 }));
       fmTried += dc.length;
@@ -9388,7 +9390,7 @@ function streamStart(key, onlyUrl, soft) {   // soft = onlyUrl is a remembered g
     }
     if (!r && soft && onlyUrl) { streamStart(key); return; }
     if (!r && key !== 'fm:auto' && !onlyUrl) {    // first-time tap on an off-air channel -> try any other live Hindi FM so something plays; a reconnect (onlyUrl set) never does this
-      streamName = 'is channel ka stream abhi band hai, dusra live FM try ho raha hai…'; paintStatus();
+      other = true; streamName = 'is channel ka stream abhi band hai, dusra live FM try ho raha hai…'; paintStatus();
       const tried = new Set(cands.map(c => c.url));
       cands = (await (m.old ? fmOldCandidates() : fmAutoCandidates())).filter(c => !tried.has(c.url));
       if (token !== streamToken) return;
@@ -9398,6 +9400,7 @@ function streamStart(key, onlyUrl, soft) {   // soft = onlyUrl is a remembered g
     }
     if (r && r.blocked) { needTap = true; streamStop(); paintStatus(); return; }
     if (!r) { failAll(); return; }
+    if (!onlyUrl) fmMark(m, !other);   // a backup station playing means this one did not
     const a = r.audio; streamEl = a; streamName = r.cand.name; streamState = 'live'; fmLastGood[key] = r.cand; fmLastGood['fm:auto'] = r.cand; fmClick(r.cand);
     try { if ('mediaSession' in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: streamName || 'Hindi FM', artist: 'Quiz GPT \u00B7 Live FM' }); } catch (e) {}
     a.muted = false; a.volume = Math.min(1, moodVol * 0.9);
@@ -9511,21 +9514,34 @@ function setMoodVol(v) {
 const moodPop = document.createElement('div'); moodPop.id = 'moodPop';
 /* Online FM tab: category filter + favourites + recently played */
 let fmCat = '', fmQ = '';
-const FM_CATS = [['fav', '★ Favourites'], ['bolly', 'Bollywood'], ['old', 'Purane gaane'], ['fm', 'Private FM'], ['air', 'Akashvani'], ['more', 'Aur stations']];
+const FM_CATS = [['fav', '★ Favourites'], ['ok', '✓ Chalte hain'], ['govt', '🏛 Sarkari'], ['bolly', '🎬 Bollywood'], ['old', '🎞 Purane gaane'], ['singer', '🎤 Singers'], ['love', '💗 Romantic'], ['city', '📻 City FM'], ['more', '🌐 Aur stations']];
+let fmChip = null;
+function fmMark(m, ok) {   // remembers on this device whether the station's own stream started
+  if (!m || m.grp !== 1 || m.id === 'o_any' || navigator.onLine === false) return;
+  let st = {}; try { st = JSON.parse(localStorage.getItem('yai_fm_status')) || {}; } catch (e) {}
+  st[m.id] = ok ? 1 : 0; lsSet('yai_fm_status', JSON.stringify(st)); if (fmChip) fmList(fmChip);
+}
 const fmStore = k => { try { const a = JSON.parse(localStorage.getItem(k)); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
-const fmCatOf = x => { const s = x.sec || ''; return /Online Websites/.test(s) ? 'more' : /^AIR/.test(s) ? 'air' : /Old/.test(s) ? 'old' : /Private|Delhi FM/.test(s) ? 'fm' : /Bollywood/.test(s) ? 'bolly' : 'more'; };
+const fmCatOf = x => { const s = x.sec || '', n = x.name || '';
+  return /Online Websites/.test(s) ? 'more' : /^AIR/.test(s) ? 'govt'
+    : /arijit|kishore|\brafi\b|\blata\b|mukesh|kumar sanu|shreya|sonu nigam|\basha\b/i.test(n) ? 'singer'
+    : /love|ishq|romantic/i.test(n) ? 'love' : /Old/.test(s) ? 'old' : /Private|Delhi FM/.test(s) ? 'city' : /Bollywood/.test(s) ? 'bolly' : 'more'; };
 function fmList(chip) {
+  fmChip = chip;
   const list = moodPop.querySelector('#mpList'); if (!list) return;
   const all = MOODS.filter(x => x.grp === 1), fav = fmStore('yai_fm_fav'), q = fmQ.trim().toLowerCase();
+  let st = {}; try { st = JSON.parse(localStorage.getItem('yai_fm_status')) || {}; } catch (e) {}
   const byId = ids => ids.map(id => all.find(x => x.id === id)).filter(Boolean);
-  const cat = fmCat || (byId(fav).length ? 'fav' : 'bolly');
-  const sec = (title, a) => a.length ? `<div class="mp-sec">${title}</div><div class="mp-grid">${a.map(x => `<div class="mp-cell">${chip(x)}<button type="button" class="mp-star" data-fav="${x.id}" aria-pressed="${fav.includes(x.id)}" aria-label="Favourite">${fav.includes(x.id) ? '★' : '☆'}</button></div>`).join('')}</div>` : '';
-  moodPop.querySelector('.mp-cats').innerHTML = FM_CATS.map(([k, l]) => `<button type="button" data-cat="${k}" class="${!q && k === cat ? 'sel' : ''}">${l}</button>`).join('');
+  const inCat = k => k === 'fav' ? byId(fav) : k === 'ok' ? all.filter(x => st[x.id] === 1) : all.filter(x => fmCatOf(x) === k);
+  const cat = fmCat || (byId(fav).length ? 'fav' : 'govt');
+  const mark = x => st[x.id] === 1 ? '<em class="mp-st ok">✓ chala tha</em>' : st[x.id] === 0 ? '<em class="mp-st no">✕ nahi chala</em>' : '';
+  const sec = (title, a) => a.length ? `<div class="mp-sec">${title}</div><div class="mp-grid">${a.map(x => `<div class="mp-cell">${chip(x)}${mark(x)}<button type="button" class="mp-star" data-fav="${x.id}" aria-pressed="${fav.includes(x.id)}" aria-label="Favourite">${fav.includes(x.id) ? '★' : '☆'}</button></div>`).join('')}</div>` : '';
+  moodPop.querySelector('.mp-cats').innerHTML = FM_CATS.map(([k, l]) => `<button type="button" data-cat="${k}" class="${!q && k === cat ? 'sel' : ''}">${l}<small>${inCat(k).length}</small></button>`).join('');
   let html = '';
   if (q) html = sec('Search result', all.filter(x => (x.name + ' ' + (x.hint || '') + ' ' + (x.sec || '')).toLowerCase().includes(q)));
   else if (cat === 'fav') html = sec('Favourites', byId(fav)) + sec('Recently played', byId(fmStore('yai_fm_recent')));
-  else { const g = {}; all.filter(x => fmCatOf(x) === cat).forEach(x => (g[x.sec] = g[x.sec] || []).push(x)); html = Object.keys(g).map(k => sec(k.replace(/^(⭐|🌐)\s*/u, ''), g[k])).join(''); }
-  list.innerHTML = html || `<div class="mp-help">${q ? 'Koi station nahi mila.' : cat === 'fav' ? 'Abhi koi favourite nahi. Kisi station par ☆ dabayein.' : 'List load ho rahi hai ya khali hai.'}</div>`;
+  else { const g = {}, label = FM_CATS.find(c => c[0] === cat)[1]; inCat(cat).forEach(x => { const k = cat === 'govt' || cat === 'more' ? x.sec.replace(/^🌐\s*/u, '') : label; (g[k] = g[k] || []).push(x); }); html = Object.keys(g).map(k => sec(k, g[k])).join(''); }
+  list.innerHTML = html || `<div class="mp-help">${q ? 'Koi station nahi mila.' : cat === 'fav' ? 'Abhi koi favourite nahi. Kisi station par ☆ dabayein.' : cat === 'ok' ? 'Jo station chalega, wo yahan apne aap aa jayega.' : 'List load ho rahi hai ya khali hai.'}</div>`;
 }
 function moodPick(id) {
   const x = MOODS.find(y => y.id === id); if (!x) return;
@@ -12530,7 +12546,8 @@ header{box-shadow:none!important}
     if (/iPhone|iPod/.test(ua) || (/Android/i.test(ua) && Math.min(screen.width, screen.height) < 600)) return;
     var tablet = ipad || /Android/i.test(ua), D = document, R = D.documentElement;
     var COLORS = ['#ff2d55', '#ff9500', '#ffd60a', '#30d158', '#0a84ff', '#bf5af2'];
-    var S = { color: COLORS[0], width: 5, hold: 1.5, mode: 'trail', anim: 'trace', fx: 'glow', finger: false, track: false, tstyle: 'comet', tsize: 5 };
+    var S = { color: COLORS[0], width: 5, hold: 1.5, mode: 'trail', anim: 'trace', fx: 'glow', finger: false, track: false, tstyle: 'comet', tsize: 5, auto: false, every: 3 };
+    var swapAt = 0;
     var PC = /Windows NT/.test(ua) && matchMedia('(any-pointer: fine)').matches, trailSync = function () {};   // mouse trail: Windows with a mouse / touchpad only
     var bits = [], last = 0, fingers = {}, on = false, strokes = [], live = null, liveId = null, penUp = 0, pan = null, glide = 0, raf = 0, cv, cx, btn, pop;
     function el(tag, id, parent) { var e = D.createElement(tag); if (id) e.id = id; if (parent) parent.appendChild(e); return e; }
@@ -12542,6 +12559,11 @@ header{box-shadow:none!important}
       return bars().some(function (b) { return b && b.contains(t); });
     }
     function size() { var d = window.devicePixelRatio || 1; cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); }
+    function roll(now) {   // auto colour: a different random colour every S.every seconds
+      if (!S.auto || now - swapAt < S.every * 1000) return;
+      var left = COLORS.filter(function (k) { return k !== S.color; });
+      S.color = left[Math.floor(Math.random() * left.length)]; swapAt = now; btn.style.setProperty('--lz', S.color);
+    }
     function kick() { if (!raf) raf = requestAnimationFrame(draw); }
     function lengths(s) {   // distance along the line up to every point
       if (s.d.length > s.p.length) s.d = [];
@@ -12633,9 +12655,14 @@ header{box-shadow:none!important}
     }
     function add(e) {   // streamline: the line follows the hand a little behind, which removes tremble; the tip stays under the pen
       var r = live.at.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, q = live.p[live.p.length - 1];
+      if (S.mode === 'dot') { roll(performance.now()); live.c = S.color; }
       if (S.mode === 'dot' || !q) { live.p = [[x, y]]; live.tm = [performance.now()]; live.d = []; live.tip = null; return; }
       var sx = q[0] + (x - q[0]) * 0.68, sy = q[1] + (y - q[1]) * 0.68;
       live.tip = [x, y];
+      roll(performance.now());
+      if (live.c !== S.color) {   // colour changed while writing: carry on from the same point as a new piece
+        live = { p: [q], tm: [performance.now()], d: [], cut: 0, tip: [x, y], c: S.color, w: live.w, at: live.at, pen: live.pen, t0: live.t0 }; strokes.push(live);
+      }
       if (Math.abs(sx - q[0]) + Math.abs(sy - q[1]) > 0.8) { live.p.push([sx, sy]); live.tm.push(performance.now()); }
     }
     function finish() {   // the line ends exactly where the pen left the screen
@@ -12677,7 +12704,7 @@ header{box-shadow:none!important}
       }
       if (draws) {
         if (liveId !== null) return;
-        stopPan(!touch);
+        stopPan(!touch); roll(performance.now());
         liveId = e.pointerId; live = { p: [], tm: [], d: [], cut: 0, tip: null, c: S.color, w: S.width, at: e.target, pen: !touch, t0: performance.now() }; strokes.push(live); add(e); if (S.fx !== 'off') bits.push({ ring: 1, x: e.clientX, y: e.clientY, t: performance.now(), c: S.color }); kick();
         try { e.target.setPointerCapture(e.pointerId); } catch (x) {}
         return;
@@ -12724,13 +12751,15 @@ header{box-shadow:none!important}
       if (pop) { shut(); return; }
       pop = el('div', 'qg-lz-pop', R); pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Laser pen settings');
       function row(title) { var r = el('div', '', pop); r.className = 'r'; el('span', '', r).textContent = title; return r; }
-      function paint() { pop.classList.toggle('m', PC && S.track); [].forEach.call(pop.querySelectorAll('[data-k]'), function (b) { b.setAttribute('aria-pressed', String(String(S[b.dataset.k]) === b.dataset.v)); }); dot.style.cssText = 'width:' + S.width * 2 + 'px;height:' + S.width * 2 + 'px;background:' + S.color + ';box-shadow:0 0 0 ' + S.width / 1.5 + 'px ' + S.color + '44'; }
-      function choice(box, k, v, text, label) { var b = el('button', '', box); b.type = 'button'; b.textContent = text; b.setAttribute('aria-label', label); b.dataset.k = k; b.dataset.v = String(v); b.onclick = function () { S[k] = v; btn.style.setProperty('--lz', S.color); paint(); save(); }; return b; }
+      function paint() { pop.classList.toggle('a', S.auto); pop.classList.toggle('m', PC && S.track); [].forEach.call(pop.querySelectorAll('[data-k]'), function (b) { b.setAttribute('aria-pressed', String(String(S[b.dataset.k]) === b.dataset.v)); }); dot.style.cssText = 'width:' + S.width * 2 + 'px;height:' + S.width * 2 + 'px;background:' + S.color + ';box-shadow:0 0 0 ' + S.width / 1.5 + 'px ' + S.color + '44'; }
+      function choice(box, k, v, text, label) { var b = el('button', '', box); b.type = 'button'; b.textContent = text; b.setAttribute('aria-label', label); b.dataset.k = k; b.dataset.v = String(v); b.onclick = function () { S[k] = v; if (k === 'color') S.auto = false; if (k === 'auto') swapAt = 0, roll(performance.now()); btn.style.setProperty('--lz', S.color); paint(); save(); }; return b; }
       function slider(title, k, min, max, step, unit) {
-        var r = row(title), i = el('input', '', r), o = el('em', '', r); i.type = 'range'; i.min = min; i.max = max; i.step = step; i.value = S[k]; i.setAttribute('aria-label', title); o.textContent = S[k] + unit;
+        var r = row(title); r.className = 'r s'; var i = el('input', '', r), o = el('em', '', r); i.type = 'range'; i.min = min; i.max = max; i.step = step; i.value = S[k]; i.setAttribute('aria-label', title); o.textContent = S[k] + unit;
         i.oninput = function () { S[k] = +i.value; o.textContent = S[k] + unit; paint(); save(); };
       }
       var c = row('Color'); c.className = 'r c'; COLORS.forEach(function (k) { choice(c, 'color', k, '', 'Color ' + k).style.background = k; });
+      var au = row('Auto colour'); choice(au, 'auto', true, 'On', 'Auto colour on'); choice(au, 'auto', false, 'Off', 'Auto colour off');
+      slider('Change every', 'every', 1, 10, 1, ' s'); pop.lastChild.classList.add('au');
       var dot = el('i', '', el('div', 'qg-lz-prev', pop));
       slider('Thickness', 'width', 2, 14, 1, ' px');
       slider('Delay', 'hold', 0.5, 6, 0.5, ' s');
@@ -12745,9 +12774,14 @@ header{box-shadow:none!important}
         ts.classList.add('ms'); pop.lastChild.classList.add('ms');
       }
       if (tablet) { var f = row('Input'); choice(f, 'finger', false, 'Pencil only', 'Pencil only'); choice(f, 'finger', true, 'Finger too', 'Pencil and finger'); el('p', '', pop).textContent = 'Finger too: one finger draws, two fingers scroll'; }
-      paint();
-      var b = btn.getBoundingClientRect(); pop.style.top = (b.bottom + 10) + 'px'; pop.style.left = Math.max(8, Math.min(b.left - 100, innerWidth - pop.offsetWidth - 8)) + 'px';
-      pop.style.maxHeight = (innerHeight - b.bottom - 20) + 'px';
+      paint(); place();
+      pop.addEventListener('click', place);
+    }
+    function place() {   // under the button, and always fully inside the screen
+      if (!pop) return;
+      var b = btn.getBoundingClientRect(), top = b.bottom + 10;   // always below the button; a long popup scrolls inside
+      pop.style.top = top + 'px'; pop.style.maxHeight = Math.max(160, innerHeight - top - 8) + 'px';
+      pop.style.left = Math.max(8, Math.min(b.left - 100, innerWidth - pop.offsetWidth - 8)) + 'px';
     }
     function mouseTrail() {   // its own canvas and passive listeners: never blocks a click, selection or scroll
       var c = el('canvas', 'qg-tr-c', R), g = c.getContext('2d'), pts = [], m = null, h = null, id = 0, was = 0;
@@ -12762,7 +12796,7 @@ header{box-shadow:none!important}
         var k = 1 - Math.exp(-dt / 30);   // light smoothing removes hand tremble
         if (!h) h = { x: m.x, y: m.y };
         var moving = Math.abs(m.x - h.x) + Math.abs(m.y - h.y) > 0.5;
-        if (moving) { h.x += (m.x - h.x) * k; h.y += (m.y - h.y) * k; pts.push({ x: h.x, y: h.y, t: now }); }
+        if (moving) { roll(now); h.x += (m.x - h.x) * k; h.y += (m.y - h.y) * k; pts.push({ x: h.x, y: h.y, t: now }); }
         var life = S.tstyle === 'marker' ? 900 : 280;
         while (pts.length && now - pts[0].t > life) pts.shift();
         var bs = bars(), top = bs[0] ? bs[0].getBoundingClientRect().bottom : 0, bot = bs[1] ? bs[1].getBoundingClientRect().top : innerHeight;
@@ -12810,13 +12844,14 @@ header{box-shadow:none!important}
         + '#qg-lz.on>.p{background:var(--lz);color:#000}'
         + '#qg-lz-c{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147483645}'
         + 'html.qg-lz-on body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}'
-        + '#qg-lz-pop{position:fixed;z-index:2147483647;box-sizing:border-box;width:292px;overflow:auto;padding:12px;border-radius:14px;background:#18181d;border:1px solid #44444f;box-shadow:0 10px 34px rgba(0,0,0,.65);color:#eee;font:14px/1.3 system-ui,sans-serif}'
-        + '#qg-lz-pop .r{display:flex;align-items:center;gap:8px;margin-top:10px}#qg-lz-pop .r>span{width:72px;flex:none;color:#aaa}#qg-lz-pop .c{margin:0;justify-content:space-between;gap:0}#qg-lz-pop .c>span{display:none}'
+        + '#qg-lz-pop{position:fixed;z-index:2147483647;box-sizing:border-box;width:min(300px,calc(100vw - 16px));overflow:auto;overscroll-behavior:contain;padding:12px;border-radius:14px;background:#18181d;border:1px solid #44444f;box-shadow:0 10px 34px rgba(0,0,0,.65);color:#eee;font:14px/1.3 system-ui,sans-serif}'
+        + '#qg-lz-pop .r{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}#qg-lz-pop .r>span{width:100%;color:#aaa;font-size:12px}#qg-lz-pop .c{margin:0;justify-content:space-between}#qg-lz-pop .c>span{display:none}'
+        + '#qg-lz-pop .s{flex-wrap:nowrap}#qg-lz-pop .s>span{width:84px;flex:none}#qg-lz-pop:not(.a) .au{display:none}'
         + '#qg-lz-pop button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;text-align:center;padding:8px 6px;border-radius:9px;background:#26262d}#qg-lz-pop button[aria-pressed=true]{background:#2b4a7a}'
         + '#qg-lz-pop .c button{flex:none;width:34px;height:34px;padding:0;border-radius:50%}#qg-lz-pop .c button[aria-pressed=true]{box-shadow:0 0 0 2px #18181d,0 0 0 4px #fff}'
         + '#qg-lz-pop input{flex:1;min-width:0;accent-color:#0a84ff}#qg-lz-pop em{width:38px;flex:none;font-style:normal;text-align:right}'
-        + '#qg-lz-pop .g{display:grid;grid-template-columns:72px 1fr 1fr}#qg-lz-pop .g>span{grid-row:span 2}'
-        + '#qg-lz-pop:not(.m) .ms{display:none}#qg-lz-pop .tr>span{grid-row:span 3}#qg-tr-c{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147483644}#qg-lz.trk{box-shadow:0 0 0 2px var(--lz)}'
+        + '#qg-lz-pop .g button{flex:1 1 40%}#qg-lz-pop .tr button{flex:1 1 28%}'
+        + '#qg-lz-pop:not(.m) .ms{display:none}#qg-tr-c{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147483644}#qg-lz.trk{box-shadow:0 0 0 2px var(--lz)}'
         + '#qg-lz-pop p{margin:10px 0 0;color:#999;font-size:12px}'
         + '#qg-lz-prev{display:flex;align-items:center;justify-content:center;height:44px;margin-top:10px;border-radius:9px;background:#000}#qg-lz-prev i{display:block;border-radius:50%}';
       btn = D.createElement('span'); btn.id = 'qg-lz';
