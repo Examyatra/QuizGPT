@@ -8463,7 +8463,7 @@ reviewJumpBtn.addEventListener('click', () => {
 });
 
 /* ---------- PWA: reliable service-worker update detection and safe activation ---------- */
-const APP_VERSION = '2.02.181';   // keep identical to VERSION in sw.js (see README.md)
+const APP_VERSION = '2.02.183';   // keep identical to VERSION in sw.js (see README.md)
 try { window.APP_VERSION = APP_VERSION; const _v = document.getElementById('appVerNum'); if (_v) _v.textContent = APP_VERSION; } catch (e) {}
 if ('serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
@@ -12553,12 +12553,16 @@ header{box-shadow:none!important}
     function el(tag, id, parent) { var e = D.createElement(tag); if (id) e.id = id; if (parent) parent.appendChild(e); return e; }
     function save() { apply(); window.parent.postMessage({ qglaser: S }, '*'); }
     function bars() { return ['ps', 'pv'].map(function (i) { var e = D.getElementById(i); return e && e.parentElement !== D.body ? e.parentElement : null; }); }
+    function unz(n) { n.style.zoom = (1 / (parseFloat(R.style.zoom) || 1)).toFixed(4); }   // the viewer zooms the whole page; ink must stay in screen pixels
+    function lift() {   // header and footer sit above the ink, so the ink itself is never clipped
+      bars().forEach(function (b) { if (b && b.getBoundingClientRect().height < innerHeight * 0.25) b.style.setProperty('z-index', '2147483646', 'important'); });
+    }
     function isUi(t) {
       if (!t || !t.closest) return false;
       if (t.closest('button,select,input,textarea,label,a[href],#qg-lz-pop,#qz-plist,#qz-fmenu,#qz-pill,.qgbar')) return true;
-      return bars().some(function (b) { return b && b.contains(t); });
+      return bars().some(function (b) { return b && b.contains(t) && b.getBoundingClientRect().height < innerHeight * 0.25; });
     }
-    function size() { var d = window.devicePixelRatio || 1; cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); }
+    function size() { unz(cv); var d = window.devicePixelRatio || 1; cv.width = Math.round((cv.clientWidth || innerWidth) * d); cv.height = Math.round((cv.clientHeight || innerHeight) * d); }
     function roll(now) {   // auto colour: a different random colour every S.every seconds
       if (!S.auto || now - swapAt < S.every * 1000) return;
       var left = COLORS.filter(function (k) { return k !== S.color; });
@@ -12640,10 +12644,10 @@ header{box-shadow:none!important}
       raf = 0;
       var now = performance.now(), dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now;
       var a = advance(now, dt);
+      var dp = window.devicePixelRatio || 1; if (Math.abs(cv.height - cv.clientHeight * dp) > 2 || Math.abs(cv.width - cv.clientWidth * dp) > 2 || Math.abs((parseFloat(cv.style.zoom) || 1) * (parseFloat(R.style.zoom) || 1) - 1) > 0.01) size();   // the frame can change size without a resize event
       var d = window.devicePixelRatio || 1; cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); cx.setTransform(d, 0, 0, d, 0, 0);
       cx.lineCap = cx.lineJoin = 'round';
-      var bs = bars(), top = bs[0] ? bs[0].getBoundingClientRect().bottom : 0, bot = bs[1] ? bs[1].getBoundingClientRect().top : innerHeight;
-      cx.save(); cx.beginPath(); cx.rect(0, top, innerWidth, Math.max(0, bot - top)); cx.clip();   // never paint over the header or footer
+      lift(); cx.save();
       var groups = {}; strokes.forEach(function (s) { (groups[s.c + s.w] = groups[s.c + s.w] || []).push(s); });
       Object.keys(groups).forEach(function (k) { paintGroup(groups[k], a * a * (3 - 2 * a), d); });
       var wiping = !live && S.anim === 'trace' && now - penUp > S.hold * 1000;
@@ -12774,7 +12778,7 @@ header{box-shadow:none!important}
         ts.classList.add('ms'); pop.lastChild.classList.add('ms');
       }
       if (tablet) { var f = row('Input'); choice(f, 'finger', false, 'Pencil only', 'Pencil only'); choice(f, 'finger', true, 'Finger too', 'Pencil and finger'); el('p', '', pop).textContent = 'Finger too: one finger draws, two fingers scroll'; }
-      paint(); place();
+      unz(pop); paint(); place();
       pop.addEventListener('click', place);
     }
     function place() {   // under the button, and always fully inside the screen
@@ -12785,7 +12789,7 @@ header{box-shadow:none!important}
     }
     function mouseTrail() {   // its own canvas and passive listeners: never blocks a click, selection or scroll
       var c = el('canvas', 'qg-tr-c', R), g = c.getContext('2d'), pts = [], m = null, h = null, id = 0, was = 0;
-      function fit() { var d = window.devicePixelRatio || 1; c.width = Math.round(innerWidth * d); c.height = Math.round(innerHeight * d); wake(); }
+      function fit() { unz(c); var d = window.devicePixelRatio || 1; c.width = Math.round((c.clientWidth || innerWidth) * d); c.height = Math.round((c.clientHeight || innerHeight) * d); wake(); }
       function wake() { if (!id) id = requestAnimationFrame(frame); }
       function hide() { m = h = null; pts = []; wake(); }
       function frame() {
@@ -12799,9 +12803,9 @@ header{box-shadow:none!important}
         if (moving) { roll(now); h.x += (m.x - h.x) * k; h.y += (m.y - h.y) * k; pts.push({ x: h.x, y: h.y, t: now }); }
         var life = S.tstyle === 'marker' ? 900 : 280;
         while (pts.length && now - pts[0].t > life) pts.shift();
-        var bs = bars(), top = bs[0] ? bs[0].getBoundingClientRect().bottom : 0, bot = bs[1] ? bs[1].getBoundingClientRect().top : innerHeight;
+        lift();
         var z = S.tsize, col = S.color, n = pts.length;
-        g.save(); g.beginPath(); g.rect(0, top, innerWidth, Math.max(0, bot - top)); g.clip();
+        g.save();
         g.fillStyle = g.strokeStyle = col; g.lineCap = g.lineJoin = 'round';
         function disc(r, a) { g.globalAlpha = a; g.beginPath(); g.arc(h.x, h.y, r, 0, 6.2832); g.fill(); }
         if (S.tstyle === 'comet') {
@@ -12842,7 +12846,7 @@ header{box-shadow:none!important}
         + '#qg-lz>.t{height:13px!important;border-bottom:1px solid rgba(255,255,255,.3)}#qg-lz>.t::after{top:-9px}#qg-lz>.t i{width:6px;height:6px;border-radius:50%;background:var(--lz);box-shadow:0 0 0 2px rgba(255,255,255,.18);margin-top:2px}'
         + '#qg-lz>.p{height:25px!important;border-radius:0 0 19px 19px}#qg-lz>.p::after{bottom:-8px}#qg-lz>.p svg{width:19px;height:19px;margin-bottom:2px}'
         + '#qg-lz.on>.p{background:var(--lz);color:#000}'
-        + '#qg-lz-c{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147483645}'
+        + '#qg-lz-c{position:fixed;left:0;top:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;pointer-events:none;z-index:2147483645}'
         + 'html.qg-lz-on body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}'
         + '#qg-lz-pop{position:fixed;z-index:2147483647;box-sizing:border-box;width:min(300px,calc(100vw - 16px));overflow:auto;overscroll-behavior:contain;padding:12px;border-radius:14px;background:#18181d;border:1px solid #44444f;box-shadow:0 10px 34px rgba(0,0,0,.65);color:#eee;font:14px/1.3 system-ui,sans-serif}'
         + '#qg-lz-pop .r{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}#qg-lz-pop .r>span{width:100%;color:#aaa;font-size:12px}#qg-lz-pop .c{margin:0;justify-content:space-between}#qg-lz-pop .c>span{display:none}'
