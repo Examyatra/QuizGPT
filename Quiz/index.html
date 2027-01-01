@@ -8463,7 +8463,7 @@ reviewJumpBtn.addEventListener('click', () => {
 });
 
 /* ---------- PWA: reliable service-worker update detection and safe activation ---------- */
-const APP_VERSION = '2.02.183';   // keep identical to VERSION in sw.js (see README.md)
+const APP_VERSION = '2.02.184';   // keep identical to VERSION in sw.js (see README.md)
 try { window.APP_VERSION = APP_VERSION; const _v = document.getElementById('appVerNum'); if (_v) _v.textContent = APP_VERSION; } catch (e) {}
 if ('serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
@@ -12400,7 +12400,7 @@ header{box-shadow:none!important}
     /* v2.02.132 menus. Sound list and font list: any click elsewhere closes them. Page list: stays until a page is chosen
        (the browser's own dropdown always closes on an outside click, so the page list is drawn here). */
     function $(i) { return document.getElementById(i); }
-    function unzoom(n) { n.style.zoom = (1 / (parseFloat(document.documentElement.style.zoom) || 1)).toFixed(4); }
+    function unzoom(n) { var z = 1; for (var p = n.parentElement; p; p = p.parentElement) z *= parseFloat(p.style.zoom) || 1; n.style.zoom = (1 / z).toFixed(4); }
     function inside(t, q) { return !!(t && t.closest && t.closest(q)); }
     function pageSel() { return $('ps') || document.querySelector('select'); }
     function mark() { var l = $('qz-plist'), ps = pageSel(); if (!l || !ps) return; [].forEach.call(l.children, function (b, i) { b.style.background = i === ps.selectedIndex ? '#2b4a7a' : 'transparent'; }); }
@@ -12546,14 +12546,14 @@ header{box-shadow:none!important}
     if (/iPhone|iPod/.test(ua) || (/Android/i.test(ua) && Math.min(screen.width, screen.height) < 600)) return;
     var tablet = ipad || /Android/i.test(ua), D = document, R = D.documentElement;
     var COLORS = ['#ff2d55', '#ff9500', '#ffd60a', '#30d158', '#0a84ff', '#bf5af2'];
-    var S = { color: COLORS[0], width: 5, hold: 1.5, mode: 'trail', anim: 'trace', fx: 'glow', finger: false, track: false, tstyle: 'comet', tsize: 5, auto: false, every: 3 };
+    var S = { color: COLORS[0], width: 5, hold: 1.5, mode: 'trail', anim: 'trace', fx: 'glow', finger: false, track: false, tstyle: 'comet', tsize: 5, auto: false, gap: 10 };
     var swapAt = 0;
     var PC = /Windows NT/.test(ua) && matchMedia('(any-pointer: fine)').matches, trailSync = function () {};   // mouse trail: Windows with a mouse / touchpad only
     var bits = [], last = 0, fingers = {}, on = false, strokes = [], live = null, liveId = null, penUp = 0, pan = null, glide = 0, raf = 0, cv, cx, btn, pop;
     function el(tag, id, parent) { var e = D.createElement(tag); if (id) e.id = id; if (parent) parent.appendChild(e); return e; }
     function save() { apply(); window.parent.postMessage({ qglaser: S }, '*'); }
     function bars() { return ['ps', 'pv'].map(function (i) { var e = D.getElementById(i); return e && e.parentElement !== D.body ? e.parentElement : null; }); }
-    function unz(n) { n.style.zoom = (1 / (parseFloat(R.style.zoom) || 1)).toFixed(4); }   // the viewer zooms the whole page; ink must stay in screen pixels
+    function unz(n) { var z = 1; for (var p = n.parentElement; p; p = p.parentElement) z *= parseFloat(p.style.zoom) || 1; n.style.zoom = (1 / z).toFixed(4); }   // the viewer zooms the whole page; ink must stay in screen pixels
     function lift() {   // header and footer sit above the ink, so the ink itself is never clipped
       bars().forEach(function (b) { if (b && b.getBoundingClientRect().height < innerHeight * 0.25) b.style.setProperty('z-index', '2147483646', 'important'); });
     }
@@ -12563,8 +12563,8 @@ header{box-shadow:none!important}
       return bars().some(function (b) { return b && b.contains(t) && b.getBoundingClientRect().height < innerHeight * 0.25; });
     }
     function size() { unz(cv); var d = window.devicePixelRatio || 1; cv.width = Math.round((cv.clientWidth || innerWidth) * d); cv.height = Math.round((cv.clientHeight || innerHeight) * d); }
-    function roll(now) {   // auto colour: a different random colour every S.every seconds
-      if (!S.auto || now - swapAt < S.every * 1000) return;
+    function roll(now, idleSince) {   // auto colour: only when a NEW line starts after a pause, and the colour is at least S.gap seconds old; never in the middle of a line
+      if (!S.auto || now - swapAt < S.gap * 1000 || now - idleSince < Math.max(1.5, S.hold) * 1000) return;
       var left = COLORS.filter(function (k) { return k !== S.color; });
       S.color = left[Math.floor(Math.random() * left.length)]; swapAt = now; btn.style.setProperty('--lz', S.color);
     }
@@ -12659,14 +12659,9 @@ header{box-shadow:none!important}
     }
     function add(e) {   // streamline: the line follows the hand a little behind, which removes tremble; the tip stays under the pen
       var r = live.at.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, q = live.p[live.p.length - 1];
-      if (S.mode === 'dot') { roll(performance.now()); live.c = S.color; }
       if (S.mode === 'dot' || !q) { live.p = [[x, y]]; live.tm = [performance.now()]; live.d = []; live.tip = null; return; }
       var sx = q[0] + (x - q[0]) * 0.68, sy = q[1] + (y - q[1]) * 0.68;
       live.tip = [x, y];
-      roll(performance.now());
-      if (live.c !== S.color) {   // colour changed while writing: carry on from the same point as a new piece
-        live = { p: [q], tm: [performance.now()], d: [], cut: 0, tip: [x, y], c: S.color, w: live.w, at: live.at, pen: live.pen, t0: live.t0 }; strokes.push(live);
-      }
       if (Math.abs(sx - q[0]) + Math.abs(sy - q[1]) > 0.8) { live.p.push([sx, sy]); live.tm.push(performance.now()); }
     }
     function finish() {   // the line ends exactly where the pen left the screen
@@ -12708,7 +12703,7 @@ header{box-shadow:none!important}
       }
       if (draws) {
         if (liveId !== null) return;
-        stopPan(!touch); roll(performance.now());
+        stopPan(!touch); roll(performance.now(), penUp || -1e9);
         liveId = e.pointerId; live = { p: [], tm: [], d: [], cut: 0, tip: null, c: S.color, w: S.width, at: e.target, pen: !touch, t0: performance.now() }; strokes.push(live); add(e); if (S.fx !== 'off') bits.push({ ring: 1, x: e.clientX, y: e.clientY, t: performance.now(), c: S.color }); kick();
         try { e.target.setPointerCapture(e.pointerId); } catch (x) {}
         return;
@@ -12756,14 +12751,14 @@ header{box-shadow:none!important}
       pop = el('div', 'qg-lz-pop', R); pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Laser pen settings');
       function row(title) { var r = el('div', '', pop); r.className = 'r'; el('span', '', r).textContent = title; return r; }
       function paint() { pop.classList.toggle('a', S.auto); pop.classList.toggle('m', PC && S.track); [].forEach.call(pop.querySelectorAll('[data-k]'), function (b) { b.setAttribute('aria-pressed', String(String(S[b.dataset.k]) === b.dataset.v)); }); dot.style.cssText = 'width:' + S.width * 2 + 'px;height:' + S.width * 2 + 'px;background:' + S.color + ';box-shadow:0 0 0 ' + S.width / 1.5 + 'px ' + S.color + '44'; }
-      function choice(box, k, v, text, label) { var b = el('button', '', box); b.type = 'button'; b.textContent = text; b.setAttribute('aria-label', label); b.dataset.k = k; b.dataset.v = String(v); b.onclick = function () { S[k] = v; if (k === 'color') S.auto = false; if (k === 'auto') swapAt = 0, roll(performance.now()); btn.style.setProperty('--lz', S.color); paint(); save(); }; return b; }
+      function choice(box, k, v, text, label) { var b = el('button', '', box); b.type = 'button'; b.textContent = text; b.setAttribute('aria-label', label); b.dataset.k = k; b.dataset.v = String(v); b.onclick = function () { S[k] = v; if (k === 'color') S.auto = false; if (k === 'auto') swapAt = 0, roll(performance.now(), -1e9); btn.style.setProperty('--lz', S.color); paint(); save(); }; return b; }
       function slider(title, k, min, max, step, unit) {
         var r = row(title); r.className = 'r s'; var i = el('input', '', r), o = el('em', '', r); i.type = 'range'; i.min = min; i.max = max; i.step = step; i.value = S[k]; i.setAttribute('aria-label', title); o.textContent = S[k] + unit;
         i.oninput = function () { S[k] = +i.value; o.textContent = S[k] + unit; paint(); save(); };
       }
       var c = row('Color'); c.className = 'r c'; COLORS.forEach(function (k) { choice(c, 'color', k, '', 'Color ' + k).style.background = k; });
       var au = row('Auto colour'); choice(au, 'auto', true, 'On', 'Auto colour on'); choice(au, 'auto', false, 'Off', 'Auto colour off');
-      slider('Change every', 'every', 1, 10, 1, ' s'); pop.lastChild.classList.add('au');
+      slider('Min. time', 'gap', 5, 30, 5, ' s'); pop.lastChild.classList.add('au');
       var dot = el('i', '', el('div', 'qg-lz-prev', pop));
       slider('Thickness', 'width', 2, 14, 1, ' px');
       slider('Delay', 'hold', 0.5, 6, 0.5, ' s');
@@ -12785,10 +12780,12 @@ header{box-shadow:none!important}
       if (!pop) return;
       var b = btn.getBoundingClientRect(), top = b.bottom + 10;   // always below the button; a long popup scrolls inside
       pop.style.top = top + 'px'; pop.style.maxHeight = Math.max(160, innerHeight - top - 8) + 'px';
+      var over = pop.getBoundingClientRect().bottom - (innerHeight - 8);   // some browsers measure zoomed boxes differently: trust what is really on screen
+      if (over > 0) pop.style.maxHeight = Math.max(160, parseFloat(pop.style.maxHeight) - over) + 'px';
       pop.style.left = Math.max(8, Math.min(b.left - 100, innerWidth - pop.offsetWidth - 8)) + 'px';
     }
     function mouseTrail() {   // its own canvas and passive listeners: never blocks a click, selection or scroll
-      var c = el('canvas', 'qg-tr-c', R), g = c.getContext('2d'), pts = [], m = null, h = null, id = 0, was = 0;
+      var stopped = -1e9, c = el('canvas', 'qg-tr-c', R), g = c.getContext('2d'), pts = [], m = null, h = null, id = 0, was = 0;
       function fit() { unz(c); var d = window.devicePixelRatio || 1; c.width = Math.round((c.clientWidth || innerWidth) * d); c.height = Math.round((c.clientHeight || innerHeight) * d); wake(); }
       function wake() { if (!id) id = requestAnimationFrame(frame); }
       function hide() { m = h = null; pts = []; wake(); }
@@ -12800,7 +12797,7 @@ header{box-shadow:none!important}
         var k = 1 - Math.exp(-dt / 30);   // light smoothing removes hand tremble
         if (!h) h = { x: m.x, y: m.y };
         var moving = Math.abs(m.x - h.x) + Math.abs(m.y - h.y) > 0.5;
-        if (moving) { roll(now); h.x += (m.x - h.x) * k; h.y += (m.y - h.y) * k; pts.push({ x: h.x, y: h.y, t: now }); }
+        if (moving) { if (!pts.length) roll(now, stopped); stopped = now; h.x += (m.x - h.x) * k; h.y += (m.y - h.y) * k; pts.push({ x: h.x, y: h.y, t: now }); }
         var life = S.tstyle === 'marker' ? 900 : 280;
         while (pts.length && now - pts[0].t > life) pts.shift();
         lift();
@@ -12857,6 +12854,7 @@ header{box-shadow:none!important}
         + '#qg-lz-pop .g button{flex:1 1 40%}#qg-lz-pop .tr button{flex:1 1 28%}'
         + '#qg-lz-pop:not(.m) .ms{display:none}#qg-tr-c{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147483644}#qg-lz.trk{box-shadow:0 0 0 2px var(--lz)}'
         + '#qg-lz-pop p{margin:10px 0 0;color:#999;font-size:12px}'
+        + '#qg-lz-pop,#qg-lz-pop *,#qz-plist,#qz-plist *,#qz-fmenu,#qz-fmenu *{-webkit-text-size-adjust:none!important;text-size-adjust:none!important}#qz-plist,#qz-fmenu{font-size:15px!important;overflow:auto!important;overscroll-behavior:contain}'
         + '#qg-lz-prev{display:flex;align-items:center;justify-content:center;height:44px;margin-top:10px;border-radius:9px;background:#000}#qg-lz-prev i{display:block;border-radius:50%}';
       btn = D.createElement('span'); btn.id = 'qg-lz';
       var t = el('button', '', btn), p = el('button', '', btn); t.type = p.type = 'button'; t.className = 't'; p.className = 'p';
